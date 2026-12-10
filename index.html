@@ -90,6 +90,31 @@ table.syl th.h{background:#f1f3f8;color:#1F2A44;border-color:#B8BEC8}
 @keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 .bump{animation:bump .5s}
 @media (prefers-reduced-motion:reduce){.piece{animation-duration:.01s}}
+
+/* homework */
+.hw-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:100px;font-size:clamp(28px,6.5vw,40px)}
+.hw-badge{font-size:clamp(18px,4vw,22px);opacity:.85}
+.hw-eq{font-size:clamp(48px,13vw,80px);font-weight:800;color:#1F2A44;text-align:center}
+.hw-word{font-size:clamp(56px,16vw,96px);font-weight:800;color:#4E2F9E;text-align:center}
+.hw-story{text-align:left}
+.hw-vis{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%;min-height:20px}
+.hw-vis .op{font-size:clamp(38px,8vw,54px);font-weight:800;padding:0 6px}
+.tfs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.tf{display:inline-grid;grid-template-columns:repeat(5,auto);gap:5px;padding:7px;border:3px solid #8a94a8;border-radius:14px;background:#fff}
+.tf i{display:block;width:clamp(24px,6.4vw,38px);height:clamp(24px,6.4vw,38px);border-radius:50%;border:3px solid}
+.d-b{background:#3B82F6;border-color:#12478F}
+.d-o{background:#F08A3C;border-color:#8A3E08}
+.d-g{background:#34A36A;border-color:#17603A}
+.d-x{background:#eee;border:3px dashed #98a1b3!important;position:relative;opacity:.7}
+.d-e{background:#F6F8FC;border-color:#CBD2DF}
+.syl-t{font-size:clamp(44px,12vw,72px);font-weight:800;border:4px solid;border-radius:22px;padding:2px 16px;line-height:1.2}
+.steps{display:flex;flex-direction:column;gap:10px;width:100%}
+.step{display:flex;gap:12px;align-items:flex-start;border:3px solid;border-radius:18px;padding:10px 12px;font-size:clamp(20px,4.6vw,24px);font-weight:700;opacity:.8}
+.step.cur{opacity:1;box-shadow:0 0 0 5px var(--glow)}
+.snum{flex:none;background:#fff;color:#1F2A44;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-weight:800;border:3px solid var(--line)}
+.stxt{flex:1}
+.ans.txt{font-size:clamp(26px,6.4vw,34px);flex:1 1 150px;max-width:260px}
+.chip-done{background:#DCF5E3;color:#17603A;border:3px solid #34A36A;border-radius:999px;padding:4px 16px;font-weight:800;font-size:22px}
 </style>
 </head>
 <body>
@@ -172,6 +197,7 @@ function home(){
   h("div",{class:"big-menu"},[
    h("button",{class:"menu-btn c-blue",onclick:reading},["📖 Үелэж унших"]),
    h("button",{class:"menu-btn c-green",onclick:quiz},["🔢 Тоо бодох"]),
+   h("button",{class:"menu-btn c-pink",onclick:hwMenu},["✏️ Даалгавар"]),
    h("button",{class:"menu-btn c-orange",onclick:challenge},["⏱ 1 минутын сорил"])
   ])]);
 }
@@ -307,6 +333,236 @@ function runChallenge(){
    h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
   if(score>0)confetti();
  }
+}
+
+/* ---------- homework (Даалгавар) ---------- */
+var HW_PRAISE=["Ёстой гоё!","Чи чадлаа!","Гайхалтай!","Сайхан бодлоо!"];
+var HW_TOPICS=[
+ {id:"add10",icon:"➕",title:"10 дотор нэмэх",color:"blue"},
+ {id:"add20",icon:"🔟",title:"20 дотор нэмэх",color:"green"},
+ {id:"sub20",icon:"➖",title:"20 дотор хасах",color:"pink"},
+ {id:"word",icon:"🐑",title:"Бодлого",color:"yellow"},
+ {id:"syl",icon:"📖",title:"Үелэж унших",color:"purple"}
+];
+var HW_INTRO={
+ add10:"Эхний тоог хэлээд, цааш нэмэх тоогоор тоолно.",
+ add20:"10 хүртэл нөхөж нэмнэ. Ингэвэл амархан!",
+ sub20:"Эхлээд 10 хүртэл хасна. Дараа нь үлдсэнийг хасна.",
+ word:"Бодлогыг 5 алхамаар бодно.",
+ syl:"Амаа ангайж удаан хэлээд, хэдэн хэсэгтэй болохыг тоолно."
+};
+var hwBest=load("bn_hw",{});
+var hw={topic:null,ex:-1,idx:0,items:[]};
+function kindOf(i){return ["sheep","goat","shagai","stone"][i%4];}
+function numOpts(ans){var c=[ans-1,ans+1,ans-2,ans+2,ans+3,ans-3].filter(function(n){return n>=0&&n<=20;});return [ans].concat(c.slice(0,3)).sort(function(x,y){return x-y;}).map(function(n){return {v:n,l:String(n)};});}
+/* ten-frames */
+function fr(parts){var cells=[];parts.forEach(function(p){for(var i=0;i<p[1];i++)cells.push(p[0]);});while(cells.length<10)cells.push("e");return '<span class="tf">'+cells.map(function(c){return '<i class="d-'+c+'"></i>';}).join("")+'</span>';}
+function frames(){return '<span class="tfs">'+Array.prototype.join.call(arguments,"")+'</span>';}
+function pics(k,n,sz){return picGroup(k,n,undefined,sz||40);}
+function seqFrom(a,b){var s=[];for(var i=1;i<=b;i++)s.push(a+i);return s.join(", ");}
+
+function mkAdd10(a,b,k){
+ var s=a+b,kd=kindOf(k);
+ return {eq:a+" + "+b+" = ?",vis:pics(kd,a)+'<span class="op">+</span>'+pics(kd,b),
+  stages:[{q:"Хариу хэд вэ?",opts:numOpts(s),ans:s,hint:"Эхний тоог хэлээд, цааш нэмэх тоогоор хуруугаа нугалж тоол."}],
+  steps:[
+   {t:"Эхний тоо "+a+". Бид "+a+" гэж хэлнэ.",v:pics(kd,a)},
+   {t:"Цааш "+b+" тоолно: "+seqFrom(a,b)+".",v:pics(kd,a)+'<span class="op">+</span>'+pics(kd,b)},
+   {t:"Бүгд "+s+" болов. "+a+" + "+b+" = "+s+" ✅",v:pics(kd,s)}]};
+}
+function mkAdd20(a,b){
+ var s=a+b,need=10-a,rest=b-need;
+ return {eq:a+" + "+b+" = ?",vis:frames(fr([["b",a]]),fr([["o",b]])),
+  stages:[{q:"Хариу хэд вэ?",opts:numOpts(s),ans:s,hint:"Эхлээд 10 болгоё. "+a+" + ? = 10 гэж бод. Дараа нь нэмэх тооны үлдсэн хэсгийг нэм."}],
+  steps:[
+   {t:"Эхлээд "+a+" + ? = 10 гэж бодно. "+a+"-д "+need+" нэмбэл 10 болно.",v:fr([["b",a],["o",need]])},
+   {t:"Нэмэх тоо "+b+" = "+need+" + "+rest+". Нэг хэсгийг нь 10 болгоход ашиглана.",v:frames(fr([["o",need],["g",rest]]))},
+   {t:"Эхлээд "+a+" + "+need+" = 10.",v:fr([["b",10]])},
+   {t:"Дараа нь 10 + "+rest+" = "+s+".",v:frames(fr([["b",10]]),fr([["g",rest]]))},
+   {t:"Хариу: "+a+" + "+b+" = "+s+" ✅",v:frames(fr([["b",10]]),fr([["g",rest]]))}]};
+}
+function mkSub20(a,b){
+ var s=a-b,one=a-10,rest=b-one;
+ return {eq:a+" − "+b+" = ?",vis:frames(fr([["b",10]]),fr([["b",one]])),
+  stages:[{q:"Хариу хэд вэ?",opts:numOpts(s),ans:s,hint:"Эхлээд 10 болгоё. "+a+" − ? = 10 гэж бод. Дараа нь хасах тооны үлдсэн хэсгийг хас."}],
+  steps:[
+   {t:a+" нь 10 ба "+one+". Эхлээд "+a+" − "+one+" = 10 болгоно.",v:frames(fr([["b",10]]),fr([["x",one]]))},
+   {t:"Хасах тоо "+b+" = "+one+" + "+rest+". Эхний хэсэг "+one+" хасагдлаа. Дахиад "+rest+" хасна.",v:fr([["b",10]])},
+   {t:"Дараа нь 10 − "+rest+" = "+s+".",v:fr([["b",s],["x",rest]])},
+   {t:"Хариу: "+a+" − "+b+" = "+s+" ✅",v:fr([["b",s]])}]};
+}
+function mkWord(w,k){
+ var s=w.op==="+"?w.a+w.b:w.a-w.b,sign=w.op==="+"?"+":"−",kd=w.kind,sz=(w.a+w.b>10?34:40);
+ var pv=kd?(w.op==="+"?pics(kd,w.a,sz)+'<span class="op">+</span>'+pics(kd,w.b,sz):picGroup(kd,w.a,w.a-w.b,sz)):"";
+ var calc="";
+ if(w.op==="+"&&w.a<10&&w.a+w.b>10){var nd=10-w.a;calc=" Хялбар болгоё: "+w.a+" + "+nd+" = 10, дараа нь 10 + "+(w.b-nd)+" = "+s+".";}
+ if(w.op==="-"&&w.a>10&&w.b>w.a-10){var o1=w.a-10;calc=" Хялбар болгоё: "+w.a+" − "+o1+" = 10, дараа нь 10 − "+(w.b-o1)+" = "+s+".";}
+ return {story:w.story,vis:pv,
+  stages:[
+   {q:"Нэмэх үү, хасах уу?",opts:[{v:"+",l:"➕ Нэмнэ"},{v:"-",l:"➖ Хасна"}],ans:w.op==="+"?"+":"-",txt:true,hint:"Бодлогоо дахин уншаад бод: тоо олон болсон уу, цөөн болсон уу? Олон болбол нэмнэ. Цөөн болбол хасна."},
+   {q:"Бодолт: "+w.a+" "+sign+" "+w.b+" = ?",opts:numOpts(s),ans:s,hint:"Хуруугаараа тоол. Эсвэл эхлээд 10 болгоод бод."}],
+  steps:[
+   {t:"Юу мэдэгдэж байна? Хоёр тоо: "+w.a+" ба "+w.b+".",v:pv},
+   {t:"Юу асууж байна? "+w.ask,v:pv},
+   {t:"Ямар үйлдэл вэ? "+w.why+" Тиймээс "+(w.op==="+"?"нэмнэ ➕":"хасна ➖")+".",v:pv},
+   {t:"Бодолт: "+w.a+" "+sign+" "+w.b+" = "+s+"."+calc,v:'<span class="hw-eq">'+w.a+" "+sign+" "+w.b+" = "+s+"</span>"},
+   {t:"Хариу: "+w.res+" ✅",v:pv}]};
+}
+function tileHtml(parts){return '<span class="tfs">'+parts.map(function(p,i){return '<span class="syl-t" style="'+toneStyle(KID_ORDER[i%KID_ORDER.length])+'">'+p+'</span>';}).join("")+'</span>';}
+function mkSyl(parts,mode){
+ var w=parts.join(""),n=parts.length,split=parts.join("-");
+ var steps=n>1?[
+  {t:"Үг: "+w+". Амаа ангайж удаан хэл: "+split+".",v:tileHtml([w])},
+  {t:"Амаагаа "+n+" удаа ангайлаа. Тэгэхээр "+n+" үе.",v:tileHtml(parts)},
+  {t:"Үе бүрт эгшиг байдаг. Эгшиг: а, о, у, э, ө, ү, и, я, е, ё, ю.",v:tileHtml(parts)},
+  {t:"Зөв: "+split+" ✅",v:tileHtml(parts)}
+ ]:[
+  {t:"Үг: "+w+". Амаа ангайж удаан хэл.",v:tileHtml([w])},
+  {t:"Амаагаа 1 удаа ангайлаа. Тэгэхээр 1 үе.",v:tileHtml([w])},
+  {t:"Нэг үетэй үгийг салгахгүй. Зөв: "+w+" ✅",v:tileHtml([w])}];
+ var st;
+ if(mode==="count"){st={q:"Хэдэн үетэй вэ?",opts:[1,2,3,4].map(function(x){return {v:x,l:x+" үе"};}),ans:n,txt:true,hint:"Амаагаа хэдэн удаа ангайж байна вэ? Хуруугаараа тоол."};}
+ else{st={q:"Үеэр нь зөв салгасныг сонго.",opts:mode.map(function(o){return {v:o,l:o};}),ans:split,txt:true,hint:"Амаа ангайж удаан хэл. Үе бүрт нэг эгшиг байх ёстой."};}
+ return {eq:w,big:true,vis:"",stages:[st],steps:steps};
+}
+var HW_WORDS=[
+ {story:"Хотонд 7 хонь байв. Бэлчээрээс 5 хонь орж ирэв. Хотонд хэдэн хонь болов?",kind:"sheep",a:7,op:"+",b:5,ask:"Хотонд хэдэн хонь болсныг.",why:"Хонь орж ирсэн. Хонь олон болсон.",res:"Хотонд 12 хонь болов."},
+ {story:"Хашаанд 6 ямаа байв. Бэлчээрээс 3 ямаа орж ирэв. Хашаанд хэдэн ямаа болов?",kind:"goat",a:6,op:"+",b:3,ask:"Хашаанд хэдэн ямаа болсныг.",why:"Ямаа орж ирсэн. Ямаа олон болсон.",res:"Хашаанд 9 ямаа болов."},
+ {story:"Хотонд 9 хонь байв. 4 хонь бэлчээрт гарав. Хотонд хэдэн хонь үлдэв?",kind:"sheep",a:9,op:"-",b:4,ask:"Хотонд хэдэн хонь үлдсэнийг.",why:"Хонь гарч явсан. Хонь цөөрсөн.",res:"Хотонд 5 хонь үлдэв."},
+ {story:"Айлд 8 тэмээ байв. Дахиад 5 тэмээ нэмэгдэв. Нийт хэдэн тэмээ болов?",kind:null,a:8,op:"+",b:5,ask:"Нийт хэдэн тэмээ болсныг.",why:"Тэмээ нэмэгдсэн. Тэмээ олон болсон.",res:"Нийт 13 тэмээ болов."},
+ {story:"Уяанд 14 адуу байв. 6 адуу гарч явав. Уяанд хэдэн адуу үлдэв?",kind:null,a:14,op:"-",b:6,ask:"Уяанд хэдэн адуу үлдсэнийг.",why:"Адуу гарч явсан. Адуу цөөрсөн.",res:"Уяанд 8 адуу үлдэв."},
+ {story:"Дорж 7 шагай, дүү нь 9 шагай цуглуулав. Хамтдаа хэдэн шагай вэ?",kind:"shagai",a:7,op:"+",b:9,ask:"Хамтдаа хэдэн шагай болсныг.",why:"Хоёр хүүгийн шагайг хамтад нь авна. Шагай олон болно.",res:"Хамтдаа 16 шагай болов."},
+ {story:"Бат 12 шагайтай байв. Найздаа 5 шагай өгөв. Бат хэдэн шагайтай үлдэв?",kind:"shagai",a:12,op:"-",b:5,ask:"Бат хэдэн шагайтай үлдсэнийг.",why:"Шагайг өгсөн. Шагай цөөрсөн.",res:"Бат 7 шагайтай үлдэв."}
+];
+/* worked example + practice items per topic */
+function hwExample(id){
+ if(id==="add10")return mkAdd10(4,3,0);
+ if(id==="add20")return mkAdd20(8,5);
+ if(id==="sub20")return mkSub20(14,6);
+ if(id==="word")return mkWord(HW_WORDS[0],0);
+ return mkSyl(["тэ","мээ"],["тэ-мээ","тэм-ээ","тэмэ-э"]);
+}
+function hwItems(id){
+ var L=[];
+ if(id==="add10")[[2,3],[5,2],[4,4],[6,3],[3,7],[8,2]].forEach(function(p,i){L.push(mkAdd10(p[0],p[1],i+1));});
+ if(id==="add20")[[9,4],[7,5],[6,7],[8,6],[9,7],[7,8]].forEach(function(p){L.push(mkAdd20(p[0],p[1]));});
+ if(id==="sub20")[[12,5],[15,7],[13,4],[17,9],[14,8],[16,7]].forEach(function(p){L.push(mkSub20(p[0],p[1]));});
+ if(id==="word")HW_WORDS.slice(1).forEach(function(w,i){L.push(mkWord(w,i));});
+ if(id==="syl"){
+  L.push(mkSyl(["я","маа"],["я-маа","ям-аа","яма-а"]));
+  L.push(mkSyl(["но","хой"],["но-хой","нох-ой","нохо-й"]));
+  L.push(mkSyl(["хур","га"],["хур-га","ху-рга","хург-а"]));
+  L.push(mkSyl(["у","на","га"],"count"));
+  L.push(mkSyl(["хонь"],"count"));
+  L.push(mkSyl(["ша","гай"],["ша-гай","шаг-ай","ша-га-й"]));
+ }
+ return L.map(function(d){return {d:d,stage:0,wrong:[[],[]],walk:-1,walked:false,helped:false,solved:false};});
+}
+function hwTopicInfo(id){return HW_TOPICS.filter(function(t){return t.id===id;})[0];}
+function hwBack(label){return h("button",{class:"ctrl",onclick:label==="menu"?hwMenu:function(){hwTopic(hw.topic);}},[label==="menu"?"◀ Даалгавар":"◀ Буцах"]);}
+
+function hwMenu(){
+ var btns=HW_TOPICS.map(function(t){
+  var b=hwBest[t.id]||0;
+  return h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){hwTopic(t.id);}},[h("span",{},[t.icon+" "+t.title]),h("span",{class:"hw-badge"},["⭐ "+b+" / 6"])]);
+ });
+ mount([top(true),h("h1",{class:"title",style:"font-size:clamp(36px,8vw,56px)"},["✏️ Даалгавар"]),
+  h("p",{class:"sub"},["Юуг сурмаар байна? Эхлээд жишээг хамт үзнэ. Дараа нь чи өөрөө бодно!"]),
+  h("div",{class:"big-menu"},btns)]);
+}
+function hwTopic(id){
+ var t=hwTopicInfo(id);hw.topic=id;
+ mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),
+  h("div",{class:"big-menu"},[
+   h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){hw.ex=-1;hwLearn();}},["💡 Жишээгээр сурья"]),
+   h("button",{class:"menu-btn hw-btn c-orange",onclick:function(){hw.idx=0;hw.items=hwItems(id);hwPractice();}},["✍️ Одоо чи бод"])]),
+  h("div",{class:"ctrls",style:"margin-top:18px"},[hwBack("menu")])]);
+}
+/* step-by-step view (shared by example and walkthrough) */
+function stepList(steps,k){
+ var box=h("div",{class:"steps"});
+ for(var i=0;i<=k;i++){
+  var c=KID_ORDER[i%KID_ORDER.length];
+  box.appendChild(h("div",{class:"step"+(i===k?" cur pop":""),style:toneStyle(c)},[h("span",{class:"snum"},[String(i+1)]),h("span",{class:"stxt"},[steps[i].t])]));
+ }
+ return box;
+}
+function hwLearn(){
+ var t=hwTopicInfo(hw.topic),ex=hwExample(hw.topic),k=hw.ex,n=ex.steps.length;
+ var kids=[h("div",{class:"msg"},[HW_INTRO[hw.topic]])];
+ if(ex.story)kids.push(h("div",{class:"story hw-story"},[ex.story]));
+ else kids.push(h("div",{class:ex.big?"hw-word":"hw-eq"},[ex.eq]));
+ var shown=k>=0?ex.steps[k].v:ex.vis;
+ if(shown)kids.push(h("div",{class:"hw-vis",html:shown}));
+ if(k>=0)kids.push(stepList(ex.steps,k));
+ var btns=[];
+ if(k<n-1)btns.push(h("button",{class:"ctrl primary",onclick:function(){hw.ex++;hwLearn();}},["Дараагийн алхам ▶"]));
+ else{
+  btns.push(h("div",{class:"feedback fb-ok pop"},["Чи ойлголоо! 🎉"]));
+  btns.push(h("button",{class:"ctrl primary",onclick:function(){hw.idx=0;hw.items=hwItems(hw.topic);hwPractice();}},["✍️ Одоо чи бод"]));
+  btns.push(h("button",{class:"ctrl",onclick:function(){hw.ex=-1;hwLearn();}},["🔁 Дахин үзэх"]));
+ }
+ if(k>=0)kids.push(h("div",{class:"counter"},["Алхам "+(k+1)+" / "+n]));
+ kids.push(h("div",{class:"ctrls"},btns));
+ mount([top(true),h("h2",{class:"screen-title"},["💡 Жишээгээр сурья · "+t.title]),h("div",{class:"card"},kids),h("div",{class:"ctrls",style:"margin-top:14px"},[hwBack("topic")])]);
+}
+/* practice */
+function hwPractice(){
+ if(hw.idx>=hw.items.length)return hwFinish();
+ var t=hwTopicInfo(hw.topic),it=hw.items[hw.idx],d=it.d,st=d.stages[it.stage]||d.stages[d.stages.length-1];
+ var prog=h("div",{class:"progress"});hw.items.forEach(function(x,i){prog.appendChild(h("span",{class:x.solved?"on":(i===hw.idx?"cur":"")},["⭐"]));});
+ var kids=[];
+ if(d.story)kids.push(h("div",{class:"story hw-story"},[d.story]));else kids.push(h("div",{class:d.big?"hw-word":"hw-eq"},[d.eq]));
+ if(it.walk>=0){
+  kids.push(h("div",{class:"feedback fb-no"},[h("span",{class:"big"},["Зүгээр, хамт бодъё! 🤝"]),"Алхам алхмаар харъя."]));
+  var v=d.steps[it.walk].v;if(v)kids.push(h("div",{class:"hw-vis",html:v}));
+  kids.push(stepList(d.steps,it.walk));
+  var last=it.walk>=d.steps.length-1;
+  kids.push(h("div",{class:"ctrls"},[last?h("button",{class:"ctrl primary",onclick:function(){it.walk=-1;it.walked=true;it.helped=true;it.stage=0;it.wrong=[[],[]];hwPractice();}},["Одоо би өөрөө бодъё 💪"]):h("button",{class:"ctrl primary",onclick:function(){it.walk++;hwPractice();}},["Дараагийн алхам ▶"])]));
+ } else {
+  if(d.vis)kids.push(h("div",{class:"hw-vis",html:d.vis}));
+  if(d.stages.length>1&&it.stage>=1)kids.push(h("div",{class:"chip-done"},["✅ "+(d.stages[0].ans==="+"?"Нэмнэ ➕":"Хасна ➖")]));
+  kids.push(h("div",{class:"msg"},[st.q]));
+  var wr=it.wrong[Math.min(it.stage,1)],answers=h("div",{class:"answers"});
+  st.opts.forEach(function(o,i){
+   var isW=wr.indexOf(o.v)>=0,isR=it.solved&&o.v===st.ans;
+   var b=h("button",{class:"ans"+(st.txt?" txt":"")+(isW?" wrong":"")+(isR?" right":""),"aria-label":"Хариу "+o.l,style:toneStyle(KID_ORDER[(i+1)%KID_ORDER.length]),onclick:function(){hwTap(o.v);}},[o.l]);
+   if(it.solved||isW)b.disabled=true;answers.appendChild(b);
+  });
+  kids.push(answers);
+  var fb;
+  if(it.solved)fb=h("div",{class:"feedback fb-ok pop"},[it.helped?"Сайн байна! 💪 Дараагийн удаа бүр хурдан болно.":HW_PRAISE[hw.idx%HW_PRAISE.length]+" ⭐"]);
+  else if(wr.length>0)fb=h("div",{class:"feedback fb-no pop"},[h("span",{class:"big"},["Дахиад нэг оролдоод үз 💪"]),"Зөвлөгөө: "+st.hint]);
+  else if(it.stage>0)fb=h("div",{class:"feedback fb-ok pop"},["Зөв! 👍 Одоо дараагийн алхам."]);
+  else fb=h("div",{class:"feedback"},["Бод, дараа нь хариугаа товш."]);
+  kids.push(fb);
+  if(it.solved)kids.push(h("button",{class:"ctrl primary",onclick:function(){hw.idx++;hwPractice();}},[hw.idx===hw.items.length-1?"Дуусгах 🏁":"Дараагийн ▶"]));
+ }
+ mount([top(true),h("h2",{class:"screen-title"},["✍️ Одоо чи бод · "+t.title]),h("div",{class:"counter",style:"text-align:center;margin-bottom:8px"},["Даалгавар "+(hw.idx+1)+" / "+hw.items.length]),prog,h("div",{class:"card",style:"margin-top:10px"},kids),h("div",{class:"ctrls",style:"margin-top:14px"},[hwBack("topic")])]);
+}
+window.__hwAns=function(){var it=hw.items[hw.idx];if(!it)return null;var st=it.d.stages[it.stage];return st?{ans:st.ans,label:st.opts.filter(function(o){return o.v===st.ans;})[0].l,wrong:st.opts.filter(function(o){return o.v!==st.ans;})[0].l}:null;};
+function hwTap(v){
+ var it=hw.items[hw.idx],d=it.d,st=d.stages[it.stage];if(it.solved||it.walk>=0)return;
+ if(v===st.ans){
+  if(it.stage>=d.stages.length-1){it.solved=true;if(!it.helped)addStars(1);hwPractice();confetti();}
+  else{it.stage++;hwPractice();}
+ } else {
+  var w=it.wrong[Math.min(it.stage,1)];if(w.indexOf(v)<0)w.push(v);
+  if(!it.walked&&w.length>=2)it.walk=0;
+  hwPractice();
+ }
+}
+function hwFinish(){
+ var good=hw.items.filter(function(x){return !x.helped;}).length,n=hw.items.length;
+ if(good>(hwBest[hw.topic]||0)){hwBest[hw.topic]=good;save("bn_hw",hwBest);}
+ mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[good>=4?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
+  h("p",{},["Өөрөө бодсон: ⭐ "+good+" / "+n]),
+  h("p",{},[good===n?"Ёстой гоё! Бүгдийг өөрөө бодлоо!":"Сайн байна! Дахин бодвол бүр сайн болно."]),
+  h("div",{class:"progress"},hw.items.map(function(x){return h("span",{class:"on"},["⭐"]);})),
+  h("button",{class:"ctrl primary",onclick:function(){hw.idx=0;hw.items=hwItems(hw.topic);hwPractice();}},["🔁 Дахин бодох"]),
+  h("button",{class:"ctrl",onclick:hwMenu},["✏️ Бусад сэдэв"]),
+  h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
+ confetti();
 }
 home();
 })();
