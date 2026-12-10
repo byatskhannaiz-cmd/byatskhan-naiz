@@ -260,6 +260,11 @@ button:disabled.menu-btn{opacity:.5;cursor:not-allowed}
 .pctwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
 .pctwrap b{font-size:34px;color:#9C2456}
 .coltab tr.p1 td{border-radius:0}
+
+/* grade 2 reading: mark-the-last-word prompt */
+.mark-prompt{width:100%;background:#FFF1BF;border:4px solid #E0A800;border-radius:22px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px;font-size:clamp(22px,5.4vw,30px);font-weight:800;color:#6B4A00}
+.mark-prompt b{font-size:clamp(26px,6.4vw,36px)}
+.rtext.pick .w{border:3px dashed #C99A00;margin:2px 0}
 </style>
 </head>
 <body>
@@ -288,7 +293,7 @@ var PROBLEMS=[
 {kind:"stone",a:15,op:"−",b:8,story:"15 чулуунаас 8-ыг нь авав. Хэдэн чулуу үлдэв?",hint2:"15-аас 5-ыг хасвал 10 болно. 8-аас 5-ыг авсны дараа үлдсэнийг 10-аас хас."}
 ];
 function answerOf(p){return p.op==="+"?p.a+p.b:p.a-p.b;}
-function optionsFor(ans){var c=[ans-1,ans+1,ans+2,ans-2].filter(function(n){return n>=0&&n<=20&&n!==ans;});return [ans].concat(c.slice(0,3)).sort(function(x,y){return x-y;});}
+function optionsFor(ans){var c=[ans-1,ans+1,ans+2,ans-2].filter(function(n){return n>=0&&n<=20&&n!==ans;});return shuffle([ans].concat(shuffle(c).slice(0,3)));}
 
 /* ---------- storage ---------- */
 function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
@@ -392,13 +397,15 @@ function syllableTables(){
 
 /* ---------- math quiz ---------- */
 var qi=0,qSolved=[],qWrong=[];
-function resetQuiz(){qi=0;qSolved=PROBLEMS.map(function(){return false;});qWrong=PROBLEMS.map(function(){return [];});}
+var qOpts=[];
+function resetQuiz(){qi=0;qSolved=PROBLEMS.map(function(){return false;});qWrong=PROBLEMS.map(function(){return [];});qOpts=[];}
 resetQuiz();
 function quiz(){
  var solvedCount=qSolved.filter(Boolean).length;
+ window.__g1Ans=function(){return qi<PROBLEMS.length?String(answerOf(PROBLEMS[qi])):null;};
  var done=qSolved.every(Boolean)&&false;
  if(qi>=PROBLEMS.length){return quizFinish();}
- var p=PROBLEMS[qi],ans=answerOf(p),opts=optionsFor(ans),solved=qSolved[qi],wrong=qWrong[qi];
+ var p=PROBLEMS[qi],ans=answerOf(p),solved=qSolved[qi],wrong=qWrong[qi];if(!qOpts[qi])qOpts[qi]=optionsFor(ans);var opts=qOpts[qi];
  var c=KID_ORDER[qi%KID_ORDER.length],ck=KID[c],total=p.a+(p.op==="+"?p.b:0),sz=total>10?44:54;
  var prog=h("div",{class:"progress"});PROBLEMS.forEach(function(_,i){prog.appendChild(h("span",{class:qSolved[i]?"on":(i===qi?"cur":"")},["⭐"]));});
  var pics=h("div",{class:"pics"});
@@ -443,7 +450,7 @@ function makeQuick(){
  else{a=2+rnd(9);b=1+rnd(a-1);ans=a-b;text=a+" − "+b;}
  var cand=[ans-2,ans-1,ans+1,ans+2].filter(function(n){return n>=0&&n<=10;}),picked=[];
  while(picked.length<2&&cand.length>0)picked.push(cand.splice(rnd(cand.length),1)[0]);
- return {text:text,ans:ans,opts:[ans].concat(picked).sort(function(x,y){return x-y;})};
+ return {text:text,ans:ans,opts:shuffle([ans].concat(picked))};
 }
 window.__makeQuick=makeQuick;
 function challenge(){
@@ -500,7 +507,7 @@ var HW_INTRO={
 var hwBest=load("bn_hw",{});
 var hw={topic:null,ex:-1,idx:0,items:[]};
 function kindOf(i){return ["sheep","goat","shagai","stone"][i%4];}
-function numOpts(ans){var c=[ans-1,ans+1,ans-2,ans+2,ans+3,ans-3].filter(function(n){return n>=0&&n<=20;});return [ans].concat(c.slice(0,3)).sort(function(x,y){return x-y;}).map(function(n){return {v:n,l:String(n)};});}
+function numOpts(ans){var c=[ans-1,ans+1,ans-2,ans+2,ans+3,ans-3].filter(function(n){return n>=0&&n<=20;});return shuffle([ans].concat(shuffle(c).slice(0,3))).map(function(n){return {v:n,l:String(n)};});}
 /* ten-frames */
 function fr(parts){var cells=[];parts.forEach(function(p){for(var i=0;i<p[1];i++)cells.push(p[0]);});while(cells.length<10)cells.push("e");return '<span class="tf">'+cells.map(function(c){return '<i class="d-'+c+'"></i>';}).join("")+'</span>';}
 function frames(){return '<span class="tfs">'+Array.prototype.join.call(arguments,"")+'</span>';}
@@ -545,7 +552,7 @@ function mkWord(w,k){
  if(w.op==="-"&&w.a>10&&w.b>w.a-10){var o1=w.a-10;calc=" Хялбар болгоё: "+w.a+" − "+o1+" = 10, дараа нь 10 − "+(w.b-o1)+" = "+s+".";}
  return {story:w.story,vis:pv,
   stages:[
-   {q:"Нэмэх үү, хасах уу?",opts:[{v:"+",l:"➕ Нэмнэ"},{v:"-",l:"➖ Хасна"}],ans:w.op==="+"?"+":"-",txt:true,hint:"Бодлогоо дахин уншаад бод: тоо олон болсон уу, цөөн болсон уу? Олон болбол нэмнэ. Цөөн болбол хасна."},
+   {q:"Нэмэх үү, хасах уу?",opts:shuffle([{v:"+",l:"➕ Нэмнэ"},{v:"-",l:"➖ Хасна"}]),ans:w.op==="+"?"+":"-",txt:true,hint:"Бодлогоо дахин уншаад бод: тоо олон болсон уу, цөөн болсон уу? Олон болбол нэмнэ. Цөөн болбол хасна."},
    {q:"Бодолт: "+w.a+" "+sign+" "+w.b+" = ?",opts:numOpts(s),ans:s,hint:"Хуруугаараа тоол. Эсвэл эхлээд 10 болгоод бод."}],
   steps:[
    {t:"Юу мэдэгдэж байна? Хоёр тоо: "+w.a+" ба "+w.b+".",v:pv},
@@ -567,8 +574,8 @@ function mkSyl(parts,mode){
   {t:"Амаагаа 1 удаа ангайлаа. Тэгэхээр 1 үе.",v:tileHtml([w])},
   {t:"Нэг үетэй үгийг салгахгүй. Зөв: "+w+" ✅",v:tileHtml([w])}];
  var st;
- if(mode==="count"){st={q:"Хэдэн үетэй вэ?",opts:[1,2,3,4].map(function(x){return {v:x,l:x+" үе"};}),ans:n,txt:true,hint:"Амаагаа хэдэн удаа ангайж байна вэ? Хуруугаараа тоол."};}
- else{st={q:"Үеэр нь зөв салгасныг сонго.",opts:mode.map(function(o){return {v:o,l:o};}),ans:split,txt:true,hint:"Амаа ангайж удаан хэл. Үе бүрт нэг эгшиг байх ёстой."};}
+ if(mode==="count"){st={q:"Хэдэн үетэй вэ?",opts:shuffle([1,2,3,4]).map(function(x){return {v:x,l:x+" үе"};}),ans:n,txt:true,hint:"Амаагаа хэдэн удаа ангайж байна вэ? Хуруугаараа тоол."};}
+ else{st={q:"Үеэр нь зөв салгасныг сонго.",opts:shuffle(mode).map(function(o){return {v:o,l:o};}),ans:split,txt:true,hint:"Амаа ангайж удаан хэл. Үе бүрт нэг эгшиг байх ёстой."};}
  return {eq:w,big:true,vis:"",stages:[st],steps:steps};
 }
 var HW_WORDS=[
@@ -602,6 +609,7 @@ function hwItems(id){
   L.push(mkSyl(["хонь"],"count"));
   L.push(mkSyl(["ша","гай"],["ша-гай","шаг-ай","ша-га-й"]));
  }
+ L.forEach(function(d){(d.stages||[]).forEach(function(st){if(st.opts&&st.opts.length>1)st.opts=shuffle(st.opts);});});
  return L.map(function(d){return {d:d,stage:0,wrong:[[],[]],walk:-1,walked:false,helped:false,solved:false};});
 }
 function hwTopicInfo(id){return HW_TOPICS.filter(function(t){return t.id===id;})[0];}
@@ -749,6 +757,7 @@ function home2(){
 
 /* ---------- generic quiz engine ---------- */
 function qzRun(cfg){
+ cfg.items.forEach(function(d){(d.stages||[]).forEach(function(st){if(st.opts&&st.opts.length>1)st.opts=shuffle(st.opts);});});
  var S={idx:0,items:cfg.items.map(function(d){return {d:d,stage:0,wrong:[[],[]],walk:-1,walked:false,perfect:true,solved:false};})};
  window.__qzAns=function(){var it=S.items[S.idx];if(!it)return null;var st=it.d.stages[it.stage];if(!st)return null;var ok=st.opts.filter(function(o){return o.v===st.ans;})[0];var bad=st.opts.filter(function(o){return o.v!==st.ans&&it.wrong[Math.min(it.stage,1)].indexOf(o.v)<0;});return {label:ok.l,wrong:bad.length?bad[0].l:null,count:S.items.length};};
  function render(){
@@ -851,11 +860,13 @@ function g2Read(){
  mount([top(true),h("h2",{class:"screen-title"},["📖 Хурдан унших"]),h("p",{class:"sub"},["Нэг эхээ сонго. Нэг минутад хэдэн үг уншихаа үз! Өөрийнхөө өмнөх дүнтэй л харьцуулна."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
 }
 function g2ReadText(t){
- var words=t.text.split(/\s+/),phase="ready",last=-1,left=60;
+ var words=t.text.split(/\s+/),phase="ready",last=-1,left=60,endedBy="time";
  function wordsBox(){
-  var box=h("div",{class:"rtext"});
+  var box=h("div",{class:"rtext"+(phase==="mark"?" pick":"")});
   words.forEach(function(w,i){var s=h("span",{class:"w"+(i<=last?" read":"")+(i===last?" last":""),role:"button","data-i":String(i)},[w]);
-   s.addEventListener("click",function(){if(phase==="ready"||phase==="result")return;last=i;paint(box);if(phase==="run"&&last===words.length-1){stopTimer();finish(true);}});
+   s.addEventListener("click",function(){if(phase==="ready"||phase==="result")return;last=i;
+    if(phase==="mark"){screen();return;}
+    paint(box);if(phase==="run"&&last===words.length-1){stopTimer();finish(true);}});
    box.appendChild(s);box.appendChild(document.createTextNode(" "));});
   return box;
  }
@@ -866,19 +877,26 @@ function g2ReadText(t){
    kids.push(h("div",{class:"msg"},["Эхлээд чимээгүй уншаад ав. Бэлэн болохоор «Эхлэх» товш."]));
    kids.push(wordsBox());
    kids.push(btn("ctrl primary","▶ Эхлэх · 1 минут",function(){phase="run";left=60;last=-1;run();},"font-size:30px;min-height:84px"));
+  } else if(phase==="mark"){
+   kids.push(h("div",{class:"mark-prompt"},[h("b",{},[endedBy==="time"?"⏰ Хугацаа дууслаа!":"✅ Сайн байна!"]),h("span",{},["Хаана хүртэл уншсан бэ? Сүүлийн уншсан үгэн дээрээ дар 👆"])]));
+   kids.push(wordsBox());
+   if(last>=0){
+    kids.push(h("div",{class:"msg"},["Чи «"+words[last]+"» үг хүртэл уншсан байна. Нийт "+(last+1)+" үг."]));
+    kids.push(btn("ctrl primary","📊 Дүн харах",function(){finish(false);},"min-height:76px"));
+   } else kids.push(h("div",{class:"msg"},["Үгээ дарахаар дүн гарна 🙂"]));
   } else {
    kids.push(h("div",{class:"timer-row"},[h("span",{id:"rdTime"},["⏱ "+left]),h("span",{id:"rdCount"},["📍 "+(last+1)+" үг"])]));
    kids.push(h("div",{class:"bar"},[h("div",{id:"rdBar",style:"width:"+(left/60*100)+"%"})]));
    kids.push(h("div",{class:"msg",id:"rdMsg"},[phase==="run"?"Чангаар унш! Хаана хүрснээ товшоорой 👆":"Хугацаа дууслаа! ⏰ Сүүлд уншсан үгээ товш."]));
    kids.push(wordsBox());
-   kids.push(btn("ctrl primary",phase==="run"?"✅ Дууслаа":"📊 Дүн харах",function(){stopTimer();finish(false);},"min-height:76px"));
+   kids.push(btn("ctrl primary","✅ Дууслаа",function(){stopTimer();endedBy="btn";phase="mark";screen();},"min-height:76px"));
   }
   mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),h("div",{class:"card"},kids),bk("◀ Бусад эх",g2Read)]);
  }
  function run(){
   screen();
   timerId=setInterval(function(){left--;var a=document.getElementById("rdTime"),b=document.getElementById("rdBar");if(a)a.textContent="⏱ "+Math.max(left,0);if(b)b.style.width=Math.max(0,left/60*100)+"%";
-   if(left<=0){stopTimer();phase="mark";screen();}},1000);
+   if(left<=0){stopTimer();endedBy="time";phase="mark";screen();}},1000);
  }
  function finish(all){
   phase="result";var n=last+1,prev=g2.read[t.id]||0,msg,best=Math.max(prev,n);
@@ -1032,7 +1050,7 @@ function bt(spec){
 }
 function numOpts100(ans){
  var c=[ans-10,ans+10,ans+1,ans-1,ans+2,ans-2].filter(function(n){return n>=0&&n<=100;});
- return [ans].concat(c.slice(0,3)).sort(function(x,y){return x-y;}).map(function(n){return {v:n,l:String(n)};});
+ return shuffle([ans].concat(shuffle(c).slice(0,3))).map(function(n){return {v:n,l:String(n)};});
 }
 function g2AddSteps(a,b){
  var ta=Math.floor(a/10),oa=a%10,tb=Math.floor(b/10),ob=b%10,so=oa+ob,carry=so>=10?1:0,ones=so-10*carry,tens=ta+tb+carry,s=a+b,st=[];
@@ -1069,7 +1087,7 @@ function mkWord2(w){
  var calc=add?g2AddSteps(w.a,w.b):g2SubSteps(w.a,w.b);
  return {story:w.story,
   stages:[
-   {q:"Нэмэх үү, хасах уу?",opts:[{v:"+",l:"➕ Нэмнэ"},{v:"-",l:"➖ Хасна"}],ans:add?"+":"-",txt:true,done:add?"Нэмнэ ➕":"Хасна ➖",hint:"Дахин уншаад бод: тоо олон болсон уу, цөөн болсон уу? Олон болбол нэмнэ. Цөөн болбол хасна."},
+   {q:"Нэмэх үү, хасах уу?",opts:shuffle([{v:"+",l:"➕ Нэмнэ"},{v:"-",l:"➖ Хасна"}]),ans:add?"+":"-",txt:true,done:add?"Нэмнэ ➕":"Хасна ➖",hint:"Дахин уншаад бод: тоо олон болсон уу, цөөн болсон уу? Олон болбол нэмнэ. Цөөн болбол хасна."},
    {q:"Бодолт: "+w.a+" "+sign+" "+w.b+" = ?",opts:numOpts100(s),ans:s,hint:add?"Эхлээд ганцуудыг нэм. 10 болбол нэг арав болгон ав.":"Ганц нь хүрэлцэхгүй бол нэг аравыг задал: 1 арав = 10 ганц."}],
   steps:[{t:"Юу мэдэгдэж байна? Хоёр тоо: "+w.a+" ба "+w.b+"."},{t:"Юу асууж байна? "+w.ask},{t:"Ямар үйлдэл вэ? "+w.why+" Тиймээс "+(add?"нэмнэ ➕":"хасна ➖")+"."}].concat(calc.slice(0,calc.length-1)).concat([{t:"Хариу: "+w.res+" ✅",v:calc[calc.length-1].v}])};
 }
@@ -1158,7 +1176,7 @@ function mtStep(n,k){var p=mtp(n);if(p.done<k){p.done=k;g2save();}}
 function mtOpts(ans,n){
  var c=[ans+n,ans-n,ans+1,ans-1,ans+2].filter(function(x){return x>0&&x<=100&&x!==ans;});
  var u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});
- return [ans].concat(u.slice(0,3)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});
+ return shuffle([ans].concat(shuffle(u).slice(0,3))).map(function(x){return {v:x,l:String(x)};});
 }
 function sumTxt(n,k){var a=[],i;for(i=0;i<k;i++)a.push(n);return a.join(" + ");}
 function skipList(a,b,upto){var o=[],i;for(i=1;i<=Math.min(b,upto);i++)o.push(a*i);return o.join(", ");}
@@ -1259,7 +1277,7 @@ function mtCards(n){
 }
 /* 5. 1 минутын сорил */
 function mkQuick(n){var k=1+Math.floor(Math.random()*10),flip=Math.random()<0.4&&n!==10,ans=n*k,o=mtOpts(ans,n).slice(0),u=[ans];
- var c=shuffle(o.filter(function(x){return x.v!==ans;})).slice(0,2).map(function(x){return x.v;});return {text:(flip?k+" × "+n:n+" × "+k),ans:ans,opts:[ans].concat(c).sort(function(x,y){return x-y;})};}
+ var c=shuffle(o.filter(function(x){return x.v!==ans;})).slice(0,2).map(function(x){return x.v;});return {text:(flip?k+" × "+n:n+" × "+k),ans:ans,opts:shuffle([ans].concat(c))};}
 function mtQuiz(n){
  var p=mtp(n);
  mount([top(true),h("h2",{class:"screen-title"},["⏱ 1 минутын сорил · "+n+" хүрд"]),h("div",{class:"card"},[h("div",{class:"msg",style:"font-size:26px"},["Нэг минутад хэдийг зөв бодохоо үзье! Зөв бодох нь хурдаас чухал."]),h("div",{class:"msg"},["Хамгийн сайн дүн: ⭐ "+p.best]),btn("ctrl primary","▶ Эхлэх",function(){runQ(n);},"font-size:32px;min-height:90px")]),bk("◀ "+n+" хүрд",function(){mtTable(n);})]);
@@ -1518,7 +1536,7 @@ function ruleItems3(r){
   var d={stages:[{q:r.q,hint:r.hint,txt:true}],steps:steps};
   if(r.mode==="suffix"){d.story="«"+it[0]+"» + аас / оос / ээс / өөс";d.stages[0].opts=mkOpts(it.slice(1));d.stages[0].ans=it[1];}
   else if(r.mode==="pickp"){d.story=it[0]+":";d.stages[0].opts=mkOpts(it.slice(1));d.stages[0].ans=it[1];}
-  else if(r.mode==="punct3"){d.story=it[0]+"__";d.stages[0].opts=[".","?","!"].map(function(k){return {v:k,l:P3[k]};});d.stages[0].ans=it[1];}
+  else if(r.mode==="punct3"){d.story=it[0]+"__";d.stages[0].opts=shuffle([".","?","!"]).map(function(k){return {v:k,l:P3[k]};});d.stages[0].ans=it[1];}
   else{d.stages[0].opts=mkOpts(it);d.stages[0].ans=it[0];}
   return d;});
 }
@@ -1575,12 +1593,12 @@ function colSubSteps(a,b){
  st.push({t:"Хариу: "+a+" − "+b+" = "+s+" ✅",v:colHtml(a,b,"−",s,3,marks,-1)+pvHtml(s)});
  return st;
 }
-function opts1000(ans,wrong){var c=[wrong,ans+10,ans-10,ans+100,ans-100,ans+1].filter(function(x){return x!==undefined&&x>=0&&x<=1000&&x!==ans;}),u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return [ans].concat(u.slice(0,3)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function opts1000(ans,wrong){var c=[wrong,ans+10,ans-10,ans+100,ans-100,ans+1].filter(function(x){return x!==undefined&&x>=0&&x<=1000&&x!==ans;}),u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return shuffle([ans].concat(u.slice(0,3))).map(function(x){return {v:x,l:String(x)};});}
 function mkColAdd(a,b){var A=d3(a),B=d3(b),nc=((A[0]+B[0])%10)*100+((A[1]+B[1])%10)*10+(A[2]+B[2])%10;
  return {vis:colHtml(a,b,"+",a+b,0,null,-1),stages:[{q:a+" + "+b+" = ?",opts:opts1000(a+b,nc),ans:a+b,hint:"Нэгжээс эхэл: "+A[2]+" + "+B[2]+". Хэрэв 10 буюу түүнээс их бол аравт дээр 1 нэмэгдэнэ."}],steps:colAddSteps(a,b)};}
 function mkColSub(a,b){var A=d3(a),B=d3(b),nb=Math.abs(A[0]-B[0])*100+Math.abs(A[1]-B[1])*10+Math.abs(A[2]-B[2]);
  return {vis:colHtml(a,b,"−",a-b,0,null,-1),stages:[{q:a+" − "+b+" = ?",opts:opts1000(a-b,nb),ans:a-b,hint:"Нэгжээс эхэл: "+A[2]+" − "+B[2]+". Дээд тоо бага бол дээд орноос 1 зээлнэ."}],steps:colSubSteps(a,b)};}
-function smallOpts(ans){var c=[ans+1,ans-1,ans+2,ans-2].filter(function(x){return x>0;}).slice(0,3);return [ans].concat(c).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function smallOpts(ans){var c=[ans+1,ans-1,ans+2,ans-2].filter(function(x){return x>0;});c=shuffle(c).slice(0,3);return shuffle([ans].concat(c)).map(function(x){return {v:x,l:String(x)};});}
 function mkDiv(w){
  if(w.op==="×"){var p=w.a*w.b;return {story:w.story,vis:grpHtml(w.a,w.b,w.em),stages:[{q:"Хариу хэд вэ?",opts:smallOpts(p),ans:p,hint:w.a+" бүлэг, бүлэг бүрт "+w.b+". "+w.a+" × "+w.b+" гэж бод."}],
   steps:[{t:"Тэнцүү бүлэг: "+w.a+" бүлэг, бүлэг бүрт "+w.b+"."},{t:"Үржүүлнэ: "+w.a+" × "+w.b+" = "+p+"."},{t:"Шалгая: "+p+" ÷ "+w.a+" = "+w.b+". Хуваах бол үржихийн эсрэг үйлдэл."},{t:"Хариу: "+p+" ✅"}]};}
@@ -1661,7 +1679,7 @@ function mkMoneySum(list,story){var s=list.reduce(function(x,y){return x+y;},0);
 function mkChange(item,price,paid){var ch=paid-price,step1=Math.ceil(price/100)*100,ad1=step1-price;
  return {story:"Сумын төвийн дэлгүүрт "+item+" "+price+" төгрөг. Чи "+paid+" төгрөг өгөв. Хэдэн төгрөг хариулт авах вэ?",vis:noteHtml([paid]),stages:[{q:"Хариулт хэд вэ?",opts:opts1000(ch),ans:ch,hint:paid+" − "+price+" = ? гэж бод. Эсвэл "+price+" дээр хэд нэмбэл "+paid+" болох вэ?"}],
   steps:(ad1>0?[{t:price+" дээр "+ad1+" нэмбэл "+step1+" болно."}]:[]).concat([{t:step1+" дээр "+(paid-step1)+" нэмбэл "+paid+" болно."},{t:(ad1>0?ad1+" + "+(paid-step1)+" = "+ch+". ":"")+"Хариулт "+ch+" төгрөг ✅"}])};}
-function mkLen(q,ans,unit,others,hint,steps){return {eq:q,stages:[{q:"Хариу хэд вэ?",txt:true,opts:[ans].concat(others).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:x+" "+unit};}),ans:ans,hint:hint}],steps:steps};}
+function mkLen(q,ans,unit,others,hint,steps){return {eq:q,stages:[{q:"Хариу хэд вэ?",txt:true,opts:shuffle([ans].concat(others)).map(function(x){return {v:x,l:x+" "+unit};}),ans:ans,hint:hint}],steps:steps};}
 function mkEst(q,optsL,ans,hint,steps){return {story:q,stages:[{q:"Аль нь тохирох вэ?",txt:true,opts:mkOpts(optsL),ans:ans,hint:hint}],steps:steps};}
 var G3_MEAS=[
  T("m_clock","🕒","Цаг","blue","Богино зүү — цаг, урт зүү — минут.",function(){return mkClock(4,30);},function(){return [mkClock(3,0),mkClock(6,30),mkClock(9,15),mkClock(2,20),mkClock(10,45)];},5),
@@ -1876,7 +1894,7 @@ var G4_GRAM_HW=[["Хар нохой хуцав.","хар","a","Ямар нохо
  ["Ах морь унав.","ах","n","Хэн морь унав? — ах."],["Ах морь унав.","унав","v","Ах юу хийв? — унав."],["Өндөр уул харагдав.","өндөр","a","Ямар уул? — өндөр уул."]];
 function gsent(s,w){var parts=s.split(" ");return '<div class="gsent">'+parts.map(function(x){var c=x.replace(/[.!?]/g,"");return c.toLowerCase()===w?'<b class="gw">'+x+'</b>':x;}).join(" ")+'</div>';}
 function mkGram(g){
- var opts=["n","v","a"].map(function(k){return {v:k,l:GT[k].l};});
+ var opts=shuffle(["n","v","a"]).map(function(k){return {v:k,l:GT[k].l};});
  return {vis:gsent(g[0],g[1]),stages:[{q:"«"+g[1]+"» аль сагсанд орох вэ? 🧺",txt:true,opts:opts,ans:g[2],hint:"Үгэндээ асуулт тавь: «юу? хэн?» — нэр үг, «юу хийв?» — үйл үг, «ямар?» — тэмдэг нэр."}],
   steps:[{t:"Өгүүлбэрээс үгээ олъё: «"+g[1]+"».",v:gsent(g[0],g[1])},{t:"Асуулт тавья: "+g[3]},{t:"«"+GT[g[2]].q+"» гэсэн асуултад хариулж байна. Тиймээс энэ нь "+GT[g[2]].l.slice(3)+" ✅"}]};
 }
@@ -2002,7 +2020,7 @@ function sub4Steps(a,b){
  st.push({t:"Хариу: "+a+" − "+b+" = "+s+" ✅",v:col4Html(a,b,"−",s,4,marks,-1)});
  return st;
 }
-function optsN(ans,wrong,max){max=max||10000;var c=[wrong,ans+10,ans-10,ans+100,ans-100,ans+1000,ans+1].filter(function(x){return x!==undefined&&x>=0&&x<=max&&x!==ans;}),u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return [ans].concat(u.slice(0,3)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function optsN(ans,wrong,max){max=max||10000;var c=[wrong,ans+10,ans-10,ans+100,ans-100,ans+1000,ans+1].filter(function(x){return x!==undefined&&x>=0&&x<=max&&x!==ans;}),u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return shuffle([ans].concat(u.slice(0,3))).map(function(x){return {v:x,l:String(x)};});}
 function mkAdd4(a,b){var A=dN(a,4),B=dN(b,4),nc=0,i;for(i=0;i<4;i++)nc=nc*10+(A[i]+B[i])%10;
  return {vis:col4Html(a,b,"+",a+b,0,null,-1),stages:[{q:a+" + "+b+" = ?",opts:optsN(a+b,nc),ans:a+b,hint:"Нэгжээс эхэл: "+A[3]+" + "+B[3]+". 10 буюу түүнээс их бол дээд оронд 1 нэмэгдэнэ."}],steps:add4Steps(a,b)};}
 function mkSub4(a,b){var A=dN(a,4),B=dN(b,4),nb=0,i;for(i=0;i<4;i++)nb=nb*10+Math.abs(A[i]-B[i]);
@@ -2023,7 +2041,7 @@ function mkMul(a,b){var t=Math.floor(a/10),u=a%10,nc=((b*t)%10)*10+(b*u)%10+Math
 /* үлдэгдэлтэй хуваах */
 function remHtml(k,q,r,em){return grpHtml(k,q,em)+(r?'<span class="left">Үлдсэн: '+new Array(r+1).join('<i>'+em+'</i>')+'</span>':"");}
 
-function uOpts(ans,c){var u=[];c.forEach(function(x){if(x!==ans&&x>=0&&u.indexOf(x)<0)u.push(x);});return [ans].concat(u.slice(0,2)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function uOpts(ans,c){var u=[];c.forEach(function(x){if(x!==ans&&x>=0&&u.indexOf(x)<0)u.push(x);});return shuffle([ans].concat(u.slice(0,2))).map(function(x){return {v:x,l:String(x)};});}
 function mkRem(w){
  var q=Math.floor(w.n/w.k),r=w.n%w.k;
  return {story:w.story,vis:'<span class="hw-eq">'+w.n+' ÷ '+w.k+' = ?</span>',stages:[{q:w.q1,opts:uOpts(q,[q+1,q-1,q+2]),ans:q,done:w.q1+" → "+q,hint:w.k+" хүрдээ сана. "+w.k+" × ? хариу нь "+w.n+" гэсэн тооноос хэтрэхгүй байх ёстой."},{q:"Хэд үлдэх вэ?",opts:uOpts(r,[r+1,r>0?r-1:r+2,w.k+r]),ans:r,hint:w.n+" − "+w.k+" × "+q+" гэж бод."}],
@@ -2149,7 +2167,7 @@ function sp4(){if(!g2.g4sp)g2.g4sp={best:0,miss:{}};return g2.g4sp;}
 function spKey(a,b){return Math.min(a,b)+" × "+Math.max(a,b);}
 function spTop(k){var m=sp4().miss;return Object.keys(m).filter(function(x){return m[x]>0;}).sort(function(x,y){return m[y]-m[x];}).slice(0,k);}
 function g4Speed(){
- var p=sp4(),tops=spTop(6),kids=[h("div",{class:"msg",style:"font-size:24px"},["2–10 хүрдийн холимог. Нэг минутад хэдийг зөв бодохоо үзье! Зөв бодох нь хурдаас чухал."]),h("div",{class:"msg"},["🥇 Миний дээд дүн: ⭐ "+p.best])];
+ var p=sp4(),tops=spTop(6),kids=[h("div",{class:"msg",style:"font-size:24px"},["3–9 хүрдийн холимог, хүнд баримт ихтэй. Нэг минутад хэдийг зөв бодохоо үзье! Зөв бодох нь хурдаас чухал."]),h("div",{class:"msg"},["🥇 Миний дээд дүн: ⭐ "+p.best])];
  kids.push(btn("ctrl primary","▶ Эхлэх",g4SpeedRun,"font-size:32px;min-height:90px"));
  kids.push(h("h3",{class:"tip-h"},["🎯 Хамгийн их алддаг баримтууд"]));
  if(!tops.length)kids.push(h("p",{class:"tip-p"},["Одоогоор алдаа алга. Сорил өгсний дараа энд гарна 🙂"]));
@@ -2157,7 +2175,20 @@ function g4Speed(){
   kids.push(btn("ctrl","🔁 Эдгээрийг давтах",g4SpeedReview));}
  mount([top(true),h("h2",{class:"screen-title"},["⏱ Хүрд хурдны сорил"]),h("div",{class:"card"},kids),bk("◀ Буцах",home4)]);
 }
-function spGen(){var a=2+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*9),ans=a*b,o=mtOpts(ans,a).map(function(x){return x.v;});return {a:a,b:b,ans:ans,opts:o};}
+function spFac(){var r=Math.random();
+ if(r<0.68){var H=[6,7,8,9];return H[Math.floor(Math.random()*4)];}
+ return 3+Math.floor(Math.random()*3);}
+function spPair(){var a=spFac(),b=spFac();
+ if(Math.random()<0.09){if(Math.random()<0.5)a=2;else b=2;}
+ return [a,b];}
+function spSwap(n){var t=String(n);if(t.length<2)return 0;var r=parseInt(t.split("").reverse().join(""),10);return r===n?0:r;}
+function spDistr(a,b){var ans=a*b,c=[],u=[];
+ [a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,spSwap(ans)].forEach(function(x){if(x>0&&x!==ans&&c.indexOf(x)<0)c.push(x);});
+ c=shuffle(c);
+ [ans+10,ans-10,ans+2,ans-2].forEach(function(x){if(x>0&&x!==ans&&c.indexOf(x)<0)c.push(x);});
+ return c.slice(0,3);}
+function spOpts(a,b){return shuffle([a*b].concat(spDistr(a,b)));}
+function spGen(){var f=spPair(),a=f[0],b=f[1];return {a:a,b:b,ans:a*b,opts:spOpts(a,b)};}
 function g4SpeedRun(){
  var left=60,score=0,tried=0,q=spGen(),last=null,missed=[],root=h("div",{class:"card qa"});
  mount([top(true),h("h2",{class:"screen-title"},["⏱ Хурдны сорил"]),root]);
@@ -2181,7 +2212,7 @@ function g4SpeedRun(){
  }
 }
 function spItem(k){var ab=k.split(" × ").map(Number),a=ab[1],b=ab[0],p=a*b,k1=b-1;
- return {eq:a+" × "+b+" = ?",big:true,stages:[{q:"Хариу хэд вэ?",opts:mtOpts(p,a),ans:p,hint:"Мэддэг баримтаасаа эхэл: "+a+" × "+k1+" = "+(a*k1)+". Дээр нь нэг бүлэг нэм."}],
+ return {eq:a+" × "+b+" = ?",big:true,stages:[{q:"Хариу хэд вэ?",opts:spOpts(a,b).map(function(x){return {v:x,l:String(x)};}),ans:p,hint:"Мэддэг баримтаасаа эхэл: "+a+" × "+k1+" = "+(a*k1)+". Дээр нь нэг бүлэг нэм."}],
   steps:[{t:a+" × "+b+" гэдэг нь "+b+" ширхэг "+a+" гэсэн үг.",v:grpHtml(b,a,"🐑")},{t:"Мэддэг баримт: "+a+" × "+k1+" = "+(a*k1)+"."},{t:"Дээр нь нэг бүлэг нэмнэ: "+(a*k1)+" + "+a+" = "+p+"."},{t:"Хариу: "+p+" ✅"}]};}
 function g4SpeedReview(){var keys=spTop(8);if(!keys.length)return g4Speed();
  qzRun({title:"🎯 Алддаг баримтаа давтах",items:keys.map(spItem),back:g4Speed,backLabel:"◀ Хурдны сорил",again:g4SpeedReview,onDone:function(g,n){var m=sp4().miss;keys.forEach(function(k){m[k]=Math.max(0,(m[k]||0)-1);if(!m[k])delete m[k];});g2save();return "Давтлага хийлээ. Алддаг жагсаалт багаслаа 👍";}});}
@@ -2357,7 +2388,7 @@ var G5_MEM_HW=[["Хүү усаа зөөв.","s","Хүү","Хэн усаа зөө
 function memSent(s,w,col){return '<div class="gsent">'+s.split(" ").map(function(x){var c=x.replace(/[.!?]/g,"");return w&&c===w?'<span class="gchip '+col+'">'+x+'</span>':x;}).join(" ")+'</div>';}
 function mkMem(m){
  var words=m[0].replace(/[.!?]/g,"").split(" "),g=GM[m[1]];
- return {vis:memSent(m[0],null),stages:[{q:"Энэ өгүүлбэрийн "+g.acc+" товш. («"+g.q+"»)",opts:words.map(function(w){return {v:w,l:w};}),ans:m[2],txt:true,hint:g.l.charAt(0).toUpperCase()+g.l.slice(1)+" «"+g.q+"» гэсэн асуултад хариулна. Өгүүлбэрээсээ асуугаад үз."}],
+ return {vis:memSent(m[0],null),stages:[{q:"Энэ өгүүлбэрийн "+g.acc+" товш. («"+g.q+"»)",opts:shuffle(words).map(function(w){return {v:w,l:w};}),ans:m[2],txt:true,hint:g.l.charAt(0).toUpperCase()+g.l.slice(1)+" «"+g.q+"» гэсэн асуултад хариулна. Өгүүлбэрээсээ асуугаад үз."}],
   steps:[{t:"Ямар асуулт тавих вэ? "+g.l+" — «"+g.q+"»",v:memSent(m[0],null)},{t:"Асуулт тавья: "+m[3],v:memSent(m[0],m[2],g.c)},{t:"Энэ асуултад хариулсан үг нь "+g.l+" ✅",v:memSent(m[0],m[2],g.c)}]};
 }
 function memLearnSteps(){
