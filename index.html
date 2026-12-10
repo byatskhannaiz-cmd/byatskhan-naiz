@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Бяцхан найз — 1, 2, 3-р анги 🐑</title>
+<title>Бяцхан найз — 1–4-р анги 🐑</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐑%3C/text%3E%3C/svg%3E">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -207,6 +207,51 @@ button:disabled.menu-btn{opacity:.5;cursor:not-allowed}
 
 .coltab tr.res td{border-radius:0}
 .hands{font-size:24px;letter-spacing:0;white-space:nowrap;display:block;width:100%}
+/* ===== 4-р анги ===== */
+.part3{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left}
+.pblk{background:#fff;border:3px solid #cfd8ea;border-radius:16px;padding:8px 12px;font-size:19px;transition:opacity .3s}
+.pblk b{display:block;color:#12478F;font-size:20px}
+.pblk p{margin:4px 0 0;line-height:1.45}
+.pblk.on{border-color:#E0A800;background:#FFF8DB;box-shadow:0 0 0 4px #FFE58A}
+.pblk.dim{opacity:.45}
+.tip-h{font-size:24px;color:#12478F;margin:16px 0 6px;text-align:left}
+.tipcard{border:3px solid;border-radius:16px;padding:8px 12px;margin:6px 0;text-align:left}
+.tipcard b{font-size:21px}.tipcard p{margin:4px 0 0;font-size:19px;line-height:1.4}
+.tips4{text-align:left}
+.startrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;width:100%}
+.startrow b{font-size:19px;margin-right:4px}
+.chip-s{background:#EAE2FF;color:#4E2F9E;border:2px solid #8B6BE0;border-radius:999px;padding:4px 12px;font-size:18px;font-weight:700}
+.chip-s.link{background:#DCF5E3;color:#17603A;border-color:#34A36A}
+.tip-p{font-size:19px;margin:4px 0}
+.vivid{display:flex;flex-direction:column;gap:6px}
+.vv{border-radius:14px;padding:8px 12px;font-size:19px;font-weight:700}
+.vv.no{background:#eef2f7;color:#4b5563;border:2px dashed #9ca3af}
+.vv.ok{background:#DCF5E3;color:#17603A;border:2px solid #34A36A}
+.chk{display:block;width:100%;text-align:left;background:#fff;border-color:#cfd8ea;color:#1F2A44;font-size:19px;padding:10px 12px;margin:6px 0;border-radius:14px;min-height:52px}
+.chk.on{background:#DCF5E3;border-color:#34A36A;color:#17603A}
+.plab{width:100%;text-align:left;margin-top:12px}
+.plab b{display:block;font-size:22px;color:#12478F}
+.plab span{font-size:18px;color:#4E2F9E;font-style:italic}
+.essay-in.e4{min-height:90px}
+.idea-btn{background:#FFF1BF;border:3px solid #E0A800;color:#6B4A00;font-size:18px;padding:6px 14px;border-radius:999px;margin:6px 0;align-self:flex-start}
+.gsent{font-size:clamp(28px,7vw,40px);font-weight:800;text-align:center;line-height:1.5}
+.gw{background:#FFE58A;border-radius:10px;padding:0 6px;box-shadow:0 0 0 3px #E0A800}
+.gchip{display:inline-block;border-radius:12px;padding:2px 10px;margin:3px;font-weight:800;font-size:clamp(22px,5.5vw,30px);border:3px solid}
+.gchip.n{background:#DCEBFF;color:#12478F;border-color:#3B82F6}
+.gchip.v{background:#DCF5E3;color:#17603A;border-color:#34A36A}
+.gchip.a{background:#FFF1BF;color:#6B4A00;border-color:#E0A800}
+.frac{max-width:100%;height:auto}
+.fcmp{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
+.fcmp>span{display:flex;align-items:center;gap:8px}
+.fcmp svg{width:220px;height:auto}
+.fcmp b{font-size:34px}
+.left{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;background:#FFE0EC;border:3px dashed #E0608F;border-radius:14px;padding:4px 8px;font-weight:800;color:#9C2456;margin:6px}
+.left i{font-style:normal;font-size:24px}
+.grp.on{background:#FFF1BF;border-color:#E0A800}
+.rectsvg{max-width:100%;height:auto}
+.misslist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.miss{background:#FFE0EC;color:#9C2456;border:3px solid #E0608F;border-radius:14px;padding:6px 12px;font-size:22px;font-weight:800}
+.miss small{font-size:15px;font-weight:700}
 </style>
 </head>
 <body>
@@ -670,14 +715,15 @@ function bk(label,fn){return h("div",{class:"ctrls",style:"margin-top:14px"},[bt
 
 /* ---------- grade picker & menus ---------- */
 function gradePicker(){
- mount([top(false),h("h1",{class:"title",style:"font-size:clamp(32px,8vw,56px)"},["Бяцхан найз — 1, 2, 3-р анги 🐑"]),
+ mount([top(false),h("h1",{class:"title",style:"font-size:clamp(32px,8vw,56px)"},["Бяцхан найз — 1–4-р анги 🐑"]),
   h("p",{class:"sub"},["Та хэддүгээр ангид сурдаг вэ?"]),
   h("div",{class:"big-menu"},[
    btn("menu-btn c-blue","1️⃣ 1-р анги",function(){save("bn_grade",1);home1();}),
    btn("menu-btn c-orange","2️⃣ 2-р анги",function(){save("bn_grade",2);home2();}),
-   btn("menu-btn c-green","3️⃣ 3-р анги",function(){save("bn_grade",3);home3();})])]);
+   btn("menu-btn c-green","3️⃣ 3-р анги",function(){save("bn_grade",3);home3();}),
+   btn("menu-btn c-purple","4️⃣ 4-р анги",function(){save("bn_grade",4);home4();})])]);
 }
-function home(){var g=load("bn_grade",0);if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
+function home(){var g=load("bn_grade",0);if(g===4)home4();else if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
 function home2(){
  save("bn_grade",2);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
@@ -1657,6 +1703,492 @@ function mtNewStep(n){var s=[];
  if(n>=6&&n<=9){var nw=[],m;for(m=n;m<=9;m++)nw.push(n+" × "+m);s.push({t:"Жинхэнэ шинэ нь ердөө: "+nw.join(", ")+". Бусдыг нь сэлгээд өмнөх хүрднээсээ мэднэ! 🎉",v:'<span class="hw-eq">'+nw.length+' шинэ</span>'});}
  return s;
 }
+
+
+/* ================= 4-р анги ================= */
+function home4(){
+ save("bn_grade",4);
+ mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
+  h("p",{class:"sub"},["4-р анги · Хамт сурья!"]),
+  h("div",{class:"big-menu"},[
+   btn("menu-btn c-blue","📖 Уншиж ойлгох",g4Read),
+   btn("menu-btn c-green","📝 Зохион бичлэг",g4Essay),
+   btn("menu-btn c-purple","🔤 Үг зүй",g4Gram),
+   btn("menu-btn c-pink","📏 Зөв бичих",g4Rules),
+   btn("menu-btn c-yellow","🦉 Зүйр цэцэн үг, оньсого",g4Folk),
+   btn("menu-btn c-orange","🔢 Тоо бодох",g4Math),
+   btn("menu-btn c-blue","🍰 Бутархай",g4Frac),
+   btn("menu-btn c-green","📐 Дүрс, хэмжээ",g4Geo),
+   btn("menu-btn c-pink","⏱ Хүрд хурдны сорил",g4Speed),
+   btn("menu-btn c-purple","🎒 Даалгавар",g4Hw),
+   btn("ctrl","🎓 Анги солих",gradePicker)])]);
+}
+
+/* ---------- a. Уншиж ойлгох ---------- */
+var G4_TEXTS=[
+ {id:"t1",icon:"🌨️",title:"Төөрсөн хурга",s:["Өвлийн нэгэн өдөр гэнэт цасан шуурга боллоо.","Бат аавтайгаа хамт хонио хот руу туув.","Хотондоо ирээд хониныхоо тоог тоолов.","Гэтэл нэг жижиг хурга дутуу байв.","Бат хурганы төлөө их санаа зовов.","Тэр зузаан дээлээ өмсөөд аавтайгаа хамт хайж гарав.","Салхи хүчтэй үлээж, юу ч бараг харагдахгүй байлаа.","Удалгүй жалганы ёроолоос сулхан майлах дуу сонсогдов.","Хурга цасанд хагас булагдаад даарч байв.","Бат хургаа тэвэрч, дээлийнхээ энгэрт хийв.","Гэртээ ирээд хургыг зуухны дэргэд дулаацуулав.","Аав «Чи зоригтой, бас малаа хайрладаг хүү юм» гэж магтав.","Бат маш их баярлав."],
+  q:[["Хотонд юу дутуу байв?",["Нэг жижиг хурга","Нэг морь","Нэг ямаа"],[3]],
+     ["Бат хургыг яаж олсон бэ?",["Сулхан майлах дуу сонсоод","Мөрийг нь дагаад","Нохой хуцаад"],[7]],
+     ["Яагаад хургыг зуухны дэргэд тавьсан бэ?",["Хурга даарч байсан учраас","Хурга өлссөн учраас","Гэр харанхуй байсан учраас"],[8,10]],
+     ["«Санаа зовов» гэдэг нь энд ямар утгатай вэ?",["Сэтгэл түгшив","Баярлав","Унтав"],[4]],
+     ["Энэ эхийн гол санаа юу вэ?",["Зоригтой хүү малаа хайрлаж, төөрсөн хургаа олсон","Өвөл их хүйтэн байдаг","Аав хонио тоолсон"],[5,11]]]},
+ {id:"t2",icon:"🐎",title:"Наадмын хурдан морь",s:["Зун бүр манай суманд Наадам болдог.","Наадмын үеэр хүүхдүүд морь уралддаг.","Энэ жил би аавынхаа хээр морийг унах болов.","Аав морио олон хоног сайн бэлтгэв.","Би өглөө бүр морио усалж, дэлийг нь самнав.","Уралдааны өдөр тэнгэр цэлмэг, нартай байлаа.","Олон морь зэрэг гарааны газраас хөдлөв.","Хээр морь минь хурдан давхиж, урагшилсаар байв.","Би мориндоо «Чадна шүү» гэж шивнэв.","Бид барианд хоёрдугаар ирлээ.","Барианд ирсний дараа би морио зөөлөн алхуулж амраав.","Морь их хөлөрсөн тул шууд ус уулгасангүй.","Аав «Морио хайрладаг хүн жинхэнэ морьтон» гэж хэлэв."],
+  q:[["Хүү ямар морь унасан бэ?",["Аавынхаа хээр морь","Цагаан морь","Хар морь"],[2]],
+     ["Хүү мориндоо юу гэж шивнэсэн бэ?",["«Чадна шүү»","«Зогс»","«Удаан яв»"],[8]],
+     ["«Бариа» гэдэг нь энд юу вэ?",["Уралдааны төгсгөлийн газар","Морины эмээл","Морины тэжээл"],[9,10]],
+     ["Яагаад морио шууд услаагүй вэ?",["Морь их хөлөрсөн байсан учраас","Ус байгаагүй учраас","Морь цадсан байсан учраас"],[11]],
+     ["Энэ эхийн гол санаа юу вэ?",["Морио хайрлаж, сайн арчлах нь чухал","Наадамд олон хүн ирдэг","Тэнгэр цэлмэг байв"],[4,12]]]},
+ {id:"t3",icon:"🍂",title:"Малчны дөрвөн улирал",s:["Малчин айлд улирал бүр өөр ажил байдаг.","Хавар мал төллөдөг.","Малчид хурга, ишгээ анхааралтай харж, дулаан байранд оруулдаг.","Хаврын сүүлээр ямаанаас ноолуур самнадаг.","Зун малчид зусланд нүүдэг.","Зун хонь хяргаж, ноос авдаг.","Бас гүү сааж, айраг исгэдэг.","Намар мал тарган болдог.","Малчид өвөлд зориулж өвс бэлтгэдэг.","Өвөл хүйтэн, цас ихтэй.","Малчид малаа дулаан хашаанд байлгадаг.","Тиймээс намар бэлтгэсэн өвс өвөл маш хэрэгтэй.","Малчин хүн жилийн турш хөдөлмөрлөдөг."],
+  q:[["Гүү сааж, айраг исгэх нь аль улиралд вэ?",["Зун","Өвөл","Хавар"],[6]],
+     ["Хавар малчид юуг анхааралтай хардаг вэ?",["Хурга, ишгээ","Өвсөө","Гэрээ"],[2]],
+     ["Яагаад намар өвс бэлтгэдэг вэ?",["Өвөл малд хэрэгтэй учраас","Зун халуун учраас","Хавар мал төллөдөг учраас"],[8,11]],
+     ["«Төллөдөг» гэдэг нь юу гэсэн үг вэ?",["Мал төл гаргадаг","Мал тарган болдог","Мал нүүдэг"],[1,2]],
+     ["Энэ эхийн гол санаа юу вэ?",["Малчин айл улирал бүр өөр ажил хийдэг","Зун халуун байдаг","Ямаанаас ноолуур авдаг"],[0,12]]]},
+ {id:"t4",icon:"🏞️",title:"Миний эх нутаг",s:["Миний эх нутаг уул, гол, тал хээртэй.","Хавар тал нутаг ногоорч, цэцэг ургадаг.","Голын ус тунгалаг, хүйтэн.","Уулын энгэрт хус, нарс ургадаг.","Ойд буга, хэрэм амьдардаг.","Тал нутагт зээр сүргээрээ гүйдэг.","Өндөр тэнгэрт бүргэд эргэлддэг.","Бид байгалиа хайрлаж, хамгаалах ёстой.","Голын эрэгт хог хаяж болохгүй.","Хог хаявал гол бохирдож, мал амьтан цэвэр усгүй болно.","Мод, цэцгийг дэмий тасдахгүй.","Би эх нутгаараа бахархдаг.","Том болоод нутгаа илүү сайхан болгоно."],
+  q:[["Ойд ямар амьтад амьдардаг вэ?",["Буга, хэрэм","Зээр","Тэмээ"],[4]],
+     ["Тал нутагт юу сүргээрээ гүйдэг вэ?",["Зээр","Буга","Бүргэд"],[5]],
+     ["«Бахархдаг» гэдэг нь юу гэсэн үг вэ?",["Их хайрлаж, омогшдог","Айдаг","Мартдаг"],[11]],
+     ["Яагаад голын эрэгт хог хаяж болохгүй вэ?",["Гол бохирдож, мал амьтан цэвэр усгүй болох учраас","Гол хөлддөг учраас","Зээр гүйдэг учраас"],[8,9]],
+     ["Энэ эхийн гол санаа юу вэ?",["Эх нутаг сайхан, бид түүнийг хайрлаж хамгаалах ёстой","Ойд буга амьдардаг","Бүргэд нисдэг"],[7,11]]]}
+];
+function g4Read(){
+ var btns=G4_TEXTS.map(function(t,i){var b=g2.badge["g4"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){g4ReadQuiz(i);}},[h("span",{},[t.icon+" "+t.title]),h("span",{class:"hw-badge"},["⭐ "+b+" / 5"])]);});
+ mount([top(true),h("h2",{class:"screen-title"},["📖 Уншиж ойлгох"]),h("p",{class:"sub"},["Эхээ анхааралтай уншаад, 5 асуултад хариул!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home4)]);
+}
+function g4ReadQuiz(i){var t=G4_TEXTS[i];qzRun({title:t.icon+" "+t.title,items:readItems(t),back:g4Read,backLabel:"◀ Бусад эх",again:function(){g4ReadQuiz(i);},onDone:function(g){setBadge("g4"+t.id,g);return "";}});}
+
+/* ---------- b. Зохион бичлэг ---------- */
+var G4_PARTS=[{k:"a",name:"Эхлэл",icon:"🌅",need:"1–2 өгүүлбэр",min:1,max:2},{k:"b",name:"Гол хэсэг",icon:"🏔️",need:"2–4 өгүүлбэр",min:2,max:4},{k:"c",name:"Төгсгөл",icon:"🌙",need:"1–2 өгүүлбэр",min:1,max:2}];
+var G4_STARTERS={a:["Миний хамгийн дуртай ...","Нэгэн өдөр ...","Манай нутагт ..."],b:["Эхлээд ...","Дараа нь ...","Гэтэл ...","Тэгээд ..."],c:["Тэр өдрөөс хойш ...","Би ... гэдгийг ойлгосон.","Энэ өдрийг би хэзээ ч мартахгүй."]};
+var G4_LINKS=["эхлээд","дараа нь","тэгээд","гэвч","учир нь","эцэст нь"];
+var G4_MODEL={a:["Манай хотонд хавар олон хурга төрсөн.","Тэдний нэг нь миний хамгийн дуртай цагаан хурга."],
+ b:["Эхлээд би хургандаа Цагаахан гэж нэр өгсөн.","Дараа нь өдөр бүр түүнийг ногоотой газар бэлчээдэг байлаа.","Гэтэл нэг өдөр Цагаахан төөрч, би их айсан.","Удалгүй тэр жалганаас ээжийгээ дуудан майлаад гарч ирсэн."],
+ c:["Тэр өдрөөс хойш би хургаа улам их хайрладаг болсон.","Малаа хайрлаж, анхаарч харах хэрэгтэй гэдгийг би ойлгосон."]};
+function modelHtml(hl){return '<div class="part3">'+G4_PARTS.map(function(p){return '<div class="pblk'+(hl===p.k?" on":"")+(hl&&hl!==p.k?" dim":"")+'"><b>'+p.icon+" "+p.name+'</b><p>'+G4_MODEL[p.k].join(" ")+'</p></div>';}).join("")+'</div>';}
+var G4_ESSAY=[
+ {id:"e1",icon:"🐎",title:"Миний дуртай мал",q:{a:"Ямар мал чамд хамгийн их таалагддаг вэ?",b:"Тэр ямар харагддаг вэ? Чи түүнийг яаж арчилдаг вэ?",c:"Яагаад чамд таалагддаг вэ?"}},
+ {id:"e2",icon:"🌨️",title:"Цасан шуургатай өдөр",q:{a:"Хэзээ, хаана болсон бэ?",b:"Юу болсон бэ? Та нар малаа яаж хамгаалсан бэ?",c:"Чи юу мэдэрсэн, юу ойлгосон бэ?"}},
+ {id:"e3",icon:"🏇",title:"Наадмын өдөр",q:{a:"Наадам хаана болсон бэ?",b:"Юу үзсэн, юу сонссон бэ? Морьд яаж давхисан бэ?",c:"Яагаад энэ өдөр сайхан байсан бэ?"}},
+ {id:"e4",icon:"🏞️",title:"Миний эх нутаг",q:{a:"Чиний нутаг хаана байдаг вэ?",b:"Ямар уул, гол, амьтан бий вэ?",c:"Нутгаа хайрлахын тулд юу хийх вэ?"}}
+];
+var E4={};
+function g4Essay(){
+ mount([top(true),h("h2",{class:"screen-title"},["📝 Зохион бичлэг"]),h("p",{class:"sub"},["Зохион бичлэг 3 хэсэгтэй!"]),
+  h("div",{class:"big-menu"},[
+   h("button",{class:"menu-btn hw-btn c-blue",onclick:g4EssayLearn},[h("span",{},["📘 3 хэсэг гэж юу вэ?"]),h("span",{class:"hw-badge"},["Эхлэл · Гол хэсэг · Төгсгөл"])]),
+   h("button",{class:"menu-btn hw-btn c-yellow",onclick:function(){g4EssayTips(g4Essay);}},[h("span",{},["💡 Зохион бичих зөвлөмж"]),h("span",{class:"hw-badge"},["5 алхам, санаа, холбох үг"])]),
+   h("button",{class:"menu-btn hw-btn c-green",onclick:g4EssayTopics},[h("span",{},["✍️ Бичих"]),h("span",{class:"hw-badge"},["4 сэдэв"])])]),bk("◀ Буцах",home4)]);
+}
+function g4EssayLearn(){
+ g2Stepper({title:"📘 3 хэсэг",intro:"Жишээ зохион бичлэг: «Миний цагаан хурга»",vis:modelHtml(null),
+  steps:[{t:"Зохион бичлэг 3 хэсэгтэй: эхлэл, гол хэсэг, төгсгөл.",v:modelHtml(null)},
+   {t:"Эхлэл: юуны тухай бичихээ хэлнэ. 1–2 өгүүлбэр.",v:modelHtml("a")},
+   {t:"Гол хэсэг: юу болсныг дарааллаар нь бичнэ. 2–4 өгүүлбэр.",v:modelHtml("b")},
+   {t:"Төгсгөл: юу мэдэрсэн, юу ойлгосноо бичнэ. 1–2 өгүүлбэр.",v:modelHtml("c")},
+   {t:"Холбох үг хэсгүүдийг холбоно: эхлээд, дараа нь, гэтэл.",v:modelHtml("b")}],
+  back:g4Essay,backLabel:"◀ Буцах",endBtns:[{label:"💡 Зөвлөмж",fn:function(){g4EssayTips(g4Essay);}},{label:"✍️ Бичих",primary:true,fn:g4EssayTopics}]});
+}
+var G4_TIPCHK=[false,false,false,false,false];
+function g4EssayTips(backFn){
+ var steps=[["🧐","Сэдвээ ойлгох","Сэдвээ анхааралтай унш. Юуны тухай бичих вэ? Өөрөөсөө асуугаарай."],
+  ["🗺️","Төлөвлөх","Эхлэлд юу, гол хэсэгт юу, төгсгөлд юу бичихээ товч тэмдэглэ."],
+  ["🧺","Үг цуглуулах","«Ямар?» гэсэн үгс: цагаан, хурдан, зөөлөн. «Юу хийв?» гэсэн үгс: давхив, майлав, тэврэв."],
+  ["✏️","Бичих","Төлөвлөгөөгөө дагаад бич. Хэсэг бүрийг шинэ мөрөөс эхэл."],
+  ["🔍","Дахин уншиж шалгах","Бичсэнээ чангаар унш. Алдаагаа олоод засаарай."]];
+ var chk=["Өгүүлбэр бүр том үсгээр эхэлсэн","Өгүүлбэр бүрийн төгсгөлд цэг, асуултын эсвэл анхаарлын тэмдэг бий","3 хэсэгтэй: эхлэл, гол хэсэг, төгсгөл","Холбох үг хэрэглэсэн","Нэг үгийг олон дахин давтаагүй"];
+ function draw(){
+  var kids=[h("h3",{class:"tip-h"},["🪜 5 алхам"])];
+  steps.forEach(function(s,i){kids.push(h("div",{class:"tipcard",style:toneStyle(KID_ORDER[i%6])},[h("b",{},[s[0]+" "+(i+1)+". "+s[1]]),h("p",{},[s[2]])]));});
+  kids.push(h("h3",{class:"tip-h"},["🚪 Өгүүлбэрийн эхлэл"]));
+  G4_PARTS.forEach(function(p){kids.push(h("div",{class:"startrow"},[h("b",{},[p.icon+" "+p.name+":"])].concat(G4_STARTERS[p.k].map(function(s){return h("span",{class:"chip-s"},[s]);}))));});
+  kids.push(h("h3",{class:"tip-h"},["🔗 Холбох үгс"]));
+  kids.push(h("div",{class:"startrow"},G4_LINKS.map(function(s){return h("span",{class:"chip-s link"},[s]);})));
+  kids.push(h("h3",{class:"tip-h"},["🌈 Өгүүлбэрээ амьд болго"]));
+  kids.push(h("p",{class:"tip-p"},["Мэдрэхүйгээ ашигла: 👀 юу харсан, 👂 юу сонссон, ✋ юу мэдэрсэн."]));
+  kids.push(h("div",{class:"vivid"},[h("div",{class:"vv no"},["Энгийн: «Хонь идэв.»"]),h("div",{class:"vv ok"},["Амьд: «Цагаан хонь шүүслэг ногоог ам дүүрэн идэв.»"]),h("div",{class:"vv ok"},["👂 «Хурга ээжийгээ дуудан майлав.»"])]));
+  kids.push(h("h3",{class:"tip-h"},["✅ Өөрийгөө шалга (товш)"]));
+  chk.forEach(function(c,i){kids.push(h("button",{class:"chk"+(G4_TIPCHK[i]?" on":""),onclick:function(){G4_TIPCHK[i]=!G4_TIPCHK[i];draw();}},[(G4_TIPCHK[i]?"✅ ":"⬜ ")+c]));});
+  if(G4_TIPCHK.every(function(x){return x;}))kids.push(h("div",{class:"feedback fb-ok pop"},["Гайхалтай! Бүгдийг шалгалаа 🎉"]));
+  mount([top(true),h("h2",{class:"screen-title"},["💡 Зохион бичих зөвлөмж"]),h("div",{class:"card tips4"},kids),
+   h("div",{class:"ctrls",style:"margin-top:14px"},[btn("ctrl","◀ Буцах",backFn),btn("ctrl primary","✍️ Бичих",g4EssayTopics)])]);
+ }
+ draw();
+}
+function g4EssayTopics(){
+ var btns=G4_ESSAY.map(function(t,i){return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){g4EssayWrite(i);}},[h("span",{},[t.icon+" "+t.title]),h("span",{class:"hw-badge"},["Эхлэл · Гол хэсэг · Төгсгөл"])]);});
+ mount([top(true),h("h2",{class:"screen-title"},["✍️ Сэдвээ сонго"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",g4Essay)]);
+}
+function partTips(p,txt){
+ var r=essayCheck(txt||""),t=[];
+ if(r.n===0)t.push(["no",p.name+": "+p.need+" бичээрэй 🙂"]);
+ else if(r.n<p.min)t.push(["no",p.name+": одоо "+r.n+" өгүүлбэр. "+p.need+" бичвэл сайхан."]);
+ else if(r.n>p.max)t.push(["no",p.name+": "+r.n+" өгүүлбэр. "+p.need+" хангалттай, богинохон байлгаарай."]);
+ else t.push(["ok",p.name+": "+r.n+" өгүүлбэр. Яг зөв!"]);
+ return {tips:t,r:r};
+}
+function g4EssayWrite(i){
+ var t=G4_ESSAY[i];if(!E4[t.id])E4[t.id]={a:"",b:"",c:"",show:{},checked:false,star:false};var S=E4[t.id];
+ function grab(){G4_PARTS.forEach(function(p){var e=document.getElementById("e4"+p.k);if(e)S[p.k]=e.value;});}
+ function draw(){
+  var kids=[h("div",{class:"essay-pic"},[t.icon])];
+  var all=[],allOk=true;
+  G4_PARTS.forEach(function(p){
+   kids.push(h("div",{class:"plab"},[h("b",{},[p.icon+" "+p.name+" ("+p.need+")"]),h("span",{},[t.q[p.k]])]));
+   var ta=h("textarea",{id:"e4"+p.k,class:"essay-in e4",rows:p.k==="b"?"5":"3",lang:"mn",spellcheck:"false",placeholder:p.name+"..."});ta.value=S[p.k];kids.push(ta);
+   kids.push(btn("idea-btn","💭 Санаа хэрэгтэй юу?",function(){grab();S.show[p.k]=!S.show[p.k];draw();}));
+   if(S.show[p.k])kids.push(h("div",{class:"startrow"},G4_STARTERS[p.k].map(function(s){return h("span",{class:"chip-s"},[s]);})));
+   if(S.checked){var pt=partTips(p,S[p.k]);pt.tips.forEach(function(x){all.push(x);if(x[0]!=="ok")allOk=false;});
+    pt.r.noCap.forEach(function(s){all.push(["no",p.name+": эхний үсгийг томоор бичээрэй «"+s.slice(0,18)+"»"]);allOk=false;});
+    pt.r.noEnd.forEach(function(s){all.push(["no",p.name+": төгсгөлд нь цэг (.) тавиарай «"+s.slice(-18)+"»"]);allOk=false;});}
+  });
+  kids.push(h("div",{class:"ctrls"},[btn("ctrl","💡 Зөвлөмж",function(){grab();g4EssayTips(function(){g4EssayWrite(i);});}),btn("ctrl primary","Шалгах ✅",function(){grab();S.checked=true;draw();var x=document.getElementById("tips4");if(x&&x.scrollIntoView)x.scrollIntoView();})]));
+  if(S.checked){
+   if(allOk){all.push(["ok","Бүх өгүүлбэр том үсгээр эхэлж, тэмдгээр төгсчээ."]);}
+   kids.push(h("div",{class:"tips",id:"tips4"},all.map(function(x){return h("div",{class:"tip "+x[0]},[(x[0]==="ok"?"✅ ":"💡 ")+x[1]]);})));
+   if(allOk){kids.push(h("div",{class:"feedback fb-ok pop"},["Ёстой гоё! 🎉 3 хэсэгтэй зохион бичлэг бэлэн. Томчууддаа уншиж өгөөрэй 😊"]));if(!S.star){S.star=true;addStars(1);confetti();}}
+   else kids.push(h("div",{class:"msg"},["Зүгээр ээ, бага зэрэг засаад дахин шалгаарай 🙂"]));
+  }
+  mount([top(true),h("h2",{class:"screen-title"},["📝 "+t.title]),h("div",{class:"card"},kids),bk("◀ Бусад сэдэв",function(){grab();g4EssayTopics();})]);
+ }
+ draw();
+}
+window.__e4=E4;
+
+/* ---------- c. Үг зүй ---------- */
+var GT={n:{l:"🟦 Нэр үг",q:"юу? хэн?"},v:{l:"🟩 Үйл үг",q:"юу хийв?"},a:{l:"🟨 Тэмдэг нэр",q:"ямар?"}};
+var G4_GRAM=[
+ ["Хурдан морь гүйв.","морь","n","Юу гүйв? — морь."],["Хурдан морь гүйв.","гүйв","v","Морь юу хийв? — гүйв."],["Хурдан морь гүйв.","хурдан","a","Ямар морь? — хурдан морь."],
+ ["Ээж ном уншив.","ээж","n","Хэн ном уншив? — ээж."],["Ээж ном уншив.","ном","n","Ээж юу уншив? — ном."],["Ээж ном уншив.","уншив","v","Ээж юу хийв? — уншив."],
+ ["Цагаан хонь өвс идэв.","цагаан","a","Ямар хонь? — цагаан хонь."],["Цагаан хонь өвс идэв.","хонь","n","Юу өвс идэв? — хонь."],["Цагаан хонь өвс идэв.","идэв","v","Хонь юу хийв? — идэв."],
+ ["Дүү захиа бичив.","бичив","v","Дүү юу хийв? — бичив."],["Том гэр харагдав.","том","a","Ямар гэр? — том гэр."],["Том гэр харагдав.","гэр","n","Юу харагдав? — гэр."],
+ ["Жижиг хурга унтав.","жижиг","a","Ямар хурга? — жижиг хурга."],["Жижиг хурга унтав.","унтав","v","Хурга юу хийв? — унтав."],["Улаан ном ширээн дээр байна.","улаан","a","Ямар ном? — улаан ном."]
+];
+var G4_GRAM_HW=[["Хар нохой хуцав.","хар","a","Ямар нохой? — хар нохой."],["Хар нохой хуцав.","нохой","n","Юу хуцав? — нохой."],["Хар нохой хуцав.","хуцав","v","Нохой юу хийв? — хуцав."],
+ ["Ах морь унав.","ах","n","Хэн морь унав? — ах."],["Ах морь унав.","унав","v","Ах юу хийв? — унав."],["Өндөр уул харагдав.","өндөр","a","Ямар уул? — өндөр уул."]];
+function gsent(s,w){var parts=s.split(" ");return '<div class="gsent">'+parts.map(function(x){var c=x.replace(/[.!?]/g,"");return c.toLowerCase()===w?'<b class="gw">'+x+'</b>':x;}).join(" ")+'</div>';}
+function mkGram(g){
+ var opts=["n","v","a"].map(function(k){return {v:k,l:GT[k].l};});
+ return {vis:gsent(g[0],g[1]),stages:[{q:"«"+g[1]+"» аль сагсанд орох вэ? 🧺",txt:true,opts:opts,ans:g[2],hint:"Үгэндээ асуулт тавь: «юу? хэн?» — нэр үг, «юу хийв?» — үйл үг, «ямар?» — тэмдэг нэр."}],
+  steps:[{t:"Өгүүлбэрээс үгээ олъё: «"+g[1]+"».",v:gsent(g[0],g[1])},{t:"Асуулт тавья: "+g[3]},{t:"«"+GT[g[2]].q+"» гэсэн асуултад хариулж байна. Тиймээс энэ нь "+GT[g[2]].l.slice(3)+" ✅"}]};
+}
+function gramLearnSteps(){
+ return [{t:"Нэр үг юмс, хүн, амьтны нэрийг заана. «Юу? Хэн?» гэж асууна: морь, гэр, хонь, ээж.",v:'<span class="gchip n">морь</span><span class="gchip n">гэр</span><span class="gchip n">хонь</span><span class="gchip n">ээж</span>'},
+  {t:"Үйл үг юу хийснийг заана. «Юу хийв?» гэж асууна: гүйв, уншив, бичив, идэв.",v:'<span class="gchip v">гүйв</span><span class="gchip v">уншив</span><span class="gchip v">бичив</span><span class="gchip v">идэв</span>'},
+  {t:"Тэмдэг нэр ямар болохыг заана. «Ямар?» гэж асууна: цагаан, хурдан, том.",v:'<span class="gchip a">цагаан</span><span class="gchip a">хурдан</span><span class="gchip a">том</span>'},
+  {t:"Өгүүлбэрт хамт: «Хурдан морь гүйв.» хурдан — тэмдэг нэр, морь — нэр үг, гүйв — үйл үг.",v:'<div class="gsent"><span class="gchip a">Хурдан</span> <span class="gchip n">морь</span> <span class="gchip v">гүйв.</span></div>'},
+  {t:"Эргэлзвэл асуулт тавиарай: юу? хэн? · юу хийв? · ямар?",v:'<span class="gchip n">юу? хэн?</span><span class="gchip v">юу хийв?</span><span class="gchip a">ямар?</span>'}];
+}
+function g4Gram(){
+ var b=g2.badge.g4gram||0;
+ mount([top(true),h("h2",{class:"screen-title"},["🔤 Үг зүй"]),h("p",{class:"sub"},["Нэр үг, үйл үг, тэмдэг нэр"]),
+  h("div",{class:"big-menu"},[
+   h("button",{class:"menu-btn hw-btn c-purple",onclick:function(){g2Stepper({title:"💡 Үгийн аймаг",intro:"Үг бүр өөрийн асуулттай!",steps:gramLearnSteps(),back:g4Gram,backLabel:"◀ Буцах",endBtns:[{label:"🧺 Сагсанд ангилах",primary:true,fn:g4GramQuiz}]});}},[h("span",{},["💡 Үгийн аймаг гэж юу вэ?"]),h("span",{class:"hw-badge"},["юу? хэн? · юу хийв? · ямар?"])]),
+   h("button",{class:"menu-btn hw-btn c-orange",onclick:g4GramQuiz},[h("span",{},["🧺 Сагсанд ангилах"]),h("span",{class:"hw-badge"},["⭐ "+b+" / "+G4_GRAM.length])])]),bk("◀ Буцах",home4)]);
+}
+function g4GramQuiz(){qzRun({title:"🧺 Сагсанд ангилах",items:G4_GRAM.map(mkGram),back:g4Gram,backLabel:"◀ Буцах",again:g4GramQuiz,onDone:function(g){setBadge("g4gram",g);return "";}});}
+
+/* ---------- d. Зөв бичих ---------- */
+var G4_RULES=[
+ {id:"w1",icon:"🏠",title:"Харьяалахын тийн ялгал",color:"blue",suf:"ын / ийн / н",
+  rule:"«Хэний? Юуны?» гэсэн асуултад хариулна. Эр үгэнд ихэвчлэн «-ын»: малын, хотын. Эм үгэнд «-ийн»: гэрийн, хөлийн. «й» үсгээр төгссөн үгэнд «-н»: нохойн, далайн.",
+  ex:"хотын хаалга, гэрийн тооно, нохойн хүзүү, аавын морь.",hint:"Эхлээд үгийн төгсгөлийг хар. «й» бол «-н». Үгүй бол эр үг үү, эм үг үү гэдгийг хар.",
+  items:[{b:"хот",ok:"хотын",bad:["хотийн","хотн"],why:"«хот» — о эгшигтэй эр үг, «т» үсгээр төгссөн."},{b:"гэр",ok:"гэрийн",bad:["гэрын","гэрн"],why:"«гэр» — э эгшигтэй эм үг."},{b:"нохой",ok:"нохойн",bad:["нохойын","нохойийн"],why:"«нохой» — «й» үсгээр төгссөн."},{b:"аав",ok:"аавын",bad:["аавийн","аавн"],why:"«аав» — а эгшигтэй эр үг."},{b:"хөл",ok:"хөлийн",bad:["хөлын","хөлн"],why:"«хөл» — ө эгшигтэй эм үг."}]},
+ {id:"w2",icon:"📍",title:"Өгөх оршихын тийн ялгал",color:"green",suf:"д / т",
+  rule:"«Хаана? Хэнд? Юунд?» гэсэн асуултад хариулна. Үг «р, с, г» үсгээр төгсвөл «-т»: гэрт, газарт, нутагт. «м, л, н» үсгийн дараа «-д»: сумд, голд, уулд.",
+  ex:"Бид гэрт байна. Загас голд сэлнэ. Ах суманд очив.",hint:"Үгийн сүүлийн үсгийг хар. «р, с, г» бол «-т». «м, л, н» бол «-д».",
+  items:[{b:"гэр",ok:"гэрт",bad:["гэрд"],why:"«гэр» — «р» үсгээр төгссөн."},{b:"гол",ok:"голд",bad:["голт"],why:"«гол» — «л» үсгээр төгссөн."},{b:"газар",ok:"газарт",bad:["газард"],why:"«газар» — «р» үсгээр төгссөн."},{b:"сум",ok:"сумд",bad:["сумт"],why:"«сум» — «м» үсгээр төгссөн."},{b:"нутаг",ok:"нутагт",bad:["нутагд"],why:"«нутаг» — «г» үсгээр төгссөн."}]},
+ {id:"w3",icon:"🔨",title:"Үйлдэхийн тийн ялгал",color:"pink",suf:"аар / ээр / оор / өөр",
+  rule:"«Юугаар? Хэнээр?» гэсэн асуултад хариулна. а, у эгшигтэй үгэнд «-аар», о эгшигтэй үгэнд «-оор», э, ү, и эгшигтэй үгэнд «-ээр», ө эгшигтэй үгэнд «-өөр».",
+  ex:"гараар, модоор, үгээр, хөлөөр.",hint:"Үгийн эгшгийг хар: а, у — «аар»; о — «оор»; э, ү, и — «ээр»; ө — «өөр».",
+  items:[{b:"гар",ok:"гараар",bad:["гароор","гарээр"],why:"«гар» — а эгшигтэй."},{b:"мод",ok:"модоор",bad:["модаар","модөөр"],why:"«мод» — о эгшигтэй."},{b:"үг",ok:"үгээр",bad:["үгаар","үгөөр"],why:"«үг» — ү эгшигтэй."},{b:"хөл",ok:"хөлөөр",bad:["хөлээр","хөлаар"],why:"«хөл» — ө эгшигтэй."},{b:"ном",ok:"номоор",bad:["номаар","номээр"],why:"«ном» — о эгшигтэй."}]},
+ {id:"w4",icon:"🤝",title:"Хамтрахын тийн ялгал",color:"yellow",suf:"тай / тэй / той",
+  rule:"«Хэнтэй? Юутай?» гэсэн асуултад хариулна. а, у эгшигтэй үгэнд «-тай», о эгшигтэй үгэнд «-той», э, ө, ү, и эгшигтэй үгэнд «-тэй».",
+  ex:"малтай, номтой, гэртэй, хөлтэй, морьтой.",hint:"Үгийн эгшгийг хар: а, у — «тай»; о — «той»; э, ө, ү, и — «тэй».",
+  items:[{b:"ном",ok:"номтой",bad:["номтай","номтэй"],why:"«ном» — о эгшигтэй."},{b:"гэр",ok:"гэртэй",bad:["гэртай","гэртой"],why:"«гэр» — э эгшигтэй."},{b:"мал",ok:"малтай",bad:["малтой","малтэй"],why:"«мал» — а эгшигтэй."},{b:"хөл",ok:"хөлтэй",bad:["хөлтой","хөлтай"],why:"«хөл» — ө эгшигтэй."},{b:"морь",ok:"морьтой",bad:["морьтай","морьтэй"],why:"«морь» — о эгшигтэй."}]},
+ {id:"w5",icon:"✂️",title:"Эгшиг гээгдэх",color:"purple",suf:"ын / ийн",
+  rule:"Хоёр үетэй зарим үгэнд дагавар залгахад хоёр дахь үеийн богино эгшиг гээгддэг: ажил → ажлын, хавар → хаврын, өвөл → өвлийн.",
+  ex:"ажлын өдөр, хаврын салхи, өвлийн хүйтэн, намрын бороо.",hint:"Аяархан хэлээд үз: «ажилын» уу, «ажлын» уу? Хоёр дахь үеийн богино эгшиг алга болдог.",
+  items:[{b:"ажил",ok:"ажлын",bad:["ажилын"],why:"«ажил» — хоёр дахь үеийн «и» гээгдэнэ."},{b:"хавар",ok:"хаврын",bad:["хаварын"],why:"«хавар» — хоёр дахь үеийн «а» гээгдэнэ."},{b:"өвөл",ok:"өвлийн",bad:["өвөлийн"],why:"«өвөл» — хоёр дахь үеийн «ө» гээгдэнэ."},{b:"нутаг",ok:"нутгийн",bad:["нутагийн"],why:"«нутаг» — хоёр дахь үеийн «а» гээгдэнэ."},{b:"намар",ok:"намрын",bad:["намарын"],why:"«намар» — хоёр дахь үеийн «а» гээгдэнэ."}]}
+];
+function ruleItems4(r){
+ return r.items.map(function(it){
+  var d={story:"«"+it.b+"» + "+r.suf,stages:[{q:"Аль нь зөв бэ?",txt:true,opts:mkOpts([it.ok].concat(it.bad)),ans:it.ok,hint:r.hint}],
+   steps:[{t:"Дүрмээ саная: "+r.rule},{t:"Үгээ хар: "+it.why},{t:"Одоо дүрмээ дагаад, аяархан хэлээд сонгоорой 💪"}]};
+  if(it.bad.length===1)d.walkAfter=1;return d;});
+}
+function g4Rules(){
+ var btns=G4_RULES.map(function(r,i){var b=g2.badge["g4"+r.id]||0;return h("button",{class:"menu-btn hw-btn c-"+r.color,onclick:function(){g4Rule(i);}},[h("span",{},[(i+1)+". "+r.icon+" "+r.title]),h("span",{class:"hw-badge"},["⭐ "+b+" / 5"])]);});
+ mount([top(true),h("h2",{class:"screen-title"},["📏 Зөв бичих"]),h("p",{class:"sub"},["Дүрмээ уншаад, бяцхан сорилд оролц!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home4)]);
+}
+function g4Rule(i){
+ var r=G4_RULES[i];
+ mount([top(true),h("h2",{class:"screen-title"},[(i+1)+". "+r.icon+" "+r.title]),
+  h("div",{class:"card"},[h("div",{class:"rule-box"},[h("b",{},["📘 Дүрэм"]),h("p",{},[r.rule])]),h("div",{class:"rule-box ex"},[h("b",{},["✨ Жишээ"]),h("p",{},[r.ex])]),
+   btn("ctrl primary","✍️ Бяцхан сорил",function(){g4RuleQuiz(i);},"min-height:84px;font-size:30px")]),bk("◀ Бусад дүрэм",g4Rules)]);
+}
+function g4RuleQuiz(i){var r=G4_RULES[i];qzRun({title:"✍️ "+r.title,items:ruleItems4(r),back:function(){g4Rule(i);},backLabel:"◀ Дүрэм рүү",again:function(){g4RuleQuiz(i);},onDone:function(g){setBadge("g4"+r.id,g);return "";}});}
+
+/* ---------- e. Зүйр цэцэн үг, оньсого ---------- */
+var G4_PROV=[
+ ["Ажил хийвэл ам тосдоно.","Хөдөлмөрч хүн сайхан амьдардаг.","«Ажил хийвэл» — хөдөлмөрлөвөл. Тэгвэл юу болох вэ?","«Ам тосдоно» гэдэг нь сайхан идэж уухыг хэлнэ."],
+ ["Хүний эрээн дотроо, могойн эрээн гаднаа.","Хүний бодол санааг гаднаас нь харж мэдэхгүй.","Могойн алаг гадна харагддаг. Хүнийх хаана байна?","Могойн алаг арьсан дээр нь харагддаг. Хүний санаа дотроо байдаг тул харагддаггүй."],
+ ["Хүн болох багаасаа, хүлэг болох унаганаасаа.","Сайн хүн болох нь бага наснаас эхэлдэг.","Хүлэг унаганаасаа танигддаг. Хүн хэзээнээс вэ?","Хүлэг гэдэг нь сайн морь. Сайн морь унаганаасаа, сайн хүн багаасаа танигддаг."],
+ ["Эвт шаазгай буга барина.","Эв нэгдэлтэй бол том зүйлийг бүтээж чадна.","Шаазгай жижиг, буга том. Олуулаа эвтэй байвал яах вэ?","Нэг шаазгай сул. Харин олон шаазгай эвтэй байвал бугыг ч барина."],
+ ["Усыг нь уувал ёсыг нь дага.","Очсон газрынхаа ёс заншлыг хүндэл.","Ус уух гэдэг нь тэр газарт очиж амьдрахыг хэлнэ.","Өөр нутагт очвол тэндхийн ус уудаг. Тэгвэл тэндхийн ёсыг ч дагах хэрэгтэй."],
+ ["Явсан нохой яс зууна.","Хичээж хөдөлсөн хүн олзтой.","Хэвтсэн нохой, явсан нохой хоёрын аль нь яс олох вэ?","Хэвтсэн нохой юу ч олохгүй. Явсан нохой яс олж зууна."],
+ ["Шувуу далавчаараа, хүн нөхрөөрөө.","Хүнд найз нөхөр хэрэгтэй.","Шувууг юу нисгэдэг вэ? Хүнд хэн тусалдаг вэ?","Шувуу далавчаараа нисдэг. Хүн найз нөхрийнхөө тусламжтай олон юм бүтээдэг."],
+ ["Мянга сонсохоор нэг үз.","Өөрийн нүдээр харах нь олон сонсохоос дээр.","Сонсох, үзэх хоёрын аль нь илүү вэ?","Олон удаа сонсохоос нэг удаа өөрийн нүдээр харах нь дээр."]
+];
+function provItems(){
+ return G4_PROV.map(function(p,i){
+  var others=shuffle(G4_PROV.filter(function(_,j){return j!==i;})).slice(0,2).map(function(x){return x[1];});
+  return {story:"🦉 «"+p[0]+"»",stages:[{q:"Энэ зүйр үгийн утга аль нь вэ?",txt:true,opts:mkOpts([p[1]].concat(others)),ans:p[1],hint:p[2]}],
+   steps:[{t:"Зүйр үгээ удаан уншъя: «"+p[0]+"»"},{t:p[3]},{t:"Одоо утгыг нь сонгоорой 💪"}]};});
+}
+var G4_RIDDLE=[
+ {r:"Дээш шидвэл цагаан, доош унавал шар.",a:"🥚 Өндөг",o:["☁️ Үүл","🌕 Сар"],hint:"Шувуу үүнийг гаргадаг. Хагарвал дотроос нь шар юм гарна.",s:["Гадна нь цагаан бүрхүүлтэй.","Унаад хагарвал дотроос нь шар нь харагдана."]},
+ {r:"Мянган хонинд ганц хуц.",a:"✨ Од ба сар",o:["🐑 Хонин сүрэг","☀️ Нар"],hint:"Шөнө тэнгэр рүү хар. Олон жижиг гэрэл, нэг том гэрэл бий.",s:["Мянган хонь — шөнийн тэнгэрт олон жижиг гэрэл бий.","Ганц хуц — тэдний дунд нэг том гэрэл бий."]}
+];
+function riddleItems(){return G4_RIDDLE.map(function(x){return {story:"🧩 «"+x.r+"» Энэ юу вэ?",stages:[{q:"Таагаарай!",txt:true,opts:mkOpts([x.a].concat(x.o)),ans:x.a,hint:x.hint}],steps:[{t:"Оньсогоо дахин уншъя: «"+x.r+"»"},{t:x.s[0]},{t:x.s[1]},{t:"Одоо дахин таагаарай 💪"}]};});}
+function g4Folk(){
+ mount([top(true),h("h2",{class:"screen-title"},["🦉 Зүйр цэцэн үг, оньсого"]),h("p",{class:"sub"},["Өвөг дээдсийн мэргэн үг"]),
+  h("div",{class:"big-menu"},[
+   h("button",{class:"menu-btn hw-btn c-yellow",onclick:g4ProvQuiz},[h("span",{},["🦉 Зүйр үг ба утга"]),h("span",{class:"hw-badge"},["⭐ "+(g2.badge.g4prov||0)+" / "+G4_PROV.length])]),
+   h("button",{class:"menu-btn hw-btn c-blue",onclick:g4RidQuiz},[h("span",{},["🧩 Оньсого"]),h("span",{class:"hw-badge"},["⭐ "+(g2.badge.g4rid||0)+" / "+G4_RIDDLE.length])])]),bk("◀ Буцах",home4)]);
+}
+function g4ProvQuiz(){qzRun({title:"🦉 Зүйр үг",items:provItems(),back:g4Folk,backLabel:"◀ Буцах",again:g4ProvQuiz,onDone:function(g){setBadge("g4prov",g);return "";}});}
+function g4RidQuiz(){qzRun({title:"🧩 Оньсого",items:riddleItems(),back:g4Folk,backLabel:"◀ Буцах",again:g4RidQuiz,onDone:function(g){setBadge("g4rid",g);return "";}});}
+
+/* ---------- f. Тоо бодох (10000 дотор) ---------- */
+function dN(n,L){var s=String(n);while(s.length<L)s="0"+s;return s.split("").map(Number);}
+var CN4=["Нэгж","Аравт","Зуут","Мянгат"],CG4=["Нэгжийн","Аравтын","Зуутын","Мянгатын"],HD4=["М","З","А","Н"];
+function col4Html(a,b,op,res,shown,marks,hl,L,hdr){
+ L=L||4;hdr=hdr||HD4.slice(4-L);var A=dN(a,L),B=typeof b==="number"?dN(b,L):b,R=dN(res,L),cls=function(i){return i===hl?' class="hl"':'';},row="",i;
+ row+='<tr class="lab"><td></td>';for(i=0;i<L;i++)row+='<td'+cls(i)+'>'+hdr[i]+'</td>';row+='</tr>';
+ row+='<tr class="mk"><td></td>';for(i=0;i<L;i++)row+='<td'+cls(i)+'>'+(marks&&marks[i]?marks[i]:"")+'</td>';row+='</tr>';
+ row+='<tr><td></td>';for(i=0;i<L;i++)row+='<td'+cls(i)+'>'+(A[i]===0&&i<A.findIndex(function(x){return x>0;})?"":A[i])+'</td>';row+='</tr>';
+ row+='<tr><td class="op">'+op+'</td>';for(i=0;i<L;i++)row+='<td'+cls(i)+'>'+(B[i]===""?"":B[i])+'</td>';row+='</tr>';
+ var first=R.findIndex(function(x){return x>0;});
+ row+='<tr class="res"><td></td>';for(i=0;i<L;i++)row+='<td'+cls(i)+'>'+(i>=L-shown&&!(i<first&&R[i]===0)?R[i]:"")+'</td>';row+='</tr>';
+ return '<table class="coltab">'+row+'</table>';
+}
+function add4Steps(a,b){
+ var A=dN(a,4),B=dN(b,4),s=a+b,marks=["","","",""],st=[],c=0,k,col,sum,dig,txt;
+ st.push({t:"Баганаар бичнэ: мянгат доор мянгат, зуут доор зуут, аравт доор аравт, нэгж доор нэгж.",v:col4Html(a,b,"+",s,0,marks,-1)});
+ for(k=0;k<4;k++){col=3-k;sum=A[col]+B[col]+c;dig=sum%10;
+  txt=CN4[k]+": "+A[col]+" + "+B[col]+(c?" + 1":"")+" = "+sum+". "+CG4[k]+" оронд "+dig+" бичнэ.";
+  c=sum>=10?1:0;if(c&&k<3){txt+=" 1 нь "+CN4[k+1].toLowerCase()+" дээр нэмэгдэнэ.";marks[col-1]="+1";}
+  st.push({t:txt,v:col4Html(a,b,"+",s,k+1,marks.slice(),col)});}
+ st.push({t:"Хариу: "+a+" + "+b+" = "+s+" ✅",v:col4Html(a,b,"+",s,4,marks,-1)});
+ return st;
+}
+function sub4Steps(a,b){
+ var A=dN(a,4),B=dN(b,4),s=a-b,marks=["","","",""],st=[],br=0,k,col,t,txt;
+ st.push({t:"Баганаар бичнэ. Нэгжээс эхэлж хасна.",v:col4Html(a,b,"−",s,0,marks,-1)});
+ for(k=0;k<4;k++){col=3-k;t=A[col]-br;txt=CN4[k]+": ";
+  if(br)txt+="(1 зээлсэн тул "+A[col]+" − 1 = "+t+".) ";
+  if(t<B[col]){txt+=t+" − "+B[col]+" болохгүй. Дээд орноос 1 зээлнэ: "+(t+10)+" − "+B[col]+" = "+(t+10-B[col])+".";br=1;marks[col-1]="−1";}
+  else{txt+=t+" − "+B[col]+" = "+(t-B[col])+".";br=0;}
+  st.push({t:txt,v:col4Html(a,b,"−",s,k+1,marks.slice(),col)});}
+ st.push({t:"Хариу: "+a+" − "+b+" = "+s+" ✅",v:col4Html(a,b,"−",s,4,marks,-1)});
+ return st;
+}
+function optsN(ans,wrong,max){max=max||10000;var c=[wrong,ans+10,ans-10,ans+100,ans-100,ans+1000,ans+1].filter(function(x){return x!==undefined&&x>=0&&x<=max&&x!==ans;}),u=[];c.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});return [ans].concat(u.slice(0,3)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function mkAdd4(a,b){var A=dN(a,4),B=dN(b,4),nc=0,i;for(i=0;i<4;i++)nc=nc*10+(A[i]+B[i])%10;
+ return {vis:col4Html(a,b,"+",a+b,0,null,-1),stages:[{q:a+" + "+b+" = ?",opts:optsN(a+b,nc),ans:a+b,hint:"Нэгжээс эхэл: "+A[3]+" + "+B[3]+". 10 буюу түүнээс их бол дээд оронд 1 нэмэгдэнэ."}],steps:add4Steps(a,b)};}
+function mkSub4(a,b){var A=dN(a,4),B=dN(b,4),nb=0,i;for(i=0;i<4;i++)nb=nb*10+Math.abs(A[i]-B[i]);
+ return {vis:col4Html(a,b,"−",a-b,0,null,-1),stages:[{q:a+" − "+b+" = ?",opts:optsN(a-b,nb),ans:a-b,hint:"Нэгжээс эхэл: "+A[3]+" − "+B[3]+". Дээд тоо бага бол дээд орноос 1 зээлнэ."}],steps:sub4Steps(a,b)};}
+/* 2 оронтой × 1 оронтой */
+function mulHtml(a,b,shown,marks,hl){var A=dN(a,3);return col4Html(a,["","",b],"×",a*b,shown,marks,hl,3,["З","А","Н"]);}
+function mulSteps(a,b){
+ var t=Math.floor(a/10),u=a%10,p1=b*u,c=Math.floor(p1/10),p2=b*t+c,res=a*b,st=[],marks=["","",""];
+ st.push({t:a+" × "+b+". Баганаар бичнэ: "+b+" нь нэгжийн доор.",v:mulHtml(a,b,0,marks,-1)});
+ var s1="Нэгж: "+b+" × "+u+" = "+p1+". Нэгжийн оронд "+(p1%10)+" бичнэ.";if(c){s1+=" "+c+" нь аравт дээр нэмэгдэнэ (санах тоо).";marks[1]="+"+c;}
+ st.push({t:s1,v:mulHtml(a,b,1,marks.slice(),2)});
+ st.push({t:"Аравт: "+b+" × "+t+" = "+(b*t)+(c?", дээр нь санах "+c+" нэмбэл "+p2:"")+". "+(p2>=10?"Аравтын оронд "+(p2%10)+", зуутын оронд "+Math.floor(p2/10)+" бичнэ.":"Аравтын оронд "+p2+" бичнэ."),v:mulHtml(a,b,3,marks,1)});
+ st.push({t:"Хариу: "+a+" × "+b+" = "+res+" ✅",v:mulHtml(a,b,3,marks,-1)});
+ return st;
+}
+function mkMul(a,b){var t=Math.floor(a/10),u=a%10,nc=((b*t)%10)*10+(b*u)%10+Math.floor(b*t/10)*100;
+ return {vis:mulHtml(a,b,0,null,-1),stages:[{q:a+" × "+b+" = ?",opts:optsN(a*b,nc===a*b?undefined:nc,1000),ans:a*b,hint:"Нэгжээс эхэл: "+b+" × "+u+". Санах тоогоо аравт дээр нэмэхээ бүү мартаарай."}],steps:mulSteps(a,b)};}
+/* үлдэгдэлтэй хуваах */
+function remHtml(k,q,r,em){return grpHtml(k,q,em)+(r?'<span class="left">Үлдсэн: '+new Array(r+1).join('<i>'+em+'</i>')+'</span>':"");}
+
+function uOpts(ans,c){var u=[];c.forEach(function(x){if(x!==ans&&x>=0&&u.indexOf(x)<0)u.push(x);});return [ans].concat(u.slice(0,2)).sort(function(x,y){return x-y;}).map(function(x){return {v:x,l:String(x)};});}
+function mkRem(w){
+ var q=Math.floor(w.n/w.k),r=w.n%w.k;
+ return {story:w.story,vis:'<span class="hw-eq">'+w.n+' ÷ '+w.k+' = ?</span>',stages:[{q:w.q1,opts:uOpts(q,[q+1,q-1,q+2]),ans:q,done:w.q1+" → "+q,hint:w.k+" хүрдээ сана. "+w.k+" × ? хариу нь "+w.n+" гэсэн тооноос хэтрэхгүй байх ёстой."},{q:"Хэд үлдэх вэ?",opts:uOpts(r,[r+1,r>0?r-1:r+2,w.k+r]),ans:r,hint:w.n+" − "+w.k+" × "+q+" гэж бод."}],
+  steps:[{t:w.n+" ÷ "+w.k+" = ? Хэдэн бүтэн бүлэг гарахыг олъё."},{t:w.k+" хүрдээ санацгаая: "+w.k+" × "+q+" = "+(w.k*q)+", "+w.k+" × "+(q+1)+" = "+(w.k*(q+1))+". "+(w.k*(q+1))+" нь "+w.n+" гэсэн тооноос их."},{t:"Тэгэхээр тус бүрт "+q+".",v:remHtml(w.k,q,0,w.em)},{t:"Үлдэгдэл: "+w.n+" − "+(w.k*q)+" = "+r+". Үлдэгдэл нь хуваагчаас бага: "+r+" < "+w.k+" ✅",v:remHtml(w.k,q,r,w.em)},{t:"Хариу: "+w.n+" ÷ "+w.k+" = "+q+", үлдэгдэл "+r+" ✅"}]};
+}
+function RM(n,k,em,story,q1){return {n:n,k:k,em:em,story:story,q1:q1};}
+var G4_REM=[RM(23,5,"🐑","23 хургыг 5 хашаанд тэнцүү хуваана. Хашаа бүрт хэдэн хурга орох вэ? Хэд нь үлдэх вэ?","Хашаа бүрт хэд вэ?"),
+ RM(17,3,"🧀","17 ааруулыг 3 хүүхдэд тэнцүү хуваана. Хүүхэд бүрт хэд ногдох вэ? Хэд үлдэх вэ?","Хүүхэд бүрт хэд вэ?"),
+ RM(29,4,"🐐","29 ишгийг 4 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?"),
+ RM(38,6,"🐎","38 морийг 6 уяанд тэнцүү уяна. Уяа бүрт хэдэн морь байх вэ? Хэд үлдэх вэ?","Уяа бүрт хэд вэ?"),
+ RM(45,7,"🐑","45 хонийг 7 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?"),
+ RM(26,8,"🦴","26 шагайг 8 хүүхэд тэнцүү хуваана. Хүүхэд бүрт хэд ногдох вэ? Хэд үлдэх вэ?","Хүүхэд бүрт хэд вэ?"),
+ RM(52,9,"🐐","52 ямааг 9 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?")];
+var G4_REM_HW=[RM(34,6,"🧀","34 ааруулыг 6 хүүхдэд тэнцүү хуваана. Хүүхэд бүрт хэд ногдох вэ? Хэд үлдэх вэ?","Хүүхэд бүрт хэд вэ?"),
+ RM(19,4,"🐑","19 хургыг 4 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?"),
+ RM(27,5,"🦴","27 шагайг 5 хүүхэд тэнцүү хуваана. Хүүхэд бүрт хэд ногдох вэ? Хэд үлдэх вэ?","Хүүхэд бүрт хэд вэ?"),
+ RM(33,7,"🐐","33 ишгийг 7 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?"),
+ RM(41,6,"🐎","41 морийг 6 уяанд тэнцүү уяна. Уяа бүрт хэдэн морь байх вэ? Хэд үлдэх вэ?","Уяа бүрт хэд вэ?"),
+ RM(50,8,"🧀","50 ааруулыг 8 хүүхдэд тэнцүү хуваана. Хүүхэд бүрт хэд ногдох вэ? Хэд үлдэх вэ?","Хүүхэд бүрт хэд вэ?"),
+ RM(22,3,"🐑","22 хонийг 3 хашаанд тэнцүү хуваана. Хашаа бүрт хэд орох вэ? Хэд үлдэх вэ?","Хашаа бүрт хэд вэ?")];
+/* 2–3 алхамтай бодлого */
+function mkWordN(w){
+ var stages=w.st.map(function(s,i){return {q:s[0],opts:optsN(s[1],undefined,10000),ans:s[1],done:i<w.st.length-1?s[0]+" → "+s[1]:undefined,hint:s[2]};});
+ var steps=[{t:"Юу мэдэгдэж байна? "+w.know},{t:"Юу асууж байна? "+w.ask}].concat(w.st.map(function(s,i){return {t:"Алхам "+(i+1)+": "+s[3]};})).concat([{t:"Хариу: "+w.res+" ✅"}]);
+ return {story:w.story,stages:stages,steps:steps};
+}
+var G4_WP=[
+ {story:"Манай айл 128 хоньтой байв. Хавар 46 хурга төрөв. Намар 35 хонь зарав. Одоо хэдэн хонь, хурга байна?",know:"128 хонь, 46 хурга төрсөн, 35 хонь зарсан.",ask:"Одоо хэд байгааг.",
+  st:[["Хаврын дараа хэд болсон бэ?",174,"Төрсөн хургыг нэмнэ: 128 + 46.","128 + 46 = 174."],["Одоо хэд байна?",139,"Зарсныг хасна: 174 − 35.","174 − 35 = 139."]],res:"139 хонь, хурга"},
+ {story:"Аав 4 уут ааруул авчирлаа. Уут бүрт 25 ааруул байв. Бид үүнээс 18 ааруул идэв. Хэдэн ааруул үлдэв?",know:"4 уут, уут бүрт 25, 18 идсэн.",ask:"Хэд үлдсэнийг.",
+  st:[["Нийт хэдэн ааруул байсан бэ?",100,"Тэнцүү бүлэг: 4 × 25.","4 × 25 = 100."],["Хэд үлдэв?",82,"Идсэнийг хасна: 100 − 18.","100 − 18 = 82."]],res:"82 ааруул"},
+ {story:"Ээж өдөрт 12 литр сүү саадаг. 5 өдөрт хэдэн литр саах вэ? Үүнээс 20 литрээр тараг хийвэл хэдэн литр үлдэх вэ?",know:"Өдөрт 12 литр, 5 өдөр, 20 литрээр тараг хийнэ.",ask:"Хэдэн литр үлдэхийг.",
+  st:[["5 өдөрт хэдэн литр вэ?",60,"5 × 12 гэж бод.","5 × 12 = 60."],["Хэдэн литр үлдэх вэ?",40,"60 − 20 гэж бод.","60 − 20 = 40."]],res:"40 литр"},
+ {story:"Сүрэгт 236 хонь, 158 ямаа байна. Үүнээс 75 толгой малыг өвөлжөөнд үлдээж, бусдыг нь отроор явуулав. Хэдэн толгой мал отроор явсан бэ?",know:"236 хонь, 158 ямаа, 75 толгой үлдсэн.",ask:"Отроор явсан малын тоог.",
+  st:[["Нийт хэдэн мал вэ?",394,"236 + 158 гэж бод.","236 + 158 = 394."],["Отроор хэд явсан бэ?",319,"394 − 75 гэж бод.","394 − 75 = 319."]],res:"319 толгой мал"},
+ {story:"Айл 3 хашаатай. Хашаа бүрт 48 хонь байна. Хавар 37 хурга төрөв. Намар 50 хонь зарав. Одоо хэдэн хонь, хурга байна?",know:"3 хашаа, хашаа бүрт 48, 37 хурга төрсөн, 50 зарсан.",ask:"Одоо хэд байгааг.",
+  st:[["Эхэндээ хэдэн хонь байсан бэ?",144,"3 × 48 гэж бод.","3 × 48 = 144."],["Хавар хэд болсон бэ?",181,"144 + 37 гэж бод.","144 + 37 = 181."],["Одоо хэд байна?",131,"181 − 50 гэж бод.","181 − 50 = 131."]],res:"131 хонь, хурга"},
+ {story:"Бат 5 хайрцаг шагайтай. Хайрцаг бүрт 16 шагай байна. Тэр найздаа 12 шагай бэлэглэв. Хэдэн шагай үлдэв?",know:"5 хайрцаг, хайрцаг бүрт 16, 12 бэлэглэсэн.",ask:"Хэд үлдсэнийг.",
+  st:[["Нийт хэдэн шагай байсан бэ?",80,"5 × 16 гэж бод.","5 × 16 = 80."],["Хэд үлдэв?",68,"80 − 12 гэж бод.","80 − 12 = 68."]],res:"68 шагай"},
+ {story:"Ээж 2 шуудай ноос цуглуулав. Шуудай бүр 35 кг. Дахиад 18 кг ноос цуглуулав. Дараа нь 40 кг ноос худалдав. Хэдэн кг ноос үлдэв?",know:"2 шуудай, шуудай бүр 35 кг, 18 кг нэмсэн, 40 кг худалдсан.",ask:"Хэдэн кг үлдсэнийг.",
+  st:[["2 шуудайд хэдэн кг вэ?",70,"2 × 35 гэж бод.","2 × 35 = 70."],["Нэмж цуглуулаад хэд болсон бэ?",88,"70 + 18 гэж бод.","70 + 18 = 88."],["Хэдэн кг үлдэв?",48,"88 − 40 гэж бод.","88 − 40 = 48."]],res:"48 кг ноос"}
+];
+var G4_MATH=[
+ T("g4_as","➕","10000 дотор нэмэх, хасах","blue","Баганаар бичээд нэгжээс эхэлнэ. Нэмэхэд 10 болбол дээд оронд 1 нэмнэ. Хасахад дутвал дээд орноос 1 зээлнэ.",function(){return mkAdd4(3478,2659);},function(){return [mkAdd4(2456,1378),mkSub4(5032,2716),mkAdd4(3609,2785),mkSub4(7340,2585),mkAdd4(4527,3196),mkSub4(6215,3478)];}),
+ T("g4_mul","✖️","Баганаар үржих","pink","2 оронтой тоог 1 оронтой тоогоор үржүүлнэ. Нэгжээс эхэлж, санах тоогоо аравт дээр нэмнэ.",function(){return mkMul(34,6);},function(){return [[24,3],[36,4],[47,5],[58,6],[29,7],[63,8]].map(function(p){return mkMul(p[0],p[1]);});}),
+ T("g4_rem","➗","Үлдэгдэлтэй хуваах","green","Тэнцүү хуваагаад, илүү гарсныг үлдэгдэл гэнэ. Үлдэгдэл нь хуваагчаас бага байна.",function(){return mkRem(G4_REM[0]);},function(){return G4_REM.slice(1).map(mkRem);}),
+ T("g4_word","🐑","2–3 алхамтай бодлого","yellow","Эхлээд юу мэдэгдэж, юу асууж байгааг ол. Дараа нь алхам алхмаар бод.",function(){return mkWordN(G4_WP[0]);},function(){return G4_WP.slice(1).map(mkWordN);})
+];
+function g4Math(){g2TopicMenu(G4_MATH,"Тоо бодох","🔢",home4);}
+
+/* ---------- g. Бутархай ---------- */
+var FR={"1/2":"½","1/4":"¼","3/4":"¾","1/3":"⅓"},FRW={"1/2":"хоёрны нэг (хагас)","1/4":"дөрөвний нэг","3/4":"дөрөвний гурав","1/3":"гуравны нэг"};
+function pieSvg(n,k,col){col=col||"#F59E0B";var s='<svg class="frac" viewBox="0 0 120 120" width="120" height="120">',i,cx=60,cy=60,r=54;
+ if(n===1)return s+'<circle cx="60" cy="60" r="54" fill="'+(k?col:"#fff")+'" stroke="#1F2A44" stroke-width="3"/></svg>';
+ for(i=0;i<n;i++){var a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2;
+  s+='<path d="M60 60 L'+(cx+r*Math.cos(a0)).toFixed(1)+' '+(cy+r*Math.sin(a0)).toFixed(1)+' A54 54 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+r*Math.cos(a1)).toFixed(1)+' '+(cy+r*Math.sin(a1)).toFixed(1)+' Z" fill="'+(i<k?col:"#fff")+'" stroke="#1F2A44" stroke-width="3"/>';}
+ return s+'</svg>';}
+function barSvg(n,k,col){col=col||"#34A36A";var w=240,s='<svg class="frac" viewBox="0 0 244 54" width="244" height="54">',i,sw=w/n;
+ for(i=0;i<n;i++)s+='<rect x="'+(2+i*sw).toFixed(1)+'" y="2" width="'+sw.toFixed(1)+'" height="50" fill="'+(i<k?col:"#fff")+'" stroke="#1F2A44" stroke-width="3" rx="4"/>';return s+'</svg>';}
+function fopts(ans,others){return mkOpts([ans].concat(others).map(function(x){return FR[x];})).map(function(o){return o;});}
+function mkFracPic(story,svg,ans,others,n,k,thing){
+ return {story:story,vis:svg,stages:[{q:"Аль бутархай вэ?",opts:fopts(ans,others),ans:FR[ans],hint:"Хэдэн тэнцүү хэсэгт хуваасныг тоол. Тэр нь доод тоо. Будсан хэсэг нь дээд тоо."}],
+  steps:[{t:thing+" "+n+" тэнцүү хэсэгт хуваагдсан. Доод тоо нь "+n+".",v:svg},{t:"Будсан хэсэг "+k+". Дээд тоо нь "+k+".",v:svg},{t:"Хариу: "+FR[ans]+" — "+FRW[ans]+" ✅",v:svg}]};
+}
+function sheepRow(n,parts,em){var per=n/parts,s='<span class="grps">',i,j;for(i=0;i<parts;i++){s+='<span class="grp'+(i===0?" on":"")+'">';for(j=0;j<per;j++)s+='<i>'+em+'</i>';s+='</span>';}return s+'</span>';}
+function mkFracNum(story,n,parts,em,what){
+ var a=n/parts,f=parts===2?"1/2":"1/4";
+ return {story:story,vis:'<span class="hw-eq">'+FR[f]+' · '+n+'</span>',stages:[{q:"Хэд вэ?",opts:uOpts(a,[a+1,a-1,n-parts,a*2]),ans:a,hint:FR[f]+" гэдэг нь "+parts+" тэнцүү хэсгийн нэг. "+n+" ÷ "+parts+" гэж бод."}],
+  steps:[{t:FR[f]+" — "+FRW[f]+". "+n+" "+what+" "+parts+" тэнцүү бүлэг болгоно.",v:sheepRow(n,parts,em)},{t:n+" ÷ "+parts+" = "+a+".",v:sheepRow(n,parts,em)},{t:"Хариу: "+a+" ✅",v:sheepRow(n,parts,em)}]};
+}
+function mkFracCmp(x,y,ans,hint,thing){
+ var nx=+x.split("/")[1],kx=+x.split("/")[0],ny=+y.split("/")[1],ky=+y.split("/")[0];
+ var v='<span class="fcmp"><span>'+barSvg(nx,kx)+'<b>'+FR[x]+'</b></span><span>'+barSvg(ny,ky,"#3B82F6")+'<b>'+FR[y]+'</b></span></span>';
+ return {story:"Аль нь их вэ? "+FR[x]+" уу, "+FR[y]+" үү?",stages:[{q:"Их бутархайг сонго.",opts:mkOpts([FR[x],FR[y],"Тэнцүү"]),ans:FR[ans],hint:hint}],
+  steps:[{t:"Хоёр ижил "+thing+" авъя.",v:v},{t:"Зургаар харьцуулъя: аль будсан хэсэг нь урт вэ?",v:v},{t:"Хариу: "+FR[ans]+" их ✅",v:v}]};
+}
+var G4_FRAC=[
+ T("f_pic","🍰","Зургаар таних","blue","Бүхэл зүйлийг тэнцүү хэсэгт хуваана. Доод тоо — хэдэн хэсэг. Дээд тоо — хэдэн хэсгийг авсан.",
+  function(){return {steps:[{t:"Нэг бинийг 2 тэнцүү хуваавал нэг хэсэг нь ½ — хоёрны нэг буюу хагас.",v:pieSvg(2,1)},{t:"4 тэнцүү хуваавал нэг хэсэг нь ¼ — дөрөвний нэг.",v:pieSvg(4,1)},{t:"4 хэсгээс 3 хэсгийг авбал ¾ — дөрөвний гурав.",v:pieSvg(4,3)},{t:"3 тэнцүү хуваавал нэг хэсэг нь ⅓ — гуравны нэг.",v:pieSvg(3,1)},{t:"Ааруулыг ч ингэж хувааж болно: 4 хэсгийн 1 нь ¼.",v:barSvg(4,1)}]};},
+  function(){return [mkFracPic("Ээж нэг бинийг 2 хүүхдэд тэнцүү хуваав. Нэг хүүхдэд хэд ногдох вэ?",pieSvg(2,1),"1/2",["1/3","1/4"],2,1,"Бин"),
+   mkFracPic("Нэг урт ааруулыг 4 дүүдээ тэнцүү хуваав. Нэг дүүд хэд ногдох вэ?",barSvg(4,1),"1/4",["1/2","1/3"],4,1,"Ааруул"),
+   mkFracPic("Нэг бинийг 3 хүүхэд тэнцүү хуваан идэв. Нэг хүүхдэд хэд ногдох вэ?",pieSvg(3,1),"1/3",["1/2","1/4"],3,1,"Бин"),
+   mkFracPic("Бинийг 4 тэнцүү хэсэг болгоод, 3 хэсгийг нь идэв. Хэдийг нь идсэн бэ?",pieSvg(4,3),"3/4",["1/4","1/3"],4,3,"Бин")];},4),
+ T("f_num","🐑","Тооны хэсэг, харьцуулах","green","Тооны ½ хэсгийг олохдоо 2 тэнцүү бүлэг болгоно. ¼ хэсгийг олохдоо 4 тэнцүү бүлэг болгоно.",
+  function(){return mkFracNum("Хашаанд 10 ямаа байна. Үүний ½ нь цагаан ямаа. Хэдэн цагаан ямаа байна?",10,2,"🐐","ямааг");},
+  function(){return [mkFracNum("Хотонд 8 хонь байна. Үүний ½ нь хар хонь. Хэдэн хар хонь байна?",8,2,"🐑","хонийг"),
+   mkFracNum("12 хурганы ¼ нь бэлчээрт гарав. Хэдэн хурга гарсан бэ?",12,4,"🐑","хургыг"),
+   mkFracCmp("1/2","1/4","1/2","Нэг ааруулыг 2 хүнд хуваавал том хэсэг, 4 хүнд хуваавал жижиг хэсэг ногдоно.","ааруул"),
+   mkFracCmp("1/4","3/4","3/4","Хэсгүүд ижил хэмжээтэй. 1 хэсэг үү, 3 хэсэг үү — аль нь их вэ?","ааруул")];},4)
+];
+function g4Frac(){g2TopicMenu(G4_FRAC,"Бутархай","🍰",home4);}
+
+/* ---------- h. Дүрс, хэмжээ ---------- */
+function rectSvg(l,w,u){var sc=Math.min(220/l,130/w),W=l*sc,H=w*sc,x=(300-W)/2,y=30;
+ return '<svg class="rectsvg" viewBox="0 0 300 '+(H+70)+'" width="300" height="'+(H+70)+'" font-family="Arial,sans-serif"><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="#DCF5E3" stroke="#8B5A2B" stroke-width="6" stroke-dasharray="14 6"/>'+
+  '<text x="150" y="22" text-anchor="middle" font-size="18" font-weight="800" fill="#12478F">'+l+' '+u+'</text><text x="150" y="'+(y+H+28)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#12478F">'+l+' '+u+'</text>'+
+  '<text x="'+(x-8)+'" y="'+(y+H/2+6)+'" text-anchor="end" font-size="18" font-weight="800" fill="#9C2456">'+w+'</text><text x="'+(x+W+8)+'" y="'+(y+H/2+6)+'" font-size="18" font-weight="800" fill="#9C2456">'+w+'</text><text x="150" y="'+(y+H/2+8)+'" text-anchor="middle" font-size="24">🐑</text></svg>';}
+function gridSvg(l,w,rows){var c=Math.min(260/l,180/w,40),W=l*c,H=w*c,x=(300-W)/2,s='<svg class="rectsvg" viewBox="0 0 300 '+(H+10)+'" width="300" height="'+(H+10)+'">',i,j;
+ for(j=0;j<w;j++)for(i=0;i<l;i++)s+='<rect x="'+(x+i*c)+'" y="'+(5+j*c)+'" width="'+c+'" height="'+c+'" fill="'+(rows&&j<rows?"#FFE58A":"#fff")+'" stroke="#3B82F6" stroke-width="2"/>';return s+'</svg>';}
+function mkPer(l,w){var P=2*(l+w),sq=l===w;
+ return {story:(sq?"Дөрвөлжин хашааны тал бүр "+l+" м.":"Тэгш өнцөгт хашааны урт "+l+" м, өргөн "+w+" м.")+" Хашааг тойрон нэг удаа алхвал хэдэн метр явах вэ?",vis:rectSvg(l,w,"м"),
+  stages:[{q:"Периметр хэд вэ?",opts:uOpts(P,[l*w,l+w,P+2]).map(function(o){return {v:o.v,l:o.v+" м"};}),ans:P,txt:true,hint:"Хашаа 4 талтай. Бүх талыг нь нэмээрэй: "+l+" + "+w+" + "+l+" + "+w+"."}],
+  steps:[{t:"Периметр гэдэг нь дүрсийг тойрсон бүх талын урт.",v:rectSvg(l,w,"м")},{t:"Хашаа 4 талтай: "+l+", "+w+", "+l+", "+w+"."},{t:"Нэмнэ: "+l+" + "+w+" + "+l+" + "+w+" = "+P+"."},{t:"Хариу: "+P+" м ✅"}]};}
+function mkArea(l,w){var A=l*w;
+ return {story:"Хурганы саравчны шалыг 1 м урт, 1 м өргөн хавтангаар хучих гэнэ. Шал нь "+l+" м урт, "+w+" м өргөн. Хэдэн хавтан хэрэгтэй вэ?",vis:gridSvg(l,w,0),
+  stages:[{q:"Талбай хэд вэ?",opts:uOpts(A,[2*(l+w),l+w,A+l]),ans:A,hint:"Нэг мөрөнд хэдэн дөрвөлжин байна? Хэдэн мөр байна? Үржүүлээрэй."}],
+  steps:[{t:"Нэг мөрөнд "+l+" дөрвөлжин байна.",v:gridSvg(l,w,1)},{t:"Нийт "+w+" мөр байна.",v:gridSvg(l,w,w)},{t:"Тоолохын оронд үржүүлнэ: урт × өргөн = "+l+" × "+w+" = "+A+"."},{t:"Хариу: "+A+" хавтан. Талбай нь "+A+" квадрат метр ✅"}]};}
+function mkConv(story,ans,unit,others,hint,steps){return {story:story,stages:[{q:"Хариу хэд вэ?",txt:true,opts:uOpts(ans,others).map(function(o){return {v:o.v,l:o.v+" "+unit};}),ans:ans,hint:hint}],steps:steps.map(function(t){return {t:t};})};}
+var G4_GEO=[
+ T("geo_p","🧱","Периметр","orange","Хашааг тойрон алхвал периметрийг олно: бүх талын уртыг нэмнэ.",function(){return mkPer(6,4);},function(){return [mkPer(8,5),mkPer(12,7),mkPer(10,10),mkPer(15,6),mkPer(20,9)];},5),
+ T("geo_a","🟨","Талбай","yellow","Талбайг жижиг дөрвөлжин тоолж олно. Хурдан арга: урт × өргөн.",function(){return mkArea(3,2);},function(){return [mkArea(4,3),mkArea(5,2),mkArea(6,4),mkArea(7,3),mkArea(8,5)];},5),
+ T("geo_m","🥛","кг, г, л, мл","blue","1 кг = 1000 г. 1 л = 1000 мл.",function(){return mkConv("3 кг ааруул хэдэн грамм вэ?",3000,"г",[300,30],"",["1 кг = 1000 г.","3 кг = 3 × 1000 г.","3 × 1000 = 3000.","Хариу: 3000 г ✅"]);},
+  function(){return [mkConv("2 кг ноос хэдэн грамм вэ?",2000,"г",[200,20000],"1 кг = 1000 г. 2 × 1000 гэж бод.",["1 кг = 1000 г.","2 × 1000 = 2000.","Хариу: 2000 г ✅"]),
+   mkConv("3000 мл сүү хэдэн литр вэ?",3,"л",[30,300],"1000 мл = 1 л. 3000 дотор хэдэн 1000 байна вэ?",["1000 мл = 1 л.","3000 ÷ 1000 = 3.","Хариу: 3 л ✅"]),
+   mkConv("1 л 500 мл айраг хэдэн мл вэ?",1500,"мл",[1050,150],"1 л = 1000 мл. Дээр нь 500 мл нэм.",["1 л = 1000 мл.","1000 + 500 = 1500.","Хариу: 1500 мл ✅"]),
+   mkConv("4 кг 200 г ноос хэдэн грамм вэ?",4200,"г",[420,4020],"4 кг = 4000 г. Дээр нь 200 г нэм.",["4 кг = 4000 г.","4000 + 200 = 4200.","Хариу: 4200 г ✅"]),
+   mkConv("Саванд 3 л сүү байв. 750 мл сүүгээр цай чанав. Хэдэн мл сүү үлдэв?",2250,"мл",[2750,2350],"Эхлээд литрийг мл болго: 3 × 1000. Дараа нь 750 хас.",["3 л = 3000 мл.","3000 − 750 = 2250.","Хариу: 2250 мл ✅"])];},5)
+];
+function g4Geo(){g2TopicMenu(G4_GEO,"Дүрс, хэмжээ","📐",home4);}
+
+/* ---------- i. Хүрд хурдны сорил ---------- */
+function sp4(){if(!g2.g4sp)g2.g4sp={best:0,miss:{}};return g2.g4sp;}
+function spKey(a,b){return Math.min(a,b)+" × "+Math.max(a,b);}
+function spTop(k){var m=sp4().miss;return Object.keys(m).filter(function(x){return m[x]>0;}).sort(function(x,y){return m[y]-m[x];}).slice(0,k);}
+function g4Speed(){
+ var p=sp4(),tops=spTop(6),kids=[h("div",{class:"msg",style:"font-size:24px"},["2–10 хүрдийн холимог. Нэг минутад хэдийг зөв бодохоо үзье! Зөв бодох нь хурдаас чухал."]),h("div",{class:"msg"},["🥇 Миний дээд дүн: ⭐ "+p.best])];
+ kids.push(btn("ctrl primary","▶ Эхлэх",g4SpeedRun,"font-size:32px;min-height:90px"));
+ kids.push(h("h3",{class:"tip-h"},["🎯 Хамгийн их алддаг баримтууд"]));
+ if(!tops.length)kids.push(h("p",{class:"tip-p"},["Одоогоор алдаа алга. Сорил өгсний дараа энд гарна 🙂"]));
+ else{kids.push(h("div",{class:"misslist"},tops.map(function(k){return h("span",{class:"miss"},[k+" = ?",h("small",{},[" · "+p.miss[k]+" удаа"])]);})));
+  kids.push(btn("ctrl","🔁 Эдгээрийг давтах",g4SpeedReview));}
+ mount([top(true),h("h2",{class:"screen-title"},["⏱ Хүрд хурдны сорил"]),h("div",{class:"card"},kids),bk("◀ Буцах",home4)]);
+}
+function spGen(){var a=2+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*9),ans=a*b,o=mtOpts(ans,a).map(function(x){return x.v;});return {a:a,b:b,ans:ans,opts:o};}
+function g4SpeedRun(){
+ var left=60,score=0,tried=0,q=spGen(),last=null,missed=[],root=h("div",{class:"card qa"});
+ mount([top(true),h("h2",{class:"screen-title"},["⏱ Хурдны сорил"]),root]);
+ window.__spAns=function(){return q.ans;};
+ function draw(){
+  root.innerHTML="";
+  var bar=h("div",{class:"bar"},[h("div",{class:left<=10?"low":"",style:"width:"+Math.max(0,Math.min(100,left/60*100))+"%"})]),ans=h("div",{class:"answers"});
+  q.opts.forEach(function(o){ans.appendChild(h("button",{class:"ans",style:toneStyle(KID_ORDER[(o+2)%KID_ORDER.length]),"aria-label":"Хариу "+o,onclick:function(){var k=spKey(q.a,q.b);if(o===q.ans){score++;last="ok";}else{last="no";var m=sp4().miss;m[k]=(m[k]||0)+1;if(missed.indexOf(k)<0)missed.push(k);}tried++;q=spGen();draw();}},[String(o)]));});
+  [h("div",{class:"timer-row"},[h("span",{},["⏱ "+Math.max(left,0)]),h("span",{},["⭐ "+score])]),bar,h("div",{class:"equation"},[q.a+" × "+q.b+" = ?"]),ans,h("div",{class:"msg"},[last==="ok"?"Зөв! 👏":last==="no"?"Зүгээр, энэ баримтыг дараа давтъя!":"Бод, хариугаа товш."])].forEach(function(x){root.appendChild(x);});
+ }
+ draw();
+ timerId=setInterval(function(){left--;if(left<=0){stopTimer();fin();}else draw();},1000);
+ window.__qEnd=function(){stopTimer();fin();};
+ function fin(){
+  var p=sp4(),prev=p.best,isBest=score>p.best;if(isBest)p.best=score;g2save();if(score>0)addStars(Math.min(score,10));
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[isBest&&score>0?"🥇":"🎉"]),h("h2",{},["Сорил дууслаа! 🎉"]),h("p",{style:"font-size:44px"},["⭐ "+score+" зөв"]),
+   h("p",{},["Бодсон: "+tried+" · Зөв: "+score]),h("p",{},[isBest&&score>0?(prev>0?"Шинэ дээд дүн! Өмнөхөөсөө сайн боллоо 🥇":"Чиний анхны дээд дүн! 🥇"):"Миний дээд дүн: ⭐ "+p.best]),
+   missed.length?h("div",{},[h("p",{},["Эдгээрийг давтаарай:"]),h("div",{class:"misslist"},missed.map(function(k){return h("span",{class:"miss"},[k+" = ?"]);}))]):h("p",{},["Нэг ч алдаагүй! 🌟"]),
+   btn("ctrl primary","🔁 Дахин оролдох",g4SpeedRun),missed.length?btn("ctrl","🎯 Алдсанаа давтах",g4SpeedReview):null,btn("ctrl","◀ Хурдны сорил",g4Speed)])]);
+  if(score>0)confetti();
+ }
+}
+function spItem(k){var ab=k.split(" × ").map(Number),a=ab[1],b=ab[0],p=a*b,k1=b-1;
+ return {eq:a+" × "+b+" = ?",big:true,stages:[{q:"Хариу хэд вэ?",opts:mtOpts(p,a),ans:p,hint:"Мэддэг баримтаасаа эхэл: "+a+" × "+k1+" = "+(a*k1)+". Дээр нь нэг бүлэг нэм."}],
+  steps:[{t:a+" × "+b+" гэдэг нь "+b+" ширхэг "+a+" гэсэн үг.",v:grpHtml(b,a,"🐑")},{t:"Мэддэг баримт: "+a+" × "+k1+" = "+(a*k1)+"."},{t:"Дээр нь нэг бүлэг нэмнэ: "+(a*k1)+" + "+a+" = "+p+"."},{t:"Хариу: "+p+" ✅"}]};}
+function g4SpeedReview(){var keys=spTop(8);if(!keys.length)return g4Speed();
+ qzRun({title:"🎯 Алддаг баримтаа давтах",items:keys.map(spItem),back:g4Speed,backLabel:"◀ Хурдны сорил",again:g4SpeedReview,onDone:function(g,n){var m=sp4().miss;keys.forEach(function(k){m[k]=Math.max(0,(m[k]||0)-1);if(!m[k])delete m[k];});g2save();return "Давтлага хийлээ. Алддаг жагсаалт багаслаа 👍";}});}
+
+/* ---------- j. Даалгавар ---------- */
+var G4_HW=[
+ T("h4_mul","✖️","Үржих баганаар","blue","Нэгжээс эхэлж үржүүлнэ. Санах тоогоо аравт дээр нэмнэ.",function(){return mkMul(45,3);},function(){return [[13,6],[27,3],[42,5],[56,4],[38,7],[19,9]].map(function(p){return mkMul(p[0],p[1]);});}),
+ T("h4_rem","➗","Үлдэгдэлтэй хуваах","green","Тэнцүү хуваагаад, илүү гарсныг үлдэгдэл гэнэ.",function(){return mkRem(G4_REM_HW[0]);},function(){return G4_REM_HW.slice(1).map(mkRem);}),
+ T("h4_frac","🍰","Бутархай","pink","Доод тоо — хэдэн тэнцүү хэсэг. Дээд тоо — хэдэн хэсгийг авсан.",function(){return mkFracNum("Хотонд 16 хонь байна. Үүний ¼ нь хар хонь. Хэдэн хар хонь байна?",16,4,"🐑","хонийг");},
+  function(){return [mkFracNum("20 ааруулын ¼ нь дүүгийнх. Дүүд хэдэн ааруул ногдох вэ?",20,4,"🧀","ааруулыг"),mkFracNum("6 хурганы ½ нь цагаан. Хэдэн цагаан хурга байна?",6,2,"🐑","хургыг"),mkFracNum("Хашаанд 14 ямаа байна. Үүний ½ нь хар ямаа. Хэдэн хар ямаа байна?",14,2,"🐐","ямааг"),
+   mkFracPic("Ээж бинийг 4 тэнцүү хэсэг болгоод, 3 хэсгийг нь бидэнд өгөв. Бид хэдийг нь авсан бэ?",pieSvg(4,3),"3/4",["1/4","1/3"],4,3,"Бин"),mkFracPic("Ааруулыг 2 тэнцүү хуваав. Нэг хэсэг нь хэд вэ?",barSvg(2,1),"1/2",["1/3","1/4"],2,1,"Ааруул"),
+   mkFracCmp("1/3","1/2","1/2","Нэг бинийг 2 хүнд хуваах уу, 3 хүнд хуваах уу? Цөөн хүнд хуваавал хэсэг нь том.","бин")];}),
+ T("h4_gram","🔤","Үг зүй","purple","Үг бүрт асуулт тавь: юу? хэн? · юу хийв? · ямар?",function(){return {vis:'<div class="gsent"><span class="gchip a">Бяцхан</span> <span class="gchip n">ишиг</span> <span class="gchip v">үсрэв.</span></div>',
+   steps:[{t:"«Бяцхан ишиг үсрэв.» Үг бүрт асуулт тавья."},{t:"Ямар ишиг? — бяцхан. Тэмдэг нэр.",v:'<span class="gchip a">бяцхан</span>'},{t:"Юу үсрэв? — ишиг. Нэр үг.",v:'<span class="gchip n">ишиг</span>'},{t:"Ишиг юу хийв? — үсрэв. Үйл үг ✅",v:'<span class="gchip v">үсрэв</span>'}]};},function(){return G4_GRAM_HW.map(mkGram);})
+];
+function g4Hw(){g2TopicMenu(G4_HW,"Даалгавар","🎒",home4);}
 
 home();
 })();
