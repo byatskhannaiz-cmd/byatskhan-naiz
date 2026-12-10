@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бяцхан найз 🐑</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐑%3C/text%3E%3C/svg%3E">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Nunito","Segoe UI","Trebuchet MS",Arial,sans-serif;background:linear-gradient(180deg,#BEE3FF 0%,#E8F6FF 45%,#CDEFB3 100%);background-attachment:fixed;min-height:100vh;color:#1F2A44;font-size:20px}
+#app{max-width:900px;margin:0 auto;padding:12px 14px 40px}
+button{font-family:inherit;cursor:pointer;border:4px solid;border-radius:24px;font-weight:800;transition:transform .15s,box-shadow .15s,opacity .15s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:5px solid #1F2A44;outline-offset:3px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.stars{background:#FFF1BF;border:4px solid #E0A800;color:#6B4A00;border-radius:999px;padding:6px 20px;font-size:30px;font-weight:800;white-space:nowrap}
+.home-btn{background:#fff;border-color:#3B82F6;color:#12478F;font-size:26px;padding:12px 22px;min-height:64px}
+h1.title{font-size:clamp(40px,9vw,72px);text-align:center;margin:10px 0 4px;color:#12478F;text-shadow:0 3px 0 #fff}
+.sub{text-align:center;font-size:clamp(20px,4vw,26px);margin:0 0 20px;color:#2c4a7a;font-weight:700}
+.big-menu{display:flex;flex-direction:column;gap:20px;margin-top:10px}
+.menu-btn{font-size:clamp(30px,6.5vw,46px);min-height:120px;padding:18px 24px;box-shadow:0 8px 0 rgba(0,0,0,.18);text-align:center}
+.menu-btn:hover{transform:translateY(-3px)}
+.c-blue{background:#DCEBFF;color:#12478F;border-color:#3B82F6}
+.c-yellow{background:#FFF1BF;color:#6B4A00;border-color:#E0A800}
+.c-green{background:#DCF5E3;color:#17603A;border-color:#34A36A}
+.c-pink{background:#FFE0EC;color:#9C2456;border-color:#E0608F}
+.c-purple{background:#EAE2FF;color:#4E2F9E;border-color:#8B6BE0}
+.c-orange{background:#FFE6D1;color:#8A3E08;border-color:#F08A3C}
+.card{background:#fff;border:4px solid #fff;border-radius:28px;padding:20px 14px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:18px}
+.screen-title{font-size:clamp(26px,5.5vw,38px);margin:4px 0 12px;text-align:center;color:#12478F}
+.weeks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.week-btn{font-size:24px;min-height:60px;padding:8px 18px}
+.week-btn.on{box-shadow:0 0 0 6px rgba(31,42,68,.35);transform:scale(1.07)}
+.week-letters{text-align:center;font-weight:700;font-size:20px;color:#2c4a7a;margin-bottom:10px}
+.counter{font-size:22px;font-weight:700;color:#4a5b7d}
+.tiles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;min-height:150px}
+.tile{font-size:clamp(64px,19vw,120px);line-height:1.15;padding:6px clamp(14px,4vw,34px);border-radius:28px}
+.tile.glow{transform:scale(1.18);box-shadow:0 0 0 8px var(--glow),0 0 34px var(--line)}
+.tile.dim{opacity:.45}
+.dash{font-size:48px;font-weight:800;color:#8a94a8}
+.msg{font-size:clamp(20px,4.2vw,26px);text-align:center;min-height:36px;font-weight:700;color:#2c4a7a}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.ctrl{font-size:clamp(22px,4.6vw,28px);min-height:72px;padding:10px 24px;background:#fff;border-color:#8a94a8;color:#1F2A44}
+.ctrl.primary{background:#3B82F6;border-color:#12478F;color:#fff}
+.ctrl.join{background:#34A36A;border-color:#17603A;color:#fff}
+.wordlist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wchip{background:#fff;border:3px solid #B8BEC8;border-radius:16px;font-size:28px;padding:6px 16px;min-height:56px}
+.wchip.on{border-color:#3B82F6;box-shadow:0 0 0 5px #3B82F655}
+.syltable-wrap{margin-top:22px}
+.syltable-wrap h3{text-align:center;font-size:26px;color:#12478F;margin:10px 0}
+table.syl{border-collapse:separate;border-spacing:6px;margin:8px auto}
+table.syl td,table.syl th{min-width:clamp(56px,16vw,96px);height:clamp(48px,11vw,60px);text-align:center;border-radius:12px;border:2px solid;font-size:clamp(24px,6vw,34px);font-weight:800;padding:0}
+table.syl th.h{background:#f1f3f8;color:#1F2A44;border-color:#B8BEC8}
+.story-row{display:flex;align-items:flex-start;gap:10px;width:100%}
+.qnum{border:3px solid;border-radius:14px;padding:2px 14px;font-weight:800;font-size:24px}
+.story{font-size:clamp(21px,4.5vw,27px);font-weight:700}
+.pics{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.pics .op{font-size:clamp(38px,8vw,54px);font-weight:800;padding:0 6px}
+.qbox{font-size:clamp(38px,8vw,54px);font-weight:800;border:3px dashed #8a94a8;border-radius:16px;padding:0 20px;background:#F6F8FC}
+.qbox.ok{border:3px solid #34A36A;background:#DCF5E3;color:#17603A}
+.pg{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.answers{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
+.ans{flex:1 1 110px;max-width:190px;min-height:92px;font-size:clamp(40px,9vw,54px)}
+.ans.wrong{background:#fff!important;color:#98a1b3!important;border-style:dashed!important;cursor:default}
+.ans.right{background:#34A36A!important;color:#fff!important;border-color:#17603A!important;transform:scale(1.07)}
+.ans:disabled:not(.right):not(.wrong){opacity:.4}
+.feedback{width:100%;border-radius:20px;padding:14px 18px;text-align:center;font-size:22px;font-weight:700;min-height:20px}
+.fb-ok{background:#DCF5E3;color:#17603A;font-size:clamp(26px,6vw,34px)}
+.fb-no{background:#FFF1BF;color:#6B4A00}
+.fb-no .big{font-size:clamp(24px,5.5vw,30px);font-weight:800;display:block;margin-bottom:4px}
+.progress{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.progress span{font-size:28px;opacity:.25;filter:grayscale(1)}
+.progress span.on{opacity:1;filter:none}
+.progress span.cur{opacity:.7;filter:none;transform:scale(1.25)}
+.finish{text-align:center}
+.finish .trophy{font-size:100px;line-height:1.1}
+.finish h2{font-size:clamp(30px,7vw,46px);margin:6px 0;color:#17603A}
+.finish p{font-size:clamp(22px,5vw,30px);font-weight:700;margin:6px 0}
+.timer-row{display:flex;justify-content:space-between;width:100%;font-size:clamp(30px,7vw,42px);font-weight:800}
+.bar{width:100%;height:18px;border-radius:9px;background:#E3E8F2;overflow:hidden}
+.bar>div{height:100%;background:#3B82F6;transition:width 1s linear}
+.bar>div.low{background:#E0608F}
+.equation{font-size:clamp(60px,15vw,96px);font-weight:800;color:#1F2A44}
+.qa .ans{max-width:210px}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.piece{position:absolute;top:-30px;font-size:30px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .3s ease-out}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.bump{animation:bump .5s}
+@media (prefers-reduced-motion:reduce){.piece{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="confetti"></div>
+<script>(function(){
+"use strict";
+var KID={blue:{bg:"#DCEBFF",ink:"#12478F",line:"#3B82F6"},yellow:{bg:"#FFF1BF",ink:"#6B4A00",line:"#E0A800"},green:{bg:"#DCF5E3",ink:"#17603A",line:"#34A36A"},pink:{bg:"#FFE0EC",ink:"#9C2456",line:"#E0608F"},purple:{bg:"#EAE2FF",ink:"#4E2F9E",line:"#8B6BE0"},orange:{bg:"#FFE6D1",ink:"#8A3E08",line:"#F08A3C"}};
+var KID_ORDER=["blue","yellow","green","pink","purple","orange"];
+var READ_GROUPS=[
+{title:"1-р долоо хоног · А, Н, М, Л, О",words:[["ам"],["мал"],["ном"],["он"],["а","на"],["о","лон"]]},
+{title:"2-р долоо хоног · Э, У, Ж, В, Т",words:[["ээж"],["аав"],["ус"],["тал"],["тэ","мээ"],["у","наа"]]},
+{title:"3-р долоо хоног · Б, Д, Р, Х, Г",words:[["гэр"],["нар"],["мод"],["бо","роо"],["а","дуу"],["а","мар"]]},
+{title:"4-р долоо хоног · С, И, Я, Ө, Ү, Ь",words:[["хонь"],["морь"],["я","маа"],["ү","хэр"],["ө","вөл"],["а","лим"]]}
+];
+var PROBLEMS=[
+{kind:"sheep",a:3,op:"+",b:2,story:"Хотонд 3 хонь байлаа. Дахиад 2 хонь ирлээ. Хотонд хэдэн хонь болов?",hint2:"3-аас эхэлж, цааш хоёр тоолоод үз."},
+{kind:"shagai",a:4,op:"+",b:3,story:"Бат 4 шагай, дүү нь 3 шагай авчирлаа. Хамтдаа хэдэн шагай вэ?",hint2:"4-өөс эхэлж, цааш гурав тоолоод үз."},
+{kind:"stone",a:6,op:"+",b:5,story:"Гэрийн хажууд 6 чулуу, дахиад 5 чулуу байв. Нийт хэдэн чулуу вэ?",hint2:"6-д 4 нэмбэл 10 болно. 5-аас 4-ийг авсны дараа үлдсэнийг 10-д нэм."},
+{kind:"goat",a:8,op:"+",b:4,story:"Бэлчээрт 8 ямаа байлаа. 4 ямаа дахиад ирэв. Хэдэн ямаа болов?",hint2:"8-д 2 нэмбэл 10 болно. 4-ийг 2 ба 2 гэж хуваагаад үз."},
+{kind:"sheep",a:9,op:"+",b:6,story:"Хашаанд 9 хонь байв. 6 хонь нэмэгдэв. Хэдэн хонь болов?",hint2:"9-д 1 нэмбэл 10 болно. 6-аас 1-ийг авсны дараа үлдсэнийг 10-д нэм."},
+{kind:"shagai",a:7,op:"+",b:7,story:"Нэг гарт 7 шагай, нөгөө гарт 7 шагай байна. Нийт хэдэн шагай вэ?",hint2:"Хоёр ижил тоо нэмэхийг давхар гэнэ. 5 + 5 = 10 гэдгээс эхлээд бод."},
+{kind:"sheep",a:7,op:"−",b:3,story:"Хотонд 7 хонь байв. 3 нь бэлчээрт гарав. Хэдэн хонь үлдэв?",hint2:"Бүдэг зургийг хассан. Үлдсэн тод зургийг тоолоод үз."},
+{kind:"shagai",a:10,op:"−",b:4,story:"10 шагайгаас 4-ийг нь найздаа өглөө. Хэдэн шагай үлдэв?",hint2:"10-аас эхэлж нэг нэгээр хойш тоол: 9, 8 ..."},
+{kind:"goat",a:12,op:"−",b:5,story:"Хашаанд 12 ямаа байв. 5 нь гарч явав. Хэдэн ямаа үлдэв?",hint2:"12-оос 2-ыг хасвал 10 болно. 5-аас 2-ыг авсны дараа үлдсэнийг 10-аас хас."},
+{kind:"stone",a:15,op:"−",b:8,story:"15 чулуунаас 8-ыг нь авав. Хэдэн чулуу үлдэв?",hint2:"15-аас 5-ыг хасвал 10 болно. 8-аас 5-ыг авсны дараа үлдсэнийг 10-аас хас."}
+];
+function answerOf(p){return p.op==="+"?p.a+p.b:p.a-p.b;}
+function optionsFor(ans){var c=[ans-1,ans+1,ans+2,ans-2].filter(function(n){return n>=0&&n<=20&&n!==ans;});return [ans].concat(c.slice(0,3)).sort(function(x,y){return x-y;});}
+
+/* ---------- storage ---------- */
+function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var totalStars=load("bn_stars",0), best=load("bn_best",0);
+function addStars(n){totalStars+=n;save("bn_stars",totalStars);var el=document.getElementById("starTotal");if(el){el.textContent=totalStars;el.parentNode.classList.remove("bump");void el.parentNode.offsetWidth;el.parentNode.classList.add("bump");}}
+
+/* ---------- helpers ---------- */
+var app=document.getElementById("app");
+var timerId=null;
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else if(k==="html")e.innerHTML=attrs[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]);else if(k==="style")e.setAttribute("style",attrs[k]);else e.setAttribute(k,attrs[k]);}
+ (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c);});return e;}
+function top(withHome){
+ var bar=h("div",{class:"topbar"});
+ bar.appendChild(withHome?h("button",{class:"home-btn",onclick:home},["🏠 Нүүр"]):h("span"));
+ bar.appendChild(h("div",{class:"stars"},["⭐ ",h("span",{id:"starTotal"},[String(totalStars)])]));
+ return bar;
+}
+function mount(nodes){stopTimer();app.innerHTML="";nodes.forEach(function(n){app.appendChild(n);});window.scrollTo(0,0);}
+function toneStyle(c){var k=KID[c];return "background:"+k.bg+";color:"+k.ink+";border-color:"+k.line+";--line:"+k.line+";--glow:"+k.line+"55";}
+function confetti(){
+ var box=document.getElementById("confetti");var em=["🎉","⭐","✨","🎈","🌟","🐑"];
+ for(var i=0;i<26;i++){var s=document.createElement("span");s.className="piece";s.textContent=em[i%em.length];
+  s.style.left=(Math.random()*100)+"vw";s.style.setProperty("--dx",((Math.random()-.5)*160)+"px");s.style.setProperty("--rot",((Math.random()-.5)*720)+"deg");
+  s.style.animationDelay=(Math.random()*.4)+"s";s.style.fontSize=(22+Math.random()*22)+"px";box.appendChild(s);
+  (function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x);},2600);})(s);}
+}
+
+/* ---------- pictures ---------- */
+function svgFor(kind,gone){
+ var inner="";
+ if(kind==="sheep")inner='<g transform="translate(3 2)"><line x1="14" y1="34" x2="14" y2="48" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/><line x1="34" y1="34" x2="34" y2="48" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="26" rx="22" ry="15" fill="#fff" stroke="#6B6B6B" stroke-width="2"/><circle cx="12" cy="16" r="7" fill="#fff" stroke="#6B6B6B" stroke-width="2"/><circle cx="34" cy="14" r="7" fill="#fff" stroke="#6B6B6B" stroke-width="2"/><ellipse cx="45" cy="24" rx="9" ry="10" fill="#3B3B3B"/><ellipse cx="40" cy="15" rx="5" ry="3" fill="#3B3B3B"/><circle cx="47" cy="22" r="1.6" fill="#fff"/></g>';
+ if(kind==="stone")inner='<ellipse cx="25" cy="28" rx="20" ry="15" fill="#B9BEC7" stroke="#6E7681" stroke-width="2"/>';
+ if(kind==="shagai")inner='<g transform="translate(3 0)"><rect x="6" y="8" width="34" height="36" rx="12" fill="#F3E3C3" stroke="#A8844A" stroke-width="2"/><circle cx="16" cy="20" r="5" fill="#FFF8EA" stroke="#A8844A" stroke-width="1.5"/><circle cx="30" cy="20" r="5" fill="#FFF8EA" stroke="#A8844A" stroke-width="1.5"/><circle cx="16" cy="33" r="5" fill="#FFF8EA" stroke="#A8844A" stroke-width="1.5"/><circle cx="30" cy="33" r="5" fill="#FFF8EA" stroke="#A8844A" stroke-width="1.5"/></g>';
+ if(kind==="goat")inner='<g transform="translate(3 2)"><line x1="10" y1="34" x2="10" y2="48" stroke="#5B4524" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="34" x2="30" y2="48" stroke="#5B4524" stroke-width="3" stroke-linecap="round"/><ellipse cx="21" cy="28" rx="20" ry="12" fill="#D8B98A" stroke="#7A5A2E" stroke-width="2"/><ellipse cx="42" cy="20" rx="8" ry="9" fill="#D8B98A" stroke="#7A5A2E" stroke-width="2"/><path d="M39 12 Q35 2 41 3" fill="none" stroke="#5B4524" stroke-width="2.5" stroke-linecap="round"/><path d="M45 12 Q49 3 52 6" fill="none" stroke="#5B4524" stroke-width="2.5" stroke-linecap="round"/><path d="M44 28 L46 35 L42 29" fill="#7A5A2E" stroke="#7A5A2E" stroke-width="1.5"/><circle cx="44" cy="18" r="1.8" fill="#3B3B3B"/></g>';
+ var cross=gone?'<line x1="8" y1="6" x2="48" y2="46" stroke="#555" stroke-width="4" stroke-linecap="round"/>':"";
+ return '<svg viewBox="0 0 56 52" width="@W" height="@H" opacity="'+(gone?0.28:1)+'">'+inner+cross+'</svg>';
+}
+function picGroup(kind,n,fadedFrom,sz){
+ var out='<span class="pg" style="max-width:'+(5*(sz+4))+'px">';
+ for(var i=0;i<n;i++){var gone=fadedFrom!==undefined&&i>=fadedFrom;out+=svgFor(kind,gone).replace("@W",sz).replace("@H",Math.round(sz*52/56));}
+ return out+"</span>";
+}
+
+/* ---------- home ---------- */
+function home(){
+ mount([top(false),
+  h("h1",{class:"title"},["Бяцхан найз 🐑"]),
+  h("p",{class:"sub"},["Хамт тоглоё, хамт сурья!"]),
+  h("div",{class:"big-menu"},[
+   h("button",{class:"menu-btn c-blue",onclick:reading},["📖 Үелэж унших"]),
+   h("button",{class:"menu-btn c-green",onclick:quiz},["🔢 Тоо бодох"]),
+   h("button",{class:"menu-btn c-orange",onclick:challenge},["⏱ 1 минутын сорил"])
+  ])]);
+}
+
+/* ---------- reading ---------- */
+var rWeek=0,rIdx=0,rHi=null,rJoined=false;
+function reading(){
+ var g=READ_GROUPS[rWeek],word=g.words[rIdx],n=g.words.length;
+ var weeks=h("div",{class:"weeks"});
+ READ_GROUPS.forEach(function(_,i){var c=KID_ORDER[i];weeks.appendChild(h("button",{class:"week-btn "+(i===rWeek?"on ":"")+"c-"+c,"aria-label":(i+1)+"-р долоо хоног",onclick:function(){rWeek=i;rIdx=0;rHi=null;rJoined=false;reading();}},[(i+1)+"-р 7 хоног"]));});
+ var tiles=h("div",{class:"tiles"});
+ var msg;
+ if(rJoined){
+  tiles.appendChild(h("button",{class:"tile glow pop","style":toneStyle("green"),"aria-label":"Бүтэн үг: "+word.join(""),onclick:function(){rJoined=false;reading();}},[word.join("")]));
+  msg="Бүтэн үг: "+word.join("")+". Чангаар хэлээрэй!";
+ } else {
+  word.forEach(function(p,i){
+   if(i>0)tiles.appendChild(h("span",{class:"dash"},["–"]));
+   tiles.appendChild(h("button",{class:"tile"+(rHi===i?" glow":"")+(rHi!==null&&rHi!==i?" dim":""),style:toneStyle(KID_ORDER[i%KID_ORDER.length]),"aria-label":"Үе: "+p,onclick:function(){rHi=(rHi===i?null:i);reading();}},[p]));
+  });
+  msg=rHi!==null?"Одоо энэ үеийг чангаар уншаарай: "+word[rHi]:(word.length>1?"Үе бүрийг товшоод чангаар уншаарай.":"Энэ үг нэг үетэй. Товшоод уншаарай.");
+ }
+ var ctrls=h("div",{class:"ctrls"},[
+  h("button",{class:"ctrl",onclick:function(){rIdx=(rIdx-1+n)%n;rHi=null;rJoined=false;reading();}},["◀ Өмнөх"]),
+  h("button",{class:"ctrl join",onclick:function(){rHi=null;rJoined=!rJoined;reading();}},[rJoined?"Үеэр нь салгах":"Нийлүүлж унших"]),
+  h("button",{class:"ctrl primary",onclick:function(){rIdx=(rIdx+1)%n;rHi=null;rJoined=false;reading();}},["Дараагийн ▶"])
+ ]);
+ var chips=h("div",{class:"wordlist"});
+ g.words.forEach(function(w,i){var b=h("button",{class:"wchip"+(i===rIdx?" on":""),"aria-label":"Үг: "+w.join(""),onclick:function(){rIdx=i;rHi=null;rJoined=false;reading();}});
+  w.forEach(function(p,j){b.appendChild(h("span",{style:"color:"+KID[KID_ORDER[j%KID_ORDER.length]].ink},[(j>0?"·":"")+p]));});chips.appendChild(b);});
+ var card=h("div",{class:"card"},[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),tiles,h("div",{class:"msg"},[msg]),ctrls,chips]);
+ mount([top(true),h("h2",{class:"screen-title"},["📖 Үелэж унших"]),weeks,h("div",{class:"week-letters"},[g.title]),card,syllableTables()]);
+}
+function syllableTable(vowels,rows){
+ var t=h("table",{class:"syl"}),tr=h("tr",null,[h("th",{class:"h"},[""])]);
+ vowels.forEach(function(v){tr.appendChild(h("th",{class:"h",style:toneStyle(v.c)},[v.v]));});t.appendChild(tr);
+ rows.forEach(function(r){var row=h("tr",null,[h("th",{class:"h"},[r])]);vowels.forEach(function(v){row.appendChild(h("td",{style:toneStyle(v.c)},[r+v.v]));});t.appendChild(row);});
+ return t;
+}
+function syllableTables(){
+ var rows=["м","н","л","т","б","х","с"];
+ return h("div",{class:"syltable-wrap"},[h("h3",{},["Үеийн хүснэгт"]),
+  syllableTable([{v:"а",c:"blue"},{v:"о",c:"yellow"},{v:"э",c:"green"},{v:"у",c:"pink"}],rows),
+  syllableTable([{v:"и",c:"purple"},{v:"ө",c:"orange"},{v:"ү",c:"blue"}],rows)]);
+}
+
+/* ---------- math quiz ---------- */
+var qi=0,qSolved=[],qWrong=[];
+function resetQuiz(){qi=0;qSolved=PROBLEMS.map(function(){return false;});qWrong=PROBLEMS.map(function(){return [];});}
+resetQuiz();
+function quiz(){
+ var solvedCount=qSolved.filter(Boolean).length;
+ var done=qSolved.every(Boolean)&&false;
+ if(qi>=PROBLEMS.length){return quizFinish();}
+ var p=PROBLEMS[qi],ans=answerOf(p),opts=optionsFor(ans),solved=qSolved[qi],wrong=qWrong[qi];
+ var c=KID_ORDER[qi%KID_ORDER.length],ck=KID[c],total=p.a+(p.op==="+"?p.b:0),sz=total>10?44:54;
+ var prog=h("div",{class:"progress"});PROBLEMS.forEach(function(_,i){prog.appendChild(h("span",{class:qSolved[i]?"on":(i===qi?"cur":"")},["⭐"]));});
+ var pics=h("div",{class:"pics"});
+ var html="";
+ if(p.op==="+")html=picGroup(p.kind,p.a,undefined,sz)+'<span class="op">+</span>'+picGroup(p.kind,p.b,undefined,sz);
+ else html=picGroup(p.kind,p.a,p.a-p.b,sz)+'<span class="op">− '+p.b+'</span>';
+ html+='<span class="op">=</span><span class="qbox'+(solved?" ok":"")+'">'+(solved?ans:"?")+'</span>';
+ pics.innerHTML=html;
+ var answers=h("div",{class:"answers"});
+ opts.forEach(function(o){
+  var isWrong=wrong.indexOf(o)>=0,isRight=solved&&o===ans;
+  var tone=KID[KID_ORDER[(o+1)%KID_ORDER.length]];
+  var b=h("button",{class:"ans"+(isWrong?" wrong":"")+(isRight?" right":""),"aria-label":"Хариу "+o,style:toneStyle(KID_ORDER[(o+1)%KID_ORDER.length]),onclick:function(){tap(o);}},[String(o)]);
+  if(solved||isWrong)b.disabled=true;answers.appendChild(b);});
+ var fb;
+ if(solved)fb=h("div",{class:"feedback fb-ok pop"},["Зөв! 🎉 Гайхалтай! ⭐"]);
+ else if(wrong.length>0)fb=h("div",{class:"feedback fb-no pop"},[h("span",{class:"big"},["Дахиад нэг оролдоод үзээрэй 💪"]),"Зөвлөгөө: "+(wrong.length===1?"хуруугаараа тоолоод үз.":p.hint2)]);
+ else fb=h("div",{class:"feedback"},["Зургийг хуруугаараа зааж тоолоод, зөв хариуг товш."]);
+ var kids=[h("div",{class:"story-row"},[h("span",{class:"qnum",style:"background:"+ck.bg+";color:"+ck.ink+";border-color:"+ck.line},[String(qi+1)]),h("span",{class:"story"},[p.story])]),pics,answers,fb];
+ if(solved)kids.push(h("button",{class:"ctrl primary",onclick:function(){qi++;quiz();}},[qi===PROBLEMS.length-1?"Дуусгах 🏁":"Дараагийн бодлого ▶"]));
+ mount([top(true),h("h2",{class:"screen-title"},["🔢 Тоо бодох"]),h("div",{class:"counter",style:"text-align:center;margin-bottom:8px"},["Бодлого "+(qi+1)+" / "+PROBLEMS.length]),prog,h("div",{class:"card",style:"margin-top:10px"},kids)]);
+}
+function tap(v){
+ var p=PROBLEMS[qi];if(qSolved[qi])return;
+ if(v===answerOf(p)){qSolved[qi]=true;addStars(1);quiz();confetti();}
+ else{if(qWrong[qi].indexOf(v)<0)qWrong[qi].push(v);quiz();}
+}
+function quizFinish(){
+ var n=qSolved.filter(Boolean).length;
+ mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Баяр хүргэе! 🎉"]),
+  h("p",{},["Бүх "+PROBLEMS.length+" бодлогыг зөв бодлоо!"]),h("p",{},["Чи жинхэнэ малчин шиг тоолдог юм аа! 🐑"]),
+  h("div",{class:"progress"},PROBLEMS.map(function(){return h("span",{class:"on"},["⭐"]);})),
+  h("button",{class:"ctrl primary",onclick:function(){resetQuiz();quiz();}},["🔁 Дахин эхлэх"]),
+  h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
+ confetti();
+}
+
+/* ---------- 1-minute challenge ---------- */
+function makeQuick(){
+ var rnd=function(n){return Math.floor(Math.random()*n);},ans,text,a,b;
+ if(Math.random()<0.6){a=1+rnd(9);b=1+rnd(10-a);ans=a+b;text=a+" + "+b;}
+ else{a=2+rnd(9);b=1+rnd(a-1);ans=a-b;text=a+" − "+b;}
+ var cand=[ans-2,ans-1,ans+1,ans+2].filter(function(n){return n>=0&&n<=10;}),picked=[];
+ while(picked.length<2&&cand.length>0)picked.push(cand.splice(rnd(cand.length),1)[0]);
+ return {text:text,ans:ans,opts:[ans].concat(picked).sort(function(x,y){return x-y;})};
+}
+window.__makeQuick=makeQuick;
+function challenge(){
+ mount([top(true),h("h2",{class:"screen-title"},["⏱ 1 минутын сорил"]),
+  h("div",{class:"card"},[h("div",{class:"msg",style:"font-size:26px"},["Нэг минутад хэдийг зөв бодохоо үзье! Хурдан биш, зөв бодох нь чухал."]),
+   h("div",{class:"msg"},["Хамгийн сайн дүн: ⭐ "+best]),
+   h("button",{class:"ctrl primary",style:"font-size:32px;min-height:90px",onclick:runChallenge},["▶ Эхлэх"])])]);
+}
+function runChallenge(){
+ var left=60,score=0,tried=0,q=makeQuick(),last=null;
+ var root=h("div",{class:"card qa"});
+ mount([top(true),h("h2",{class:"screen-title"},["⏱ 1 минутын сорил"]),root]);
+ function draw(){
+  root.innerHTML="";
+  var bar=h("div",{class:"bar"},[h("div",{class:left<=10?"low":"",style:"width:"+Math.max(0,Math.min(100,left/60*100))+"%"})]);
+  var ans=h("div",{class:"answers"});
+  q.opts.forEach(function(o){ans.appendChild(h("button",{class:"ans",style:toneStyle(KID_ORDER[(o+2)%KID_ORDER.length]),"aria-label":"Хариу "+o,onclick:function(){
+   if(o===q.ans){score++;last="ok";}else last="no";tried++;q=makeQuick();draw();}},[String(o)]));});
+  [h("div",{class:"timer-row"},[h("span",{},["⏱ "+Math.max(left,0)]),h("span",{},["⭐ "+score])]),bar,h("div",{class:"equation"},[q.text+" = ?"]),ans,
+   h("div",{class:"msg"},[last==="ok"?"Зөв! 👏":last==="no"?"Зүгээр, дараагийнхыг бод!":"Бод, хариугаа товш."])].forEach(function(n){root.appendChild(n);});
+ }
+ draw();
+ timerId=setInterval(function(){left--;if(left<=0){stopTimer();finish();}else draw();},1000);
+ function finish(){
+  var isBest=score>best;if(isBest){best=score;save("bn_best",best);}
+  if(score>0)addStars(score);
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[score>=5?"🏆":"🎉"]),h("h2",{},["Сорил дууслаа! 🎉"]),
+   h("p",{style:"font-size:44px"},["⭐ "+score+" зөв"]),
+   h("p",{},[tried+" бодлогоос "+score+"-ыг нь зөв бодлоо."]),
+   h("p",{},[isBest&&score>0?"Шинэ дээд дүн! 🥇":"Хамгийн сайн дүн: ⭐ "+best]),
+   h("p",{style:"font-size:20px"},["Дараагийн удаа үүнээс ч сайн болно!"]),
+   h("button",{class:"ctrl primary",style:"font-size:30px;min-height:84px",onclick:runChallenge},["🔁 Дахин оролдох"]),
+   h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
+  if(score>0)confetti();
+ }
+}
+home();
+})();
+</script>
+</body>
+</html>
