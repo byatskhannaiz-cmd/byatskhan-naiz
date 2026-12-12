@@ -345,6 +345,13 @@ body.pw-open{overflow:hidden}
 .qr-prev{background:#fff;border:3px dashed #9CC3FF;border-radius:16px;padding:12px;margin:8px 0;text-align:center;font-size:20px;font-weight:700;color:#2c4a7a}
 .qr-prev img{display:block;width:min(260px,100%);height:auto;margin:0 auto;image-rendering:pixelated;background:#fff;padding:10px;box-sizing:border-box}
 textarea.code-input{resize:vertical;font-size:22px;letter-spacing:0}
+/* ---------- admin paywall toggle ---------- */
+.pw-adm-toggle{background:#FFF8E1;border:4px solid #E0A800;border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.pw-adm-lbl{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800;color:#6B4A00;cursor:pointer}
+.pw-adm-cb{width:36px;height:36px;flex:none;accent-color:#34A36A;cursor:pointer}
+.pw-adm-status{font-size:21px;font-weight:800;margin-top:8px}
+.pw-adm-status.off{color:#17603A}
+.pw-adm-status.on{color:#B3261E}
 </style>
 </head>
 <body>
@@ -2887,10 +2894,17 @@ function deviceLabel(){var u=navigator.userAgent||"";var os=/Android/.test(u)?"A
 function pad2(n){return (n<10?"0":"")+n;}
 function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";return d.getFullYear()+"."+pad2(d.getMonth()+1)+"."+pad2(d.getDate());}
 function getAccess(){return load("bn_access",null);}
-function hasAccess(){var a=getAccess();return !!(a&&a.expires_at&&Date.parse(a.expires_at)>Date.now());}
+function paywallOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.paywall_enabled===true);}
+function hasAccess(){if(!paywallOn())return true;var a=getAccess();return !!(a&&a.expires_at&&Date.parse(a.expires_at)>Date.now());}
 function copyText(t,done){
  function fb(){try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);done(ok);}catch(e){done(false);}}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true);},fb);}else fb();
+}
+function loadPayConfig(){
+ var before=paywallOn();
+ rpc("get_payment_info").then(function(j){if(!j||typeof j!=="object")return;save("bn_pay",j);
+  if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==undefined&&!document.getElementById("pwOverlay"))home();
+ }).catch(function(){});
 }
 function refreshAccess(){
  var a=getAccess();if(!a||!a.code||navigator.onLine===false)return;
@@ -2913,6 +2927,7 @@ function gateNote(){
  return h("p",{class:"gate-note"},["✅ Үнэгүй хэсгээс эхэл! 🔒 тэмдэгтэй хэсэг «Бүтэн эрх»-ээр нээгдэнэ."]);
 }
 function accessPill(){
+ if(!paywallOn())return null;
  var on=hasAccess(),a=getAccess();
  return h("div",{class:"acc-row"},[h("button",{class:"acc-pill"+(on?" on":""),onclick:function(){openPaywall();}},[on?"✨ Бүтэн эрх (дуусах: "+fmtDate(a.expires_at)+")":"🔑 Эрх нээх"])]);
 }
@@ -3056,7 +3071,7 @@ function admDash(pre){
   rpc("get_payment_info").then(function(info){admRender(r.codes||[],mergePayRaw(info));}).catch(function(){admRender(r.codes||[],mergePayRaw({}));});
  }).catch(function(){admShell([h("p",{class:"sub"},["Холбогдож чадсангүй."]),btn("ctrl","🔄 Дахин оролдох",function(){admDash();})]);});
 }
-function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;}return o;}
+function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions,paywall_enabled:false};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;o.paywall_enabled=info.paywall_enabled===true;}return o;}
 function admRender(codes,pay){
  var pw=admPw();
  var sel=h("select",{class:"code-input"},PLANS.map(function(p){return h("option",{value:p.id},[PLAN_LABEL[p.id]]);}));
@@ -3100,6 +3115,11 @@ function admRender(codes,pay){
  var secList=h("div",{class:"adm-sec"},[h("h2",{},["📋 Кодуудын жагсаалт ("+codes.length+")"]),list]);
  /* payment */
  var qrVal=safeImg(pay.qr_image)?pay.qr_image:"";
+ var en=h("input",{type:"checkbox",id:"pw-adm-enabled",class:"pw-adm-cb"});en.checked=pay.paywall_enabled===true;
+ var enSt=h("div",{class:"pw-adm-status"});
+ function enTxt(){enSt.textContent=en.checked?"✅ Асаалттай — Төлбөрийн цоож идэвхтэй":"🔓 Унтраалттай — Бүх хичээл үнэгүй нээлттэй";enSt.className="pw-adm-status "+(en.checked?"on":"off");}
+ en.addEventListener("change",enTxt);enTxt();
+ var enBox=h("div",{class:"pw-adm-toggle"},[h("label",{class:"pw-adm-lbl","for":"pw-adm-enabled"},[en,h("span",{},["🔒 Төлбөрийн цоож асаах"])]),enSt]);
  var mf=h("input",{class:"code-input",type:"text",value:pay.merchant_name,placeholder:"Бяцхан найз",maxlength:"60"});
  var cf=h("input",{class:"code-input",type:"text",value:pay.contact_channel,placeholder:"Facebook пэйж эсвэл имэйл (заавал биш)",maxlength:"120"});
  var inf=h("textarea",{class:"code-input",rows:"3",maxlength:"400"});inf.value=pay.instructions;
@@ -3130,12 +3150,12 @@ function admRender(codes,pay){
  var del=btn("ctrl","🗑 QR устгах",function(){qrVal="";fi.value="";showPrev();qmsg.className="code-msg";qmsg.textContent="QR устгагдлаа. «Хадгалах» дарж баталгаажуулна уу.";});
  var pm=admMsg("");
  var sv=btn("ctrl primary","💾 Хадгалах",function(){
-  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim()};
+  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim(),paywall_enabled:!!en.checked};
   rpc("admin_set_payment_info",{p_password:pw,p_info:info}).then(function(r){
    if(r&&r.ok){save("bn_pay",info);pm.className="code-msg ok";pm.textContent="✅ Хадгалагдлаа.";}else{pm.className="code-msg err";pm.textContent="Хадгалж чадсангүй.";}
   }).catch(function(){pm.className="code-msg err";pm.textContent=CODE_ERR.network;});
  });
- var secPay=h("div",{class:"adm-sec"},[h("h2",{},["💳 Төлбөрийн мэдээлэл"]),
+ var secPay=h("div",{class:"adm-sec"},[h("h2",{},["💳 Төлбөрийн мэдээлэл"]),enBox,
   admField("Мерчант / Брэнд нэр",mf),
   h("div",{class:"adm-f"},[h("span",{},["QPay QR зураг оруулах"]),fi,prev,h("div",{class:"adm-btns"},[del]),qmsg]),
   admField("Холбоо барих суваг (заавал биш)",cf),admField("Төлбөрийн заавар",inf),sv,pm]);
@@ -3143,7 +3163,7 @@ function admRender(codes,pay){
  admShell([secNew,secList,secPay,foot]);
 }
 
-if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{home();refreshAccess();}
+if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{home();refreshAccess();loadPayConfig();}
 })();
 </script>
 </body>
