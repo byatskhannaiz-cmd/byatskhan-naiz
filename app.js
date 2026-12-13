@@ -802,8 +802,6 @@ function g2DictSet(si){
    btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
    btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
   ]),status);
-  kids.push(btn("ctrl",W.show?"🙈 Нуух":"👀 Томчууд харах",function(){W.val=cur();W.show=!W.show;draw();}));
-  if(W.show)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Томчуудад: хүүхдэд уншиж өгнө үү."]),h("span",{class:"pb-word"},[word])]));
   var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"3",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
   inp.value=W.val;if(W.solved)inp.disabled=true;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!long){e.preventDefault();check();}});
