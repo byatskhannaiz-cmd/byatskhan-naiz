@@ -786,19 +786,19 @@ function g2DictSet(si){
   var audio=new Audio("./"+encodeURIComponent(audioFile));
   audio.preload="none";
   var status=h("div",{class:"msg",role:"status","aria-live":"polite"},["🎧 Сонсоход бэлэн"]);
-  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){playAudio(false);});
+  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){if(!audio.paused&&!audio.ended){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}else{playAudio(false);}});
   function playAudio(restart){
    if(g2ActiveAudio&&g2ActiveAudio!==audio)g2StopSpeech();
    g2ActiveAudio=audio;
    if(restart)audio.currentTime=0;
    audio.play().catch(function(){status.textContent="Аудио тоглуулах боломжгүй байна. Интернэтээ шалгаад дахин оролдоорой.";});
   }
-  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="▶ Тоглож байна";});
+  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="⏸ Түр зогсоох";});
   audio.addEventListener("ended",function(){status.textContent="✅ Уншлага дууслаа";playBtn.textContent="▶ Эхлүүлэх";});
   audio.addEventListener("error",function(){status.textContent="Аудио олдсонгүй. Том хүн уншиж өгч болно.";});
   kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
    playBtn,
-   btn("ctrl","⏸ Түр зогсоох",function(){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}),
+   
    btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
    btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
   ]),status);
@@ -1292,19 +1292,19 @@ function g3DictSet(si){
   var audio=new Audio("./"+encodeURIComponent(audioFile));
   audio.preload="none";
   var status=h("div",{class:"msg",role:"status","aria-live":"polite"},["🎧 Сонсоход бэлэн"]);
-  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){playAudio(false);});
+  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){if(!audio.paused&&!audio.ended){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}else{playAudio(false);}});
   function playAudio(restart){
    if(g2ActiveAudio&&g2ActiveAudio!==audio)g2StopSpeech();
    g2ActiveAudio=audio;
    if(restart)audio.currentTime=0;
    audio.play().catch(function(){status.textContent="Аудио тоглуулах боломжгүй байна. Интернэтээ шалгаад дахин оролдоорой.";});
   }
-  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="▶ Тоглож байна";});
+  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="⏸ Түр зогсоох";});
   audio.addEventListener("ended",function(){status.textContent="✅ Уншлага дууслаа";playBtn.textContent="▶ Эхлүүлэх";});
   audio.addEventListener("error",function(){status.textContent="Аудио олдсонгүй. Том хүн уншиж өгч болно.";});
   kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
    playBtn,
-   btn("ctrl","⏸ Түр зогсоох",function(){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}),
+   
    btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
    btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
   ]),status);
