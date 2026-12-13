@@ -1311,16 +1311,17 @@ function g3DictSet(si){
   var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"5",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
   inp.value=W.val;if(W.solved)inp.disabled=true;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();check();}});
+  if(W.solved){kids.push(h("div",{class:"feedback fb-ok",role:"status"},[W.msg]));
+   kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));}
   kids.push(inp);
   if(W.ops){
    var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
    kids.push(row);
    if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
   }
-  if(W.msg)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
+  if(W.msg&&!W.solved)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
   if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
-  else kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));
   mount([top(true),h("h2",{class:"screen-title"},[set.icon+" "+set.title]),h("div",{class:"card"},kids),bk("◀ Бусад багц",g3Dict)]);
  }
  function cur(){var e=document.getElementById("dictIn");return e?e.value:W.val;}
@@ -1328,8 +1329,8 @@ function g3DictSet(si){
  function check(){
   var word=set.words[W.i],got=normalizeDict(cur()),expected=normalizeDict(word);W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
-  W.ops=diffLetters(expected,got);
-  if(got===expected){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg="✅ Зөв бичлээ! "+(W.helped?"Сайн байна!":"Гайхалтай! ⭐");draw();if(!W.helped)confetti();}
+  W.ops=got===expected?null:diffLetters(expected,got);
+  if(got===expected){W.solved=true;W.msg="✅ Зөв бичлээ! "+(W.helped?"Сайн байна!":"Гайхалтай! ⭐");var award=W.tries===0&&!W.helped;if(award)W.good++;draw();if(award){try{addStars(1);}catch(e){console.error(e);}}if(!W.helped){try{confetti();}catch(e){console.error(e);}}}
   else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
  }
  function end(){
