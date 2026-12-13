@@ -819,10 +819,10 @@ function g2DictSet(si){
  }
  function cur(){var e=document.getElementById("dictIn");return e?e.value:W.val;}
  function check(){
-  var word=set.words[W.i],got=cur().trim().toLowerCase();W.val=got;
+  var word=set.words[W.i],got=cur().normalize("NFC").replace(/\s+/g," ").trim();W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
-  W.ops=diffLetters(word.toLowerCase(),got);
-  if(got===word.toLowerCase()){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
+  W.ops=diffLetters(word.normalize("NFC"),got);
+  if(got===word.normalize("NFC")){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
   else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
  }
  function end(){
@@ -1324,7 +1324,7 @@ function g3DictSet(si){
   mount([top(true),h("h2",{class:"screen-title"},[set.icon+" "+set.title]),h("div",{class:"card"},kids),bk("◀ Бусад багц",g3Dict)]);
  }
  function cur(){var e=document.getElementById("dictIn");return e?e.value:W.val;}
- function normalizeDict(t){return t.normalize("NFC").toLowerCase().replace(/[.,!?;:…«»“”"„‘’]/g,"").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ").trim();}
+ function normalizeDict(t){return t.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ").trim();}
  function check(){
   var word=set.words[W.i],got=normalizeDict(cur()),expected=normalizeDict(word);W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
