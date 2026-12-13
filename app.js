@@ -1176,6 +1176,7 @@ function home3(){
   h("p",{class:"sub"},["3-р анги · Хамт сурья!"]),gateNote(),
   h("div",{class:"big-menu"},[
    gb("menu-btn c-blue","📖 Уншиж ойлгох",g3Read,true),
+   gb("menu-btn c-green","✏️ Цээж бичиг",g3Dict,false),
    gb("menu-btn c-blue","🏞️ Гол, нуур",function(){gnMenu(3);},false),
    gb("menu-btn c-green","🧩 Өгүүлбэр зохиох",g3Write,false),
    gb("menu-btn c-purple","🧱 Үгийн бүтэц",g3Morph,false),
@@ -1186,6 +1187,157 @@ function home3(){
    gb("menu-btn c-green","🎒 Даалгавар",g3Hw,false),
    btn("ctrl","🎓 Анги солих",gradePicker)])]);
 }
+
+var G3_DICT=[
+  {
+    "title": "Байгаль ба улирал",
+    "icon": "🌳",
+    "prefix": "g3-nature-",
+    "words": [
+      "Хаврын урин дулаан цаг ирж, цас мөс хайлж эхлэв.",
+      "Өглөөний нар уулын оройгоор мандахад шувууд жиргэн дуулав.",
+      "Зуны борооны дараа хээрийн цэцэгс улам өнгөлөг сайхан харагдана.",
+      "Намрын сэрүүн салхинд модны шарласан навчис аажмаар газарт унана.",
+      "Өвлийн цагаан цас уул талын дээгүүр зузаан хөнжил мэт тогтжээ.",
+      "Хавар нүүдлийн шувууд нутагтаа ирнэ. Тэд модны мөчир дээр үүрээ засдаг.",
+      "Борооны дараа тэнгэрт солонго татлаа. Хүүхдүүд түүний долоон өнгийг нэрлэж баясав.",
+      "Зуны амралтаар бид голын эрэгт очив. Тунгалаг усанд жижиг загас сэлж байлаа.",
+      "Намар тариаланчид ургацаа хурааж, өвлийн бэлтгэлээ базаадаг. Тэдний хөдөлмөрөөр бид амттай талх иддэг.",
+      "Өвөл шувууд хоол тэжээл олоход хэцүү байдаг. Бид хашаандаа жижиг тэжээлийн сав хийж, үр тариа тавилаа."
+    ]
+  },
+  {
+    "title": "Мал ба ан амьтан",
+    "icon": "🐎",
+    "prefix": "g3-animal-",
+    "words": [
+      "Малчин өвөө өглөө эрт босож, хонио бэлчээрт гаргахаар бэлтгэв.",
+      "Бяцхан хурга эхийгээ даган ногоон тал дээгүүр хөгжилтэй давхилаа.",
+      "Хэрэм намар самар цуглуулж, өвлийн идэш тэжээлээ нөөцөлдөг байна.",
+      "Тэмээ ус багатай говийн нөхцөлд зохицон амьдардаг тэсвэртэй амьтан юм.",
+      "Цагаан зээр сүргээрээ бэлчиж, уудам тал нутгаар чөлөөтэй нүүдэллэдэг.",
+      "Аав адуугаа услахаар гол руу туув. Би дүүтэйгээ хамт аавдаа тусаллаа.",
+      "Үнэг сонор сэрэмжтэй амьтан юм. Тэр жижиг мэрэгч амьтдаар хооллодог.",
+      "Тарвага зуны турш идэш тэжээлээ сайн иддэг. Өвөл болоход нүхэндээ ичдэг.",
+      "Цоохор ирвэс өндөр уулын хад асгаар амьдардаг. Энэ ховор амьтны амьдрах орчныг хамгаалах хэрэгтэй.",
+      "Манай нутагт олон төрлийн зэрлэг амьтан бий. Бид тэднийг үргээхгүй, байгальд нь тайван амьдруулахыг хичээх ёстой."
+    ]
+  },
+  {
+    "title": "Гэр бүл ба нөхөрлөл",
+    "icon": "👨‍👩‍👧",
+    "prefix": "g3-family-",
+    "words": [
+      "Би өглөө бүр гэр бүлийнхэнтэйгээ хамт цайгаа ууж хэвшсэн.",
+      "Дүү маань тоглоомоо хураахад би түүнд баяртайгаар тусалж өгөв.",
+      "Эмээ бидэнд бага насныхаа тухай сонирхолтой дурсамж ярьж өглөө.",
+      "Сайн найз бусдын үгийг анхааралтай сонсож, хэрэгтэй үед тусалдаг.",
+      "Бид амралтын өдөр гэрийнхээ ажлыг хамтдаа хийж, цэвэрхэн болголоо.",
+      "Найз маань дэвтрээ гэртээ мартжээ. Би түүнд цэвэр цаас өгч туслав.",
+      "Аав бидэнд шувууны үүр хийхийг заалаа. Бид хамтдаа модоо хэмжиж бэлтгэв.",
+      "Ээжийн төрсөн өдөр бид мэндчилгээний хуудас хийлээ. Дүү маань өнгийн харандаагаар цэцэг зурсан.",
+      "Найзтайгаа санал зөрөх үед уурлахын оронд тайван ярилцах хэрэгтэй. Ингэвэл бид бие биеэ илүү сайн ойлгоно.",
+      "Өвөө эмээ хоёр маань бидэнд үргэлж сайхан сэтгэлтэй байхыг захидаг. Бид ахмад хүмүүсийг хүндэлж, өдөр тутам тусалдаг."
+    ]
+  },
+  {
+    "title": "Сургууль ба мэдлэг",
+    "icon": "📚",
+    "prefix": "g3-school-",
+    "words": [
+      "Манай ангийн сурагчид өглөө бүр багштайгаа эелдгээр мэндэлж хэвшжээ.",
+      "Би шинэ үгсийнхээ утгыг толь бичгээс хайж олж сурлаа.",
+      "Номын сангийн номыг цэвэрхэн хэрэглэж, хугацаанд нь буцааж өгөөрэй.",
+      "Багш маань бидэнд сонирхолтой туршилт хийж, усны шинжийг тайлбарлав.",
+      "Хичээлээ анхааралтай сонсдог хүүхэд шинэ мэдлэгийг илүү сайн ойлгодог.",
+      "Би бодлого бодохдоо яардаггүй. Эхлээд өгүүлбэрийг уншиж, дараа нь бодолтоо хийдэг.",
+      "Манай анги өнөөдөр зурагт ном уншлаа. Бид үлгэрийн гол санааг хамтдаа ярилцав.",
+      "Сурагчид сургуулийн хашаанд цэцэг тарив. Бид тарьсан цэцгээ ээлжээр усалж, арчилж байна.",
+      "Би өдөр бүр уншсан номынхоо тухай товч тэмдэглэл бичдэг. Ингэснээр шинэ үгээ тогтоож, бичих чадвараа хөгжүүлдэг.",
+      "Бид ангидаа баг болон ажиллаж сурдаг. Хүүхэд бүр өөрийн санааг хэлж, бусдын саналыг хүндэтгэн сонсох нь чухал."
+    ]
+  },
+  {
+    "title": "Эх орон ба ёс заншил",
+    "icon": "🇲🇳",
+    "prefix": "g3-heritage-",
+    "words": [
+      "Монгол орны уудам тал нутаг өвс ногоо, цэцгээр бүрхэгдэнэ.",
+      "Цагаан сарын баяраар бид ахмад настнууддаа хүндэтгэл үзүүлэн золгодог.",
+      "Монгол гэрийн хоймор нь хүндтэй зочинд зориулсан эрхэм байр юм.",
+      "Үндэсний баяр наадмаар бөх барилдаж, сур харваж, морь уралдуулдаг.",
+      "Морин хуурын аялгуу сонсоход монгол нутгийн уудам тал санаанд буудаг.",
+      "Эмээ надад монгол дээл оёх тухай ярив. Дээл нь манай үндэсний хувцас юм.",
+      "Бид цагаан сараар ахмад хүмүүстэйгээ золголоо. Өвөө бидэнд ерөөл хэлж, сайхан үг захив.",
+      "Монголчууд зочиндоо цай идээ барьж хүндэлдэг. Энэ нь эртнээс уламжилсан сайхан ёс юм.",
+      "Манай нутагт түүхийн дурсгалт газрууд олон бий. Бид тэдгээрийг хайрлан хамгаалж, түүх соёлоо судлах хэрэгтэй.",
+      "Эх орноо хайрлах сэтгэл өдөр тутмын зөв үйлдлээс эхэлдэг. Бид орчноо цэвэр байлгаж, эх хэлээрээ зөв сайхан ярьж сурна."
+    ]
+  }
+];
+var g3DictBest=load("bn3_dict",{});
+function g3Dict(){
+ var btns=G3_DICT.map(function(s,i){var best=g3DictBest[i]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[(i+1)%6],onclick:function(){g3DictSet(i);}},[h("span",{},[s.icon+" "+s.title]),h("span",{class:"hw-badge"},["⭐ "+best+" / "+s.words.length])]);});
+ mount([top(true),h("h2",{class:"screen-title"},["✏️ 3-р ангийн цээж бичиг"]),h("p",{class:"sub"},["Өгүүлбэрийг сонсоод бичээрэй. Хүссэн үедээ түр зогсоож, дахин сонсоорой."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home3)]);
+}
+function g3DictSet(si){
+ var set=G3_DICT[si],W={i:0,val:"",tries:0,ops:null,solved:false,helped:false,show:false,good:0,msg:""};
+ function draw(){
+  g2StopSpeech();
+  if(W.i>=set.words.length)return end();
+  var word=set.words[W.i],long=true;
+  var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+set.words.length])];
+  kids.push(h("div",{class:"msg"},[long?"Өгүүлбэрийг сонсоод анхааралтай бичээрэй.":"Том хүн уншиж өгнө эсвэл 🔊 товчийг дарж сонсоорой."]));
+  var audioFile=set.prefix+String(W.i+1).padStart(2,"0")+".mp3";
+  var audio=new Audio("./"+encodeURIComponent(audioFile));
+  audio.preload="none";
+  var status=h("div",{class:"msg",role:"status","aria-live":"polite"},["🎧 Сонсоход бэлэн"]);
+  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){playAudio(false);});
+  function playAudio(restart){
+   if(g2ActiveAudio&&g2ActiveAudio!==audio)g2StopSpeech();
+   g2ActiveAudio=audio;
+   if(restart)audio.currentTime=0;
+   audio.play().catch(function(){status.textContent="Аудио тоглуулах боломжгүй байна. Интернэтээ шалгаад дахин оролдоорой.";});
+  }
+  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="▶ Тоглож байна";});
+  audio.addEventListener("ended",function(){status.textContent="✅ Уншлага дууслаа";playBtn.textContent="▶ Эхлүүлэх";});
+  audio.addEventListener("error",function(){status.textContent="Аудио олдсонгүй. Том хүн уншиж өгч болно.";});
+  kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
+   playBtn,
+   btn("ctrl","⏸ Түр зогсоох",function(){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}),
+   btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
+   btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
+  ]),status);
+  var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"5",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
+  inp.value=W.val;if(W.solved)inp.disabled=true;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!long){e.preventDefault();check();}});
+  kids.push(inp);
+  if(W.ops){
+   var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
+   kids.push(row);
+   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
+  }
+  if(W.msg)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
+  if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
+  if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
+  else kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));
+  mount([top(true),h("h2",{class:"screen-title"},[set.icon+" "+set.title]),h("div",{class:"card"},kids),bk("◀ Бусад багц",g3Dict)]);
+ }
+ function cur(){var e=document.getElementById("dictIn");return e?e.value:W.val;}
+ function check(){
+  var word=set.words[W.i],got=cur().trim().replace(/\s+/g," ").toLowerCase();W.val=cur();
+  if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
+  W.ops=diffLetters(word.toLowerCase(),got);
+  if(got===word.toLowerCase()){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
+  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
+ }
+ function end(){
+  g2StopSpeech();if(W.good>(g3DictBest[si]||0)){g3DictBest[si]=W.good;save("bn3_dict",g3DictBest);}
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=5?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g3DictSet(si);}),btn("ctrl","◀ Бусад багц",g3Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+ }
+ draw();
+}
+
 
 /* ---------- a. Уншиж ойлгох ---------- */
 var G3_TEXTS=[
