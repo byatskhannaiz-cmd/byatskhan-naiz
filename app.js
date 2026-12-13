@@ -652,11 +652,28 @@ function g2ReadText(t){
 
 /* ---------- b. Цээж бичиг ---------- */
 var G2_DICT=[
- {title:"Мал",icon:"🐑",words:["хонь","ямаа","тэмээ","адуу","үнээ"]},
- {title:"Гэр бүл",icon:"👨‍👩‍👧",words:["аав","ээж","эгч","дүү","өвөө"]},
- {title:"Нутаг",icon:"🏞️",words:["нар","тэнгэр","нутаг","бэлчээр","гэр"]},
- {title:"Сургууль, хоол",icon:"🎒",words:["ном","сургууль","ус","сүү","ааруул"]}
+ {title:"Мал ба байгаль",icon:"🐑",words:["хонь","ямаа","тэмээ","Адуу бэлчээрт явна.","Хонь ногоон өвс иднэ.","Өглөө нар мандлаа.","Манай нутаг уудам сайхан."]},
+ {title:"Гэр бүл ба найз",icon:"👨‍👩‍👧",words:["аав","ээж","эгч","дүү","Ээж амттай цай чанав.","Би найзтайгаа тоглов.","Манай гэр бүл эвтэй найртай."]},
+ {title:"Сургууль ба ном",icon:"🎒",words:["ном","үзэг","дэвтэр","багш","Би сургуульдаа баяртай явна.","Багш бидэнд үлгэр уншив.","Ном бол миний сайн нөхөр."]},
+ {title:"Эрүүл мэнд ба өдөр тутам",icon:"🌞",words:["сүү","ааруул","алим","ус","Би өглөө шүдээ угаана.","Бид гараа савандаж угаалаа.","Эрүүл хүүхэд инээмсэглэж явдаг."]}
 ];
+function g2Speak(text){
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+  alert("Энэ төхөөрөмж дуугаар унших боломжгүй байна. Том хүн уншиж өгч болно.");
+  return;
+ }
+ var voices=window.speechSynthesis.getVoices(),voice=null;
+ for(var i=0;i<voices.length;i++){if(/^mn([_-]|$)/i.test(voices[i].lang)){voice=voices[i];break;}}
+ if(!voice){
+  alert("Төхөөрөмжид Монгол хэлний дуу хоолой суулгаагүй байна. Том хүн уншиж өгнө үү.");
+  return;
+ }
+ window.speechSynthesis.cancel();
+ var utter=new SpeechSynthesisUtterance(text);
+ utter.lang="mn-MN";utter.voice=voice;utter.rate=0.82;utter.pitch=1;
+ window.speechSynthesis.speak(utter);
+}
+function g2StopSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 function diffLetters(exp,got){
  var n=exp.length,m=got.length,D=[],i,j;
  for(i=0;i<=n;i++){D[i]=[];for(j=0;j<=m;j++){D[i][j]=i===0?j:(j===0?i:0);}}
@@ -671,48 +688,46 @@ function diffLetters(exp,got){
 }
 window.__diff=diffLetters;
 function g2Dict(){
- var btns=G2_DICT.map(function(s,i){var b=g2.dict[i]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[(i+1)%6],onclick:function(){g2DictSet(i);}},[h("span",{},[s.icon+" "+s.title]),h("span",{class:"hw-badge"},["⭐ "+b+" / 5"])]);});
- mount([top(true),h("h2",{class:"screen-title"},["✏️ Цээж бичиг"]),h("p",{class:"sub"},["Томчууд үгийг уншиж өгнө. Чи сонсоод бич!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
+ var btns=G2_DICT.map(function(s,i){var best=g2.dict[i]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[(i+1)%6],onclick:function(){g2DictSet(i);}},[h("span",{},[s.icon+" "+s.title]),h("span",{class:"hw-badge"},["⭐ "+best+" / "+s.words.length])]);});
+ mount([top(true),h("h2",{class:"screen-title"},["✏️ Цээж бичиг"]),h("p",{class:"sub"},["Үгийг, өгүүлбэрийг сонсоод бичээрэй. Том хүн уншиж өгч болно."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
 }
 function g2DictSet(si){
  var set=G2_DICT[si],W={i:0,val:"",tries:0,ops:null,solved:false,helped:false,show:false,good:0,msg:""};
  function draw(){
+  g2StopSpeech();
   if(W.i>=set.words.length)return end();
-  var word=set.words[W.i],kids=[h("div",{class:"counter"},["Үг "+(W.i+1)+" / "+set.words.length])];
-  kids.push(h("div",{class:"msg"},["Томчууд үгийг чангаар уншина. Чи сонсоод доор бич."]));
+  var word=set.words[W.i],long=word.length>28;
+  var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+set.words.length])];
+  kids.push(h("div",{class:"msg"},[long?"Өгүүлбэрийг сонсоод анхааралтай бичээрэй.":"Том хүн уншиж өгнө эсвэл 🔊 товчийг дарж сонсоорой."]));
+  kids.push(btn("ctrl", "🔊 Сонсох",function(){g2Speak(word);}));
   kids.push(btn("ctrl",W.show?"🙈 Нуух":"👀 Томчууд харах",function(){W.val=cur();W.show=!W.show;draw();}));
-  if(W.show)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Томчуудад: үгийг уншиж өгнө үү. Хүүхэд харахгүй!"]),h("span",{class:"pb-word"},[word])]));
-  var inp=h("input",{class:"dict-in",id:"dictIn",type:"text",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Үгээ энд бич",placeholder:"Энд бич ✏️"});
+  if(W.show)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Томчуудад: хүүхдэд уншиж өгнө үү."]),h("span",{class:"pb-word"},[word])]));
+  var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"3",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
   inp.value=W.val;if(W.solved)inp.disabled=true;
-  inp.addEventListener("keydown",function(e){if(e.key==="Enter")check();});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!long){e.preventDefault();check();}});
   kids.push(inp);
   if(W.ops){
    var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
    kids.push(row);
-   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 дахин хар · ▫️ дутуу · 🟧 илүү"]));
+   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
   }
   if(W.msg)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
   if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
-  else kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийн үг ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));
+  else kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));
   mount([top(true),h("h2",{class:"screen-title"},[set.icon+" "+set.title]),h("div",{class:"card"},kids),bk("◀ Бусад багц",g2Dict)]);
  }
  function cur(){var e=document.getElementById("dictIn");return e?e.value:W.val;}
  function check(){
   var word=set.words[W.i],got=cur().trim().toLowerCase();W.val=got;
-  if(!got){W.msg="Эхлээд үгээ бич 🙂";W.ops=null;draw();return;}
+  if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
   W.ops=diffLetters(word,got);
-  if(got===word){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
-  else{W.tries++;
-   if(W.tries>=2)W.helped=true;
-   W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хамт харъя. Харж байгаад дахин бич 💪":"Бараг боллоо! 🙂 Шар үсгүүдийг дахин хараад, засаад үз.";
-   draw();}
+  if(got===word.toLowerCase()){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
+  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
  }
  function end(){
-  setBadge("dict"+si,W.good);if(W.good>(g2.dict[si]||0)){g2.dict[si]=W.good;g2save();}
-  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=3?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдоод зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),
-   h("p",{},[W.good===set.words.length?"Ёстой гоё! Бүгдийг зөв бичлээ!":"Сайн байна! Дахин бичвэл бүр сайн болно."]),
-   btn("ctrl primary","🔁 Дахин бичих",function(){g2DictSet(si);}),btn("ctrl","◀ Бусад багц",g2Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+  g2StopSpeech();setBadge("dict"+si,W.good);if(W.good>(g2.dict[si]||0)){g2.dict[si]=W.good;g2save();}
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=5?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g2DictSet(si);}),btn("ctrl","◀ Бусад багц",g2Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
  }
  draw();
 }
