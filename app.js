@@ -799,7 +799,7 @@ function g2DictSet(si){
   kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
    playBtn,
    
-   btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
+   
    btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
   ]),status);
   var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"3",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
@@ -1305,7 +1305,7 @@ function g3DictSet(si){
   kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
    playBtn,
    
-   btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
+   
    btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
   ]),status);
   var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"5",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
