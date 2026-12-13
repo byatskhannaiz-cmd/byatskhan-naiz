@@ -781,7 +781,9 @@ function g2DictSet(si){
   var word=set.words[W.i],long=word.length>28;
   var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+set.words.length])];
   kids.push(h("div",{class:"msg"},[long?"Өгүүлбэрийг сонсоод анхааралтай бичээрэй.":"Том хүн уншиж өгнө эсвэл 🔊 товчийг дарж сонсоорой."]));
-  var audio=new Audio("./"+set.prefix+String(W.i+1).padStart(2,"0")+".mp3");
+  var natureAudio=["01.mp3.wav","02.mp3.wav","03вmp3.mp3","04.mp3.wav","05.mp3.wav"];
+  var audioFile=set.prefix===""&&W.i<natureAudio.length?natureAudio[W.i]:set.prefix+String(W.i+1).padStart(2,"0")+".mp3";
+  var audio=new Audio("./"+encodeURIComponent(audioFile));
   audio.preload="none";
   var status=h("div",{class:"msg",role:"status","aria-live":"polite"},["🎧 Сонсоход бэлэн"]);
   var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){playAudio(false);});
