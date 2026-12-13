@@ -42,7 +42,7 @@ function top(withHome){
  if(!withHome)return h("div",{},[bar,accessPill()]);
  return bar;
 }
-function mount(nodes){stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});window.scrollTo(0,0);}
+function mount(nodes){g2StopSpeech();stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});window.scrollTo(0,0);}
 function toneStyle(c){var k=KID[c];return "background:"+k.bg+";color:"+k.ink+";border-color:"+k.line+";--line:"+k.line+";--glow:"+k.line+"55";}
 function confetti(){
  var box=document.getElementById("confetti");var em=["🎉","⭐","✨","🎈","🌟","🐑"];
@@ -652,11 +652,93 @@ function g2ReadText(t){
 
 /* ---------- b. Цээж бичиг ---------- */
 var G2_DICT=[
- {title:"Мал ба байгаль",icon:"🐑",words:["Адуу бэлчээрт явна.","Хонь ногоон өвс иднэ.","Өглөө нар мандлаа.","Манай нутаг уудам сайхан.","Тэмээ говьд тайван алхана.","хонь","ямаа"]},
- {title:"Гэр бүл ба найз",icon:"👨‍👩‍👧",words:["Ээж амттай цай чанав.","Би найзтайгаа тоглов.","Манай гэр бүл эвтэй найртай.","Эгч надад ном уншиж өгөв.","Дүү минь инээдтэй үлгэр ярив.","аав","ээж"]},
- {title:"Сургууль ба ном",icon:"🎒",words:["Би сургуульдаа баяртай явна.","Багш бидэнд үлгэр уншив.","Ном бол миний сайн нөхөр.","Бид цэвэрхэн дэвтэртээ бичлээ.","Сурагчид хичээлээ анхааралтай сонсов.","ном","үзэг"]},
- {title:"Эрүүл мэнд ба өдөр тутам",icon:"🌞",words:["Би өглөө шүдээ угаана.","Бид гараа савандаж угаалаа.","Эрүүл хүүхэд инээмсэглэж явдаг.","Цэвэр ус өдөр бүр уугаарай.","Жимс ногоо идэх нь биед тустай.","сүү","алим"]}
+  {
+    "title": "Мал ба байгаль",
+    "icon": "🐑",
+    "prefix": "",
+    "words": [
+      "Адуу бэлчээрт явна.",
+      "Хонь ногоон өвс иднэ.",
+      "Өглөө нар мандлаа.",
+      "Манай нутаг уудам сайхан.",
+      "Тэмээ говьд тайван алхана.",
+      "Хурга эхийгээ дагаж явна.",
+      "Ямаа хадны орой дээр гарлаа.",
+      "Малчин өвөө малаа бэлчээрт гаргав.",
+      "Цагаан үүл хөх тэнгэрт аажуухан нүүнэ.",
+      "Бид эх орныхоо сайхан байгалийг хайрлан хамгаална."
+    ]
+  },
+  {
+    "title": "Гэр бүл ба найз",
+    "icon": "👨‍👩‍👧",
+    "prefix": "family-",
+    "words": [
+      "Ээж амттай цай чанав.",
+      "Би найзтайгаа хамт тоглов.",
+      "Манай гэр бүл эвтэй найртай.",
+      "Эгч надад ном уншиж өгөв.",
+      "Дүү минь инээдтэй үлгэр ярив.",
+      "Аав надад шинэ дэвтэр авч өгөв.",
+      "Би эмээдээ гэрийн ажилд тусалдаг.",
+      "Бид найзынхаа төрсөн өдрийг хамт тэмдэглэв.",
+      "Өвөө надад бага насныхаа тухай ярьж өгөв.",
+      "Бид ахмад хүмүүсийг үргэлж хүндэлж явах хэрэгтэй."
+    ]
+  },
+  {
+    "title": "Сургууль ба ном",
+    "icon": "🎒",
+    "prefix": "school-",
+    "words": [
+      "Би сургуульдаа баяртай явна.",
+      "Багш бидэнд үлгэр уншив.",
+      "Ном бол миний сайн нөхөр.",
+      "Бид цэвэрхэн дэвтэртээ бичлээ.",
+      "Сурагчид хичээлээ анхааралтай сонсов.",
+      "Би шинэ номоо гамтай хэрэглэдэг.",
+      "Манай ангийн хүүхдүүд хамтдаа ном уншив.",
+      "Багш бидэнд сонирхолтой бодлого бодууллаа.",
+      "Би гэрийн даалгавраа өдөр бүр хийдэг.",
+      "Бид сургуулийнхаа номын сангаар үйлчлүүлж хэвшье."
+    ]
+  },
+  {
+    "title": "Эрүүл мэнд ба өдөр тутам",
+    "icon": "🌞",
+    "prefix": "health-",
+    "words": [
+      "Би өглөө шүдээ угаана.",
+      "Бид гараа савандаж угаалаа.",
+      "Эрүүл хүүхэд инээмсэглэж явдаг.",
+      "Цэвэр ус өдөр бүр уугаарай.",
+      "Жимс ногоо идэх нь биед тустай.",
+      "Би өглөө бүр дасгал хийдэг.",
+      "Бид хоолны өмнө гараа угаадаг.",
+      "Орой эрт унтах нь биед сайн.",
+      "Цэвэр агаарт тоглох нь эрүүл мэндэд тустай.",
+      "Бид эрүүл байхын тулд зөв хооллох хэрэгтэй."
+    ]
+  },
+  {
+    "title": "Ан амьтан",
+    "icon": "🦊",
+    "prefix": "animal-",
+    "words": [
+      "Туулай хурдан гүйнэ.",
+      "Үнэг бутны цаана нуугдав.",
+      "Чоно сүргээрээ ан хийдэг.",
+      "Хэрэм модны мөчир дээр сууна.",
+      "Тарвага нүхэндээ өвөлжиж хавар гардаг.",
+      "Баавгай өвлийн улиралд ичээндээ унтдаг.",
+      "Буга ой модны дунд тайван бэлчинэ.",
+      "Цагаан зээр тал нутагт сүргээрээ бэлчинэ.",
+      "Цоохор ирвэс өндөр уулын хад асгаар явдаг.",
+      "Бид ховор ан амьтдыг хайрлан хамгаалах хэрэгтэй."
+    ]
+  }
 ];
+var g2ActiveAudio=null;
 function g2Speak(text){
  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
   alert("Энэ төхөөрөмж дуугаар унших боломжгүй байна. Том хүн уншиж өгч болно.");
@@ -673,7 +755,7 @@ function g2Speak(text){
  utter.lang="mn-MN";utter.voice=voice;utter.rate=0.82;utter.pitch=1;
  window.speechSynthesis.speak(utter);
 }
-function g2StopSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel();}
+function g2StopSpeech(){if(g2ActiveAudio){g2ActiveAudio.pause();g2ActiveAudio.currentTime=0;g2ActiveAudio=null;}if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 function diffLetters(exp,got){
  var n=exp.length,m=got.length,D=[],i,j;
  for(i=0;i<=n;i++){D[i]=[];for(j=0;j<=m;j++){D[i][j]=i===0?j:(j===0?i:0);}}
@@ -689,7 +771,7 @@ function diffLetters(exp,got){
 window.__diff=diffLetters;
 function g2Dict(){
  var btns=G2_DICT.map(function(s,i){var best=g2.dict[i]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[(i+1)%6],onclick:function(){g2DictSet(i);}},[h("span",{},[s.icon+" "+s.title]),h("span",{class:"hw-badge"},["⭐ "+best+" / "+s.words.length])]);});
- mount([top(true),h("h2",{class:"screen-title"},["✏️ Цээж бичиг"]),h("p",{class:"sub"},["Үгийг, өгүүлбэрийг сонсоод бичээрэй. Том хүн уншиж өгч болно."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
+ mount([top(true),h("h2",{class:"screen-title"},["✏️ Цээж бичиг"]),h("p",{class:"sub"},["Өгүүлбэрийг сонсоод бичээрэй. Хүссэн үедээ түр зогсоож, дахин сонсоорой."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
 }
 function g2DictSet(si){
  var set=G2_DICT[si],W={i:0,val:"",tries:0,ops:null,solved:false,helped:false,show:false,good:0,msg:""};
@@ -699,7 +781,25 @@ function g2DictSet(si){
   var word=set.words[W.i],long=word.length>28;
   var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+set.words.length])];
   kids.push(h("div",{class:"msg"},[long?"Өгүүлбэрийг сонсоод анхааралтай бичээрэй.":"Том хүн уншиж өгнө эсвэл 🔊 товчийг дарж сонсоорой."]));
-  kids.push(btn("ctrl", "🔊 Сонсох",function(){g2Speak(word);}));
+  var audio=new Audio("./"+set.prefix+String(W.i+1).padStart(2,"0")+".mp3");
+  audio.preload="none";
+  var status=h("div",{class:"msg",role:"status","aria-live":"polite"},["🎧 Сонсоход бэлэн"]);
+  var playBtn=btn("ctrl primary","▶ Эхлүүлэх",function(){playAudio(false);});
+  function playAudio(restart){
+   if(g2ActiveAudio&&g2ActiveAudio!==audio)g2StopSpeech();
+   g2ActiveAudio=audio;
+   if(restart)audio.currentTime=0;
+   audio.play().catch(function(){status.textContent="Аудио тоглуулах боломжгүй байна. Интернэтээ шалгаад дахин оролдоорой.";});
+  }
+  audio.addEventListener("playing",function(){status.textContent="🔊 Уншиж байна…";playBtn.textContent="▶ Тоглож байна";});
+  audio.addEventListener("ended",function(){status.textContent="✅ Уншлага дууслаа";playBtn.textContent="▶ Эхлүүлэх";});
+  audio.addEventListener("error",function(){status.textContent="Аудио олдсонгүй. Том хүн уншиж өгч болно.";});
+  kids.push(h("div",{class:"ctrls",style:"display:flex;flex-wrap:wrap;gap:8px"},[
+   playBtn,
+   btn("ctrl","⏸ Түр зогсоох",function(){audio.pause();status.textContent="Түр зогссон";playBtn.textContent="▶ Үргэлжлүүлэх";}),
+   btn("ctrl","⏹ Зогсоох",function(){audio.pause();audio.currentTime=0;status.textContent="Зогсоосон";playBtn.textContent="▶ Эхлүүлэх";}),
+   btn("ctrl","🔁 Дахин сонсох",function(){playAudio(true);})
+  ]),status);
   kids.push(btn("ctrl",W.show?"🙈 Нуух":"👀 Томчууд харах",function(){W.val=cur();W.show=!W.show;draw();}));
   if(W.show)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Томчуудад: хүүхдэд уншиж өгнө үү."]),h("span",{class:"pb-word"},[word])]));
   var inp=h(long?"textarea":"input",{class:"dict-in",id:"dictIn",type:"text",rows:"3",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээж бичих хэсэг",placeholder:"Энд бич ✏️"});
