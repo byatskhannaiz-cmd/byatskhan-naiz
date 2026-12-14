@@ -42,7 +42,25 @@ function top(withHome){
  if(!withHome)return h("div",{},[bar,accessPill()]);
  return bar;
 }
-function mount(nodes){g2StopSpeech();stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});window.scrollTo(0,0);}
+var preserveActionScroll=false;
+document.addEventListener("click",function(e){
+ var button=e.target.closest&&e.target.closest("button");
+ if(!button||!app.contains(button))return;
+ var label=(button.textContent||"").trim();
+ if(/Шалгах|Дуусгах|Дууслаа|Дууссан|Боллоо|Дараагийнх/.test(label)){
+  preserveActionScroll=true;
+  Promise.resolve().then(function(){preserveActionScroll=false;});
+ }
+},true);
+function mount(nodes){
+ var y=window.scrollY||0;
+ var previous=app.querySelector(".screen-title");
+ var next=nodes.find(function(n){return n&&n.classList&&n.classList.contains("screen-title");});
+ var keep=preserveActionScroll||!!(previous&&next&&previous.textContent===next.textContent&&!app.querySelector(".big-menu"));
+ g2StopSpeech();stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});
+ var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+ window.scrollTo({top:keep?Math.min(y,max):0,left:0,behavior:"instant"});
+}
 function toneStyle(c){var k=KID[c];return "background:"+k.bg+";color:"+k.ink+";border-color:"+k.line+";--line:"+k.line+";--glow:"+k.line+"55";}
 function confetti(){
  var box=document.getElementById("confetti");var em=["🎉","⭐","✨","🎈","🌟","🐑"];
@@ -2038,7 +2056,7 @@ function g4EssayWrite(i){
     pt.r.noCap.forEach(function(s){all.push(["no",p.name+": эхний үсгийг томоор бичээрэй «"+s.slice(0,18)+"»"]);allOk=false;});
     pt.r.noEnd.forEach(function(s){all.push(["no",p.name+": төгсгөлд нь цэг (.) тавиарай «"+s.slice(-18)+"»"]);allOk=false;});}
   });
-  kids.push(h("div",{class:"ctrls"},[btn("ctrl","💡 Зөвлөмж",function(){grab();g4EssayTips(function(){g4EssayWrite(i);});}),btn("ctrl primary","Шалгах ✅",function(){grab();S.checked=true;draw();var x=document.getElementById("tips4");if(x&&x.scrollIntoView)x.scrollIntoView();})]));
+  kids.push(h("div",{class:"ctrls"},[btn("ctrl","💡 Зөвлөмж",function(){grab();g4EssayTips(function(){g4EssayWrite(i);});}),btn("ctrl primary","Шалгах ✅",function(){grab();S.checked=true;draw();})]));
   if(S.checked){
    if(allOk){all.push(["ok","Бүх өгүүлбэр том үсгээр эхэлж, тэмдгээр төгсчээ."]);}
    kids.push(h("div",{class:"tips",id:"tips4"},all.map(function(x){return h("div",{class:"tip "+x[0]},[(x[0]==="ok"?"✅ ":"💡 ")+x[1]]);})));
@@ -2543,7 +2561,7 @@ function g5EssayWrite(i){
      r.noEnd.forEach(function(s){all.push(["no",nm+": төгсгөлд нь цэг (.) тавиарай «"+s.slice(-18)+"»"]);allOk=false;});
      if(p.idea&&r.n>0&&!/жишээ/i.test(S[p.k]))all.push(["idea",nm+": жишээ нэмбэл илүү итгэлтэй сонсогдоно: «Жишээлбэл, ...»"]);}}
   });
-  kids.push(h("div",{class:"ctrls"},[btn("ctrl","💡 Зөвлөмж",function(){grab();g5EssayTips(function(){g5EssayWrite(i);});}),btn("ctrl primary","Шалгах ✅",function(){grab();S.checked=true;draw();var x=document.getElementById("tips5");if(x&&x.scrollIntoView)x.scrollIntoView();})]));
+  kids.push(h("div",{class:"ctrls"},[btn("ctrl","💡 Зөвлөмж",function(){grab();g5EssayTips(function(){g5EssayWrite(i);});}),btn("ctrl primary","Шалгах ✅",function(){grab();S.checked=true;draw();})]));
   if(S.checked){
    if(allOk)all.push(["ok","Бүх өгүүлбэр том үсгээр эхэлж, тэмдгээр төгсчээ."]);
    kids.push(h("div",{class:"tips",id:"tips5"},all.map(function(x){return h("div",{class:"tip "+(x[0]==="idea"?"no":x[0])},[(x[0]==="ok"?"✅ ":x[0]==="idea"?"💭 ":"💡 ")+x[1]]);})));
