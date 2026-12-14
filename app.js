@@ -64,6 +64,17 @@ function mount(nodes){
  var previous=app.querySelector(".screen-title");
  var next=nodes.find(function(n){return n&&n.classList&&n.classList.contains("screen-title");});
  var keep=preserveActionScroll||!!(previous&&next&&previous.textContent===next.textContent&&!app.querySelector(".big-menu"));
+ var bar=nodes.find(function(n){return n&&n.classList&&n.classList.contains("topbar");});
+ var back=nodes.find(function(n){return n&&typeof n.bnBack==="function";});
+ if(bar&&back){
+  var homeButton=bar.querySelector(".home-btn");
+  if(homeButton){
+   var nav=h("div",{style:"display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex-shrink:0"});
+   bar.replaceChild(nav,homeButton);nav.appendChild(homeButton);
+   nav.appendChild(h("button",{class:"home-btn",style:"min-height:44px;min-width:48px;padding:6px 12px","aria-label":"Өмнөх цэс рүү буцах",onclick:back.bnBack},["← Буцах"]));
+   nodes=nodes.filter(function(n){return n!==back;});
+  }
+ }
  g2StopSpeech();stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});
  var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
  window.scrollTo({top:keep?Math.min(y,max):0,left:0,behavior:"instant"});
@@ -607,7 +618,7 @@ var g2=load("bn2",{read:{},badge:{},mt:{},dict:{}});
 function g2save(){save("bn2",g2);}
 function setBadge(k,good){if(good>(g2.badge[k]||0)){g2.badge[k]=good;g2save();}}
 function btn(cls,label,fn,st){return h("button",{class:cls,onclick:fn,style:st||""},[label]);}
-function bk(label,fn){return h("div",{class:"ctrls",style:"margin-top:14px"},[btn("ctrl",label,fn)]);}
+function bk(label,fn){var b=h("div",{class:"ctrls",style:"margin-top:14px"},[btn("ctrl",label,fn)]);b.bnBack=fn;return b;}
 
 /* ---------- grade picker & menus ---------- */
 function gradePicker(){
