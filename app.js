@@ -222,7 +222,13 @@ function g1MemoryRun(title,items,back,level){
   if(staged&&level<G1_WORD_LEVELS.length-1){kids.push(h("p",{class:"feedback fb-ok"},["Дараагийн шат нээгдлээ!"]));kids.push(btn("ctrl primary","Дараагийн шат ▶",function(){g1StartLevel(level+1);}));}
   else if(staged)kids.push(h("p",{class:"feedback fb-ok"},["Баяр хүргэе! Таван шатаа бүгдийг дуусгалаа! 👑"]));
   kids.push(btn(staged?"ctrl":"ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back,level);}),btn("ctrl","◀ Бусад дасгал",back));
-  mount([top(true),h("div",{class:"card finish"},kids)]);confetti();
+  var panel=h("div",{class:"card finish"},kids);
+  mount([top(true),panel]);confetti();
+  if(staged&&level<G1_WORD_LEVELS.length-1){
+   var notice=h("p",{role:"status"},["3 секундын дараа дараагийн шат эхэлнэ."]);
+   panel.appendChild(notice);
+   setTimeout(function(){if(panel.isConnected&&g1LevelOpen(level+1))g1StartLevel(level+1);},3000);
+  }
  }
  draw();
 }
