@@ -140,6 +140,26 @@ function g1MemoryMenu(){
  ];
  g1GroupMenu("✏️ Үсэг, үе цээжээр бичих",groups,g1MemoryMenu);
 }
+
+/* Grade 1 progressive word writing: unique words across five stages. */
+var G1_WORD_LEVELS=[["мал","ном","нар","сар","гар","гэр","мод"],["уул","аав","ээж","гал","гол","цас","мөс"],["адуу","ямаа","хонь","морь","үхэр","алим","өвөл"],["тэмээ","хурга","тугал","унага","нохой","бороо","саран","хараа"],["бөмбөг","дэвтэр","хаврын","намрын","өвлийн","самбар","шувуу","цэцэг"]];
+var G1_LEVEL_NAMES=["Анхан шат","Дадлагажигч","Чадварлаг сурагч","Мундаг сурагч","Аварга сурагч"];
+function g1LevelDone(i){return trophyBook(1)["g1-word-level:"+i]===true;}
+function g1LevelOpen(i){for(var j=0;j<i;j++)if(!g1LevelDone(j))return false;return true;}
+function g1WordLevels(){
+ var kids=[h("p",{class:"msg"},["Бүх үгээ зөв бичээд цом аваарай. Дараагийн шат нээгдэнэ!"])];
+ G1_WORD_LEVELS.forEach(function(items,i){
+  var done=g1LevelDone(i),open=g1LevelOpen(i),label=(done?"🏆 ":open?"⭐ ":"🔒 ")+(i+1)+"-р шат · "+G1_LEVEL_NAMES[i]+" ("+items.length+" үг)";
+  var b=btn("menu-btn c-"+KID_ORDER[i%KID_ORDER.length],label,function(){if(g1LevelOpen(i))g1StartLevel(i);});
+  b.disabled=!open;kids.push(b);
+ });
+ mount([top(true),h("h2",{class:"screen-title"},["🏆 Үг бичих шатлал"]),h("div",{class:"big-menu"},kids),bk("◀ Буцах",g1WordMenu)]);
+}
+function g1StartLevel(i){
+ if(!g1LevelOpen(i)||!G1_WORD_LEVELS[i])return;
+ g1MemoryRun((i+1)+"-р шат · "+G1_LEVEL_NAMES[i],G1_WORD_LEVELS[i],g1WordLevels,i);
+}
+
 function g1WordMenu(){
  var groups=[
  ["3 үсэгтэй үг","мал ном нар сар гар гэр мод усч уул аав ээж ахс гал гол цас мөс".split(" ").filter(function(x){return x!=="ахс"&&x!=="усч";})],
@@ -147,13 +167,15 @@ function g1WordMenu(){
  ["5 үсэгтэй үг","тэмээ ишиг хурга тугал унага нохой бороо саран хараа".split(" ").filter(function(x){return x.length===5;})],
  ["6 үсэгтэй үг","бөмбөг дэвтэр харандаа шувуу цэцэг сургууль хаврын намрын өвлийн самбар".split(" ").filter(function(x){return x.length===6;})]
  ];
- g1GroupMenu("📝 Үг цээжээр бичих",groups,g1WordMenu);
+ var buttons=[btn("menu-btn c-purple","🏆 Шаталсан дасгал · 5 шат",g1WordLevels)];
+ groups.forEach(function(g,i){buttons.push(btn("menu-btn c-"+KID_ORDER[i%KID_ORDER.length],g[0],function(){g1MemoryRun(g[0],g[1],g1WordMenu);}));});
+ mount([top(true),h("h2",{class:"screen-title"},["📝 Үг цээжээр бичих"]),h("div",{class:"big-menu"},buttons),bk("◀ Буцах",home1)]);
 }
 function g1GroupMenu(title,groups,back){
  var buttons=groups.map(function(g,i){return btn("menu-btn c-"+KID_ORDER[i%KID_ORDER.length],g[0],function(){g1MemoryRun(g[0],g[1],back);});});
  mount([top(true),h("h2",{class:"screen-title"},[title]),h("div",{class:"big-menu"},buttons),bk("◀ Буцах",home1)]);
 }
-function g1MemoryRun(title,items,back){
+function g1MemoryRun(title,items,back,level){
  var W={i:0,stage:"look",val:"",tries:0,ops:null,show:false,solved:false,good:0,msg:""};
  function cur(){var e=document.getElementById("g1MemoryInput");return e?e.value:W.val;}
  function draw(){
@@ -192,7 +214,16 @@ function g1MemoryRun(title,items,back){
   W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан бичлэгээ засаад дахин шалгаарай. 🙂";
   draw();
  }
- function finish(){earnTrophy("memory:"+title,W.solved&&W.i===items.length-1);mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+items.length]),btn("ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back);}),btn("ctrl","◀ Бусад дасгал",back)])]);confetti();}
+ function finish(){
+  var staged=Number.isInteger(level),complete=W.solved&&W.i===items.length-1;
+  if(!complete)return;
+  earnTrophy(staged?"g1-word-level:"+level:"memory:"+title,true);
+  var kids=[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Бүх "+items.length+" үгээ зөв бичлээ!"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+items.length])];
+  if(staged&&level<G1_WORD_LEVELS.length-1){kids.push(h("p",{class:"feedback fb-ok"},["Дараагийн шат нээгдлээ!"]));kids.push(btn("ctrl primary","Дараагийн шат ▶",function(){g1StartLevel(level+1);}));}
+  else if(staged)kids.push(h("p",{class:"feedback fb-ok"},["Баяр хүргэе! Таван шатаа бүгдийг дуусгалаа! 👑"]));
+  kids.push(btn(staged?"ctrl":"ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back,level);}),btn("ctrl","◀ Бусад дасгал",back));
+  mount([top(true),h("div",{class:"card finish"},kids)]);confetti();
+ }
  draw();
 }
 
