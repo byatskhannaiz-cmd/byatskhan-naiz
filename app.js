@@ -28,6 +28,10 @@ function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.pars
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var best=load("bn_best",0);
 function starGrade(){var g=Number(load("bn_grade",0));return g>=1&&g<=5&&Number.isInteger(g)?g:0;}
+function trophyBook(g){var b=load("bn_trophies_g"+g,{});return b&&typeof b==="object"&&!Array.isArray(b)?b:{};}
+function gradeTrophies(g){return Object.keys(trophyBook(g)).length;}
+function allTrophies(){var n=0;for(var g=1;g<=5;g++)n+=gradeTrophies(g);return n;}
+function earnTrophy(key,complete){if(!complete)return false;var g=starGrade();if(!g)return false;var b=trophyBook(g);if(!Object.prototype.hasOwnProperty.call(b,key)){b[key]=true;save("bn_trophies_g"+g,b);}return true;}
 function gradeStars(g){return Math.max(0,Number(load("bn_stars_g"+g,0))||0);}
 function allStars(){var n=Math.max(0,Number(load("bn_stars",0))||0);for(var g=1;g<=5;g++)n+=gradeStars(g);return n;}
 function addStars(n){var g=starGrade();if(!g)return;var total=gradeStars(g)+n;save("bn_stars_g"+g,total);var el=document.getElementById("starTotal");if(el){el.textContent=total;el.parentNode.classList.remove("bump");void el.parentNode.offsetWidth;el.parentNode.classList.add("bump");}}
@@ -41,7 +45,7 @@ function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k 
 function top(withHome,allGrades){
  var bar=h("div",{class:"topbar"}),g=starGrade();
  bar.appendChild(withHome?h("button",{class:"home-btn",onclick:home},["🏠 Нүүр"]):h("span"));
- bar.appendChild(h("div",{class:"stars"},[(allGrades||!g?"Нийт":" "+g+"-р анги")+" ⭐ ",h("span",{id:"starTotal"},[String(allGrades||!g?allStars():gradeStars(g))])]));
+ bar.appendChild(h("div",{class:"stars"},[(allGrades||!g?"Нийт":" "+g+"-р анги")+" ⭐ ",h("span",{id:"starTotal"},[String(allGrades||!g?allStars():gradeStars(g))]),h("span",{style:"margin-left:8px;white-space:nowrap","aria-label":"Цомын тоо"},["🏆 "+(allGrades||!g?allTrophies():gradeTrophies(g))])]));
  if(!withHome)return h("div",{},[bar,accessPill()]);
  return bar;
 }
@@ -181,7 +185,7 @@ function g1MemoryRun(title,items,back){
   W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан бичлэгээ засаад дахин шалгаарай. 🙂";
   draw();
  }
- function finish(){mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+items.length]),btn("ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back);}),btn("ctrl","◀ Бусад дасгал",back)])]);confetti();}
+ function finish(){earnTrophy("memory:"+title,W.solved&&W.i===items.length-1);mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+items.length]),btn("ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back);}),btn("ctrl","◀ Бусад дасгал",back)])]);confetti();}
  draw();
 }
 
@@ -266,10 +270,10 @@ function tap(v){
  else{if(qWrong[qi].indexOf(v)<0)qWrong[qi].push(v);quiz();}
 }
 function quizFinish(){
- var n=qSolved.filter(Boolean).length;
+ var n=qSolved.filter(Boolean).length;earnTrophy("math:basic",n===PROBLEMS.length);
  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Баяр хүргэе! 🎉"]),
   h("p",{},["Бүх "+PROBLEMS.length+" бодлогыг зөв бодлоо!"]),h("p",{},["Чи жинхэнэ малчин шиг тоолдог юм аа! 🐑"]),
-  h("div",{class:"progress"},PROBLEMS.map(function(){return h("span",{class:"on"},["⭐"]);})),
+  h("div",{class:"progress"},[h("span",{class:"on"},["🏆"])]),
   h("button",{class:"ctrl primary",onclick:function(){resetQuiz();quiz();}},["🔁 Дахин эхлэх"]),
   h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
  confetti();
@@ -539,12 +543,12 @@ function hwTap(v){
  }
 }
 function hwFinish(){
- var good=hw.items.filter(function(x){return !x.helped;}).length,n=hw.items.length;
+ var good=hw.items.filter(function(x){return !x.helped;}).length,n=hw.items.length;var cup=earnTrophy("hw:"+hw.topic,n>0&&hw.items.every(function(x){return x.solved;}));
  if(good>(hwBest[hw.topic]||0)){hwBest[hw.topic]=good;save("bn_hw",hwBest);}
- mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[good>=4?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
+ mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
   h("p",{},["Өөрөө бодсон: ⭐ "+good+" / "+n]),
   h("p",{},[good===n?"Ёстой гоё! Бүгдийг өөрөө бодлоо!":"Сайн байна! Дахин бодвол бүр сайн болно."]),
-  h("div",{class:"progress"},hw.items.map(function(x){return h("span",{class:"on"},["⭐"]);})),
+  h("div",{class:"progress"},[h("span",{class:"on"},[cup?"🏆":"⭐"])]),
   h("button",{class:"ctrl primary",onclick:function(){hw.idx=0;hw.items=hwItems(hw.topic);hwPractice();}},["🔁 Дахин бодох"]),
   h("button",{class:"ctrl",onclick:hwMenu},["✏️ Бусад сэдэв"]),
   h("button",{class:"ctrl",onclick:home},["🏠 Нүүр"])])]);
@@ -640,11 +644,12 @@ function qzRun(cfg){
  }
  function fin(){
   var n=S.items.length,good=S.items.filter(function(x){return x.perfect;}).length,extra=cfg.onDone?cfg.onDone(good,n):"";
-  var kids=[h("div",{class:"trophy"},[good>=Math.ceil(n*0.6)?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
+  var cup=earnTrophy("quiz:"+cfg.title+":"+String(cfg.again||cfg.back),n>0&&S.items.every(function(x){return x.solved;}));
+  var kids=[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
    h("p",{},["Нэг оролдоод зөв хийсэн: ⭐ "+good+" / "+n]),
    h("p",{},[good===n?"Ёстой гоё! Бүгдийг өөрөө бодлоо!":"Сайн байна! Дахин хийвэл бүр сайн болно."])];
   if(extra)kids.push(h("p",{},[extra]));
-  kids.push(h("div",{class:"progress"},S.items.map(function(){return h("span",{class:"on"},["⭐"]);})));
+  kids.push(h("div",{class:"progress"},[h("span",{class:"on"},[cup?"🏆":"⭐"])]));
   if(cfg.again)kids.push(btn("ctrl primary","🔁 Дахин хийх",cfg.again));
   kids.push(btn("ctrl",cfg.backLabel||"◀ Буцах",cfg.back));
   kids.push(btn("ctrl","🏠 Нүүр",home));
@@ -945,8 +950,9 @@ function g2DictSet(si){
   else{W.tries++;W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан үгсээ засаад дахин шалгаарай. 🙂";draw();}
  }
  function end(){
+  var cup=earnTrophy("dict:"+si,W.i>=set.words.length);
   g2StopSpeech();setBadge("dict"+si,W.good);if(W.good>(g2.dict[si]||0)){g2.dict[si]=W.good;g2save();}
-  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=5?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g2DictSet(si);}),btn("ctrl","◀ Бусад багц",g2Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g2DictSet(si);}),btn("ctrl","◀ Бусад багц",g2Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
  }
  draw();
 }
@@ -1450,8 +1456,9 @@ function g3DictSet(si){
   else{W.tries++;W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан үгсээ засаад дахин шалгаарай. 🙂";draw();}
  }
  function end(){
+  var cup=earnTrophy("dict:"+si,W.i>=set.words.length);
   g2StopSpeech();if(W.good>(g3DictBest[si]||0)){g3DictBest[si]=W.good;save("bn3_dict",g3DictBest);}
-  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=5?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g3DictSet(si);}),btn("ctrl","◀ Бусад багц",g3Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g3DictSet(si);}),btn("ctrl","◀ Бусад багц",g3Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
  }
  draw();
 }
@@ -1554,7 +1561,7 @@ function g3Order(){
   S.msg=bestP===0?"Бараг боллоо! 🙂 Том үсгээр эхэлсэн үгийг эхэнд, цэгтэй үгийг төгсгөлд тавь.":"Эхний "+bestP+" үг зөв байна! 🙂 Дараагийн үгийг дахин бод. Хэн? Юу? Хаана? Юу хийв? гэж асуугаарай.";
   draw();
  }
- function end(){setBadge("g3order",S.good);
+ function end(){earnTrophy("sentence-order",S.i>=G3_SENT.length);setBadge("g3order",S.good);
   mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдоод зөв: ⭐ "+S.good+" / "+G3_SENT.length]),btn("ctrl primary","🔁 Дахин",g3Order),btn("ctrl","◀ Буцах",g3Write),btn("ctrl","🏠 Нүүр",home)])]);confetti();}
  setup();draw();
 }
@@ -1999,8 +2006,9 @@ function g4DictSet(si){
   else{W.tries++;W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан үгсээ засаад дахин шалгаарай. 🙂";draw();}
  }
  function end(){
+  var cup=earnTrophy("dict:"+si,W.i>=set.words.length);
   g2StopSpeech();if(W.good>(g4DictBest[si]||0)){g4DictBest[si]=W.good;save("bn4_dict",g4DictBest);}
-  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[W.good>=5?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g4DictSet(si);}),btn("ctrl","◀ Бусад багц",g4Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+set.words.length]),h("p",{},[W.good===set.words.length?"Гайхалтай! Бүх даалгаврыг зөв бичлээ!":"Сайн байна! Дахин давтаарай."]),btn("ctrl primary","🔁 Дахин бичих",function(){g4DictSet(si);}),btn("ctrl","◀ Бусад багц",g4Dict),btn("ctrl","🏠 Нүүр",home)])]);confetti();
  }
  draw();
 }
@@ -2950,7 +2958,8 @@ function tvChoiceGame(cfg){
   mount([top(true),h("h2",{class:"screen-title"},[cfg.title]),h("div",{class:"counter",style:"text-align:center;margin-bottom:8px"},["Даалгавар "+(idx+1)+" / "+items.length]),h("div",{class:"card",style:"margin-top:10px"},kids),bk("◀ Буцах",tvMenu)]);
  }
  function fin(){
-  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Эхний оролдлогоор зөв: ⭐ "+good+" / "+items.length]),btn("ctrl primary","🔁 Дахин тоглох",function(){tvChoiceGame(cfg);}),btn("ctrl","◀ Буцах",tvMenu),btn("ctrl","🏠 Нүүр",home)])]);confetti();
+  var cup=earnTrophy("animal:"+cfg.title,items.length>0&&items.every(function(it){return it.ok===true;}));
+  mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Эхний оролдлогоор зөв: ⭐ "+good+" / "+items.length]),btn("ctrl primary","🔁 Дахин тоглох",function(){tvChoiceGame(cfg);}),btn("ctrl","◀ Буцах",tvMenu),btn("ctrl","🏠 Нүүр",home)])]);confetti();
  }
  draw();
 }
@@ -2979,7 +2988,7 @@ function tvMatch(){
  }
  function draw(){
   var n=Object.keys(linked).length;
-  if(n===TV_PAIRS.length){mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Бүгдийг холболоо! 🎉"]),h("p",{},["Унага — гүү, тугал — үнээ, ботго — ингэ, хурга — эм хонь, ишиг — эм ямаа."]),btn("ctrl primary","🔁 Дахин тоглох",tvMatch),btn("ctrl","◀ Буцах",tvMenu)])]);confetti();return;}
+  if(n===TV_PAIRS.length){earnTrophy("animal:match",true);mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Бүгдийг холболоо! 🎉"]),h("p",{},["Унага — гүү, тугал — үнээ, ботго — ингэ, хурга — эм хонь, ишиг — эм ямаа."]),btn("ctrl primary","🔁 Дахин тоглох",tvMatch),btn("ctrl","◀ Буцах",tvMenu)])]);confetti();return;}
   var grid=h("div",{class:"tv-match"});
   var L=h("div",{class:"tv-col"}),R=h("div",{class:"tv-col"});
   left.forEach(function(p,i){var b=h("button",{class:"tv-card"+(linked[p.y]?" linked":"")+(selL===i?" sel":""),onclick:function(){if(linked[p.y])return;selL=i;check();draw();}},[p.yi+" "+p.y]);L.appendChild(b);});
