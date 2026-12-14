@@ -92,6 +92,9 @@ function home1(){
   h("h1",{class:"title"},["Бяцхан найз 🐑"]),
   h("p",{class:"sub"},["1-р анги · Хамт тоглоё, хамт сурья!"]),gateNote(),
   h("div",{class:"big-menu"},[
+   gb("menu-btn c-purple","🔤 1. Үсэг нүдлэх",g1Alphabet,true),
+   gb("menu-btn c-green","✏️ 2. Үсэг, үе цээжээр бичих",g1MemoryMenu,false),
+   gb("menu-btn c-orange","📝 3. Үг цээжээр бичих",g1WordMenu,false),
    gb("menu-btn c-blue","📖 Үелэж унших",reading,true),
    gb("menu-btn c-green","🔢 Тоо бодох",quiz,true),
    gb("menu-btn c-pink","✏️ Даалгавар",hwMenu,false),
@@ -99,6 +102,83 @@ function home1(){
    gb("menu-btn c-yellow","🐎 Таван хошуу мал",tvMenu,false),
    h("button",{class:"ctrl",onclick:gradePicker},["🎓 Анги солих"])
   ])]);
+}
+
+
+/* ---------- grade 1 alphabet and memory writing ---------- */
+var G1_ALPHABET="А Б В Г Д Е Ё Ж З И Й К Л М Н О Ө П Р С Т У Ү Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я".split(" ");
+function g1Alphabet(){
+ var tiles=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px"});
+ G1_ALPHABET.forEach(function(letter,i){
+  tiles.appendChild(h("button",{class:"ctrl",style:toneStyle(KID_ORDER[i%KID_ORDER.length])+"min-height:76px;font-size:1.8rem","aria-label":letter+" үсэг",onclick:function(){g2Speak(letter.toLowerCase());}},[letter+" "+letter.toLowerCase()]));
+ });
+ mount([top(true),h("h2",{class:"screen-title"},["🔤 Үсэг нүдлэх"]),h("div",{class:"card"},[h("p",{class:"msg"},["Том, жижиг үсгийг ажиглаарай. Үсэг дээр дарж сонсож болно."]),tiles]),bk("◀ Буцах",home1)]);
+}
+function g1MemoryMenu(){
+ var groups=[
+ ["Эгшиг үсэг","а э и о у ө ү ы е ё ю я".split(" ")],
+ ["Гийгүүлэгч ба тэмдэг",G1_ALPHABET.map(function(x){return x.toLowerCase();}).filter(function(x){return !"а э и о у ө ү ы е ё ю я".split(" ").includes(x);})],
+ ["Задгай үе","ма мэ ми мо му мө мү на нэ ни но ну нө нү ла лэ ли ло лу лө лү".split(" ")],
+ ["Битүү үе","ам эм им ом ум өм үм ан эн ин он ун өн үн ал эл ил ол ул өл үл".split(" ")],
+ ["Урт эгшигтэй үе","маа мээ мий моо муу мөөг мүү наа нээ ний ноо нуу нөө нүү".split(" ").filter(function(x){return x!=="мөөг";})],
+ ["Хос эгшигтэй үе","май мой муй мэй най ной нуй нэй лай лой луй лэй".split(" ")]
+ ];
+ g1GroupMenu("✏️ Үсэг, үе цээжээр бичих",groups,g1MemoryMenu);
+}
+function g1WordMenu(){
+ var groups=[
+ ["3 үсэгтэй үг","мал ном нар сар гар гэр мод усч уул аав ээж ахс гал гол цас мөс".split(" ").filter(function(x){return x!=="ахс"&&x!=="усч";})],
+ ["4 үсэгтэй үг","адуу ямаа хонь морь үхэр алим бороо өвөл хавр арва".split(" ").filter(function(x){return x.length===4&&x!=="хавр"&&x!=="арва";})],
+ ["5 үсэгтэй үг","тэмээ ишиг хурга тугал унага нохой бороо саран хараа".split(" ").filter(function(x){return x.length===5;})],
+ ["6 үсэгтэй үг","бөмбөг дэвтэр харандаа шувуу цэцэг сургууль хаврын намрын өвлийн самбар".split(" ").filter(function(x){return x.length===6;})]
+ ];
+ g1GroupMenu("📝 Үг цээжээр бичих",groups,g1WordMenu);
+}
+function g1GroupMenu(title,groups,back){
+ var buttons=groups.map(function(g,i){return btn("menu-btn c-"+KID_ORDER[i%KID_ORDER.length],g[0],function(){g1MemoryRun(g[0],g[1],back);});});
+ mount([top(true),h("h2",{class:"screen-title"},[title]),h("div",{class:"big-menu"},buttons),bk("◀ Буцах",home1)]);
+}
+function g1MemoryRun(title,items,back){
+ var W={i:0,stage:"look",val:"",tries:0,ops:null,show:false,solved:false,good:0,msg:""};
+ function cur(){var e=document.getElementById("g1MemoryInput");return e?e.value:W.val;}
+ function draw(){
+  var word=items[W.i];
+  var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+items.length])];
+  if(W.stage==="look"){
+   kids.push(h("div",{class:"msg"},["Анхааралтай хараад тогтоогоорой."]));
+   kids.push(h("div",{style:"font-size:clamp(2.5rem,10vw,4rem);font-weight:800;text-align:center;padding:20px"},[word]));
+   kids.push(btn("ctrl","🔊 Сонсох",function(){g2Speak(word);}));
+   kids.push(btn("ctrl primary","Нууж бичих ▶",function(){W.stage="write";draw();}));
+  }else{
+   kids.push(h("div",{class:"msg"},["Цээжээр бичээд шалгаарай."]));
+   if(!W.solved)kids.push(btn("ctrl","🔊 Сонсох",function(){g2Speak(word);}));
+   var inp=h("input",{class:"dict-in",id:"g1MemoryInput",type:"text",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээжээр бичих хэсэг",placeholder:"Энд бич ✏️"});
+   inp.value=W.val;inp.disabled=W.solved;
+   inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&!W.solved){e.preventDefault();check();}});
+   kids.push(inp);
+   if(W.ops&&!W.solved)kids.push(dictResult(W.ops));
+   if(W.msg)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no"),role:"status"},[W.msg]));
+   if(W.tries>=3&&!W.solved&&!W.show)kids.push(btn("ctrl","💡 Зөвийг харах",function(){W.val=cur();W.show=true;W.msg="Зөв бичлэгийг хараад дахин бичээрэй. 💪";draw();}));
+   if(W.show&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэг:"]),h("span",{class:"pb-word"},[word])]));
+   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check));
+   else kids.push(btn("ctrl primary",W.i===items.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){
+    if(W.i===items.length-1){finish();return;}
+    W.i++;W.stage="look";W.val="";W.tries=0;W.ops=null;W.show=false;W.solved=false;W.msg="";draw();
+   }));
+  }
+  mount([top(true),h("h2",{class:"screen-title"},[title]),h("div",{class:"card"},kids),bk("◀ Бусад дасгал",back)]);
+ }
+ function check(){
+  if(W.solved)return;
+  W.val=cur();var got=W.val.normalize("NFC").trim(),expected=items[W.i].normalize("NFC");
+  if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
+  if(got===expected){W.solved=true;W.ops=null;W.msg="Маш сайн! Чи зөв бичлээ. 🌟";if(W.tries===0&&!W.show){W.good++;addStars(1);}draw();if(!W.show)confetti();return;}
+  W.tries++;W.ops=dictWordDiff(expected,got);
+  W.msg=W.show?"Зөв бичлэгтэй харьцуулаад дахин засаарай. 💪":W.tries>=3?"Чи сайн хичээлээ! Хүсвэл зөв бичлэгийг харж болно.":W.tries===2?"Дахин нягтлаад засаарай. Чи чадна! 💪":"Улаанаар зурсан бичлэгээ засаад дахин шалгаарай. 🙂";
+  draw();
+ }
+ function finish(){mount([top(true),h("div",{class:"card finish"},[h("div",{class:"trophy"},["🏆"]),h("h2",{},["Чи чадлаа! 🎉"]),h("p",{},["Нэг оролдлогоор зөв бичсэн: ⭐ "+W.good+" / "+items.length]),btn("ctrl primary","🔁 Дахин бичих",function(){g1MemoryRun(title,items,back);}),btn("ctrl","◀ Бусад дасгал",back)])]);confetti();}
+ draw();
 }
 
 /* ---------- reading ---------- */
