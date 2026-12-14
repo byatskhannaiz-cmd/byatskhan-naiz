@@ -791,6 +791,26 @@ function g2Dict(){
  var btns=G2_DICT.map(function(s,i){var best=g2.dict[i]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[(i+1)%6],onclick:function(){g2DictSet(i);}},[h("span",{},[s.icon+" "+s.title]),h("span",{class:"hw-badge"},["⭐ "+best+" / "+s.words.length])]);});
  mount([top(true),h("h2",{class:"screen-title"},["✏️ Цээж бичиг"]),h("p",{class:"sub"},["Өгүүлбэрийг сонсоод бичээрэй. Хүссэн үедээ түр зогсоож, дахин сонсоорой."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
 }
+function dictWordDiff(expected,got){
+ var a=expected.split(/\s+/),b=got.split(/\s+/),n=a.length,m=b.length,d=Array.from({length:n+1},function(){return Array(m+1).fill(0);});
+ for(var i=0;i<=n;i++)d[i][0]=i;
+ for(var j=0;j<=m;j++)d[0][j]=j;
+ for(i=1;i<=n;i++)for(j=1;j<=m;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+ var words=[],missing=0;i=n;j=m;
+ while(i||j){
+ if(i&&j&&a[i-1]===b[j-1]&&d[i][j]===d[i-1][j-1]){words.push({c:b[j-1],bad:false});i--;j--;}
+ else if(i&&j&&d[i][j]===d[i-1][j-1]+1){words.push({c:b[j-1],bad:true});i--;j--;}
+ else if(j&&d[i][j]===d[i][j-1]+1){words.push({c:b[j-1],bad:true});j--;}
+ else{missing++;i--;}
+ }
+ return {words:words.reverse(),missing:missing};
+}
+function dictResult(ops){
+ var row=h("div",{style:"font-size:1.2rem;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere","aria-label":"Бичсэн үгийн шалгалт"});
+ ops.words.forEach(function(o,i){if(i)row.appendChild(document.createTextNode(" "));row.appendChild(h("span",o.bad?{style:"text-decoration:underline wavy #d62828;text-underline-offset:4px;color:#b91c1c","aria-label":o.c+" — алдаатай"}:{},[o.c]));});
+ if(ops.missing)row.appendChild(h("div",{class:"msg"},["Дутуу үг байна: "+ops.missing+". Дахин сонсоод гүйцээж бичээрэй."]));
+ return row;
+}
 function g2DictSet(si){
  var set=G2_DICT[si],W={i:0,val:"",tries:0,ops:null,solved:false,helped:false,show:false,good:0,msg:""};
  function draw(){
@@ -824,11 +844,7 @@ function g2DictSet(si){
   inp.value=W.val;if(W.solved)inp.disabled=true;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!long){e.preventDefault();check();}});
   kids.push(inp);
-  if(W.ops){
-   var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
-   kids.push(row);
-   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
-  }
+  if(W.ops&&!W.solved)kids.push(dictResult(W.ops));
   if(W.msg)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
   if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
@@ -839,9 +855,9 @@ function g2DictSet(si){
  function check(){
   var word=set.words[W.i],got=cur().normalize("NFC").replace(/\s+/g," ").trim();W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
-  W.ops=diffLetters(word.normalize("NFC"),got);
+  W.ops=got===word.normalize("NFC")?null:dictWordDiff(word.normalize("NFC"),got);
   if(got===word.normalize("NFC")){W.solved=true;if(W.tries===0&&!W.helped){W.good++;addStars(1);}W.msg=W.helped?"Сайн байна! 💪 Зөв бичлээ.":HW_PRAISE[W.i%HW_PRAISE.length]+" ⭐";draw();if(!W.helped)confetti();}
-  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
+  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Улаанаар зурсан үгсээ шалгаад, цэг таслалаа анхаараарай.";draw();}
  }
  function end(){
   g2StopSpeech();setBadge("dict"+si,W.good);if(W.good>(g2.dict[si]||0)){g2.dict[si]=W.good;g2save();}
@@ -1332,11 +1348,7 @@ function g3DictSet(si){
   if(W.solved){kids.push(h("div",{class:"feedback fb-ok",role:"status"},[W.msg]));
    kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));}
   kids.push(inp);
-  if(W.ops){
-   var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
-   kids.push(row);
-   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
-  }
+  if(W.ops&&!W.solved)kids.push(dictResult(W.ops));
   if(W.msg&&!W.solved)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
   if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
@@ -1347,9 +1359,9 @@ function g3DictSet(si){
  function check(){
   var word=set.words[W.i],got=normalizeDict(cur()),expected=normalizeDict(word);W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
-  W.ops=got===expected?null:diffLetters(expected,got);
+  W.ops=got===expected?null:dictWordDiff(expected,got);
   if(got===expected){W.solved=true;W.msg="✅ Зөв бичлээ! "+(W.helped?"Сайн байна!":"Гайхалтай! ⭐");var award=W.tries===0&&!W.helped;if(award)W.good++;draw();if(award){try{addStars(1);}catch(e){console.error(e);}}if(!W.helped){try{confetti();}catch(e){console.error(e);}}}
-  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
+  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Улаанаар зурсан үгсээ шалгаад, цэг таслалаа анхаараарай.";draw();}
  }
  function end(){
   g2StopSpeech();if(W.good>(g3DictBest[si]||0)){g3DictBest[si]=W.good;save("bn3_dict",g3DictBest);}
@@ -1884,11 +1896,7 @@ function g4DictSet(si){
   if(W.solved){kids.push(h("div",{class:"feedback fb-ok",role:"status"},[W.msg]));
    kids.push(btn("ctrl primary",W.i===set.words.length-1?"Дуусгах 🏁":"Дараагийнх ▶",function(){W.i++;W.val="";W.tries=0;W.ops=null;W.solved=false;W.helped=false;W.show=false;W.msg="";draw();}));}
   kids.push(inp);
-  if(W.ops){
-   var row=h("div",{class:"lts"});W.ops.forEach(function(o){row.appendChild(h("span",{class:"lt "+o.k},[o.c]));});
-   kids.push(row);
-   if(!W.solved)kids.push(h("div",{class:"legend"},["🟩 зөв · 🟨 алдаатай · ▫️ дутуу · 🟧 илүү"]));
-  }
+  if(W.ops&&!W.solved)kids.push(dictResult(W.ops));
   if(W.msg&&!W.solved)kids.push(h("div",{class:"feedback "+(W.solved?"fb-ok":"fb-no")+" pop"},[W.msg]));
   if(W.helped&&!W.solved)kids.push(h("div",{class:"parent-box"},[h("span",{class:"pb-note"},["Зөв бичлэгийг хамт харъя:"]),h("span",{class:"pb-word"},[word])]));
   if(!W.solved)kids.push(btn("ctrl primary","Шалгах ✅",check,"min-height:76px"));
@@ -1899,9 +1907,9 @@ function g4DictSet(si){
  function check(){
   var word=set.words[W.i],got=normalizeDict(cur()),expected=normalizeDict(word);W.val=cur();
   if(!got){W.msg="Эхлээд бичээрэй 🙂";W.ops=null;draw();return;}
-  W.ops=got===expected?null:diffLetters(expected,got);
+  W.ops=got===expected?null:dictWordDiff(expected,got);
   if(got===expected){W.solved=true;W.msg="✅ Зөв бичлээ! "+(W.helped?"Сайн байна!":"Гайхалтай! ⭐");var award=W.tries===0&&!W.helped;if(award)W.good++;draw();if(award){try{addStars(1);}catch(e){console.error(e);}}if(!W.helped){try{confetti();}catch(e){console.error(e);}}}
-  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Өнгөөр ялгасан үсгүүдээ шалгаад үз.";draw();}
+  else{W.tries++;if(W.tries>=2)W.helped=true;W.msg=W.tries>=2?"Зүгээр! Зөв бичлэгийг хараад дахин бичээрэй. 💪":"Бараг боллоо! 🙂 Улаанаар зурсан үгсээ шалгаад, цэг таслалаа анхаараарай.";draw();}
  }
  function end(){
   g2StopSpeech();if(W.good>(g4DictBest[si]||0)){g4DictBest[si]=W.good;save("bn4_dict",g4DictBest);}
