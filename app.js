@@ -114,11 +114,18 @@ function home1(){
 
 
 /* ---------- grade 1 alphabet and memory writing ---------- */
+function g1Speak(word){
+ g2StopSpeech();
+ var id=Array.from(word.toLowerCase()).map(function(c){return c.codePointAt(0).toString(16);}).join("-");
+ var audio=new Audio("./g1-"+id+".mp3");
+ g2ActiveAudio=audio;
+ audio.play().catch(function(){if(g2ActiveAudio!==audio)return;g2ActiveAudio=null;g2Speak(word);});
+}
 var G1_ALPHABET="А Б В Г Д Е Ё Ж З И Й К Л М Н О Ө П Р С Т У Ү Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я".split(" ");
 function g1Alphabet(){
  var tiles=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px"});
  G1_ALPHABET.forEach(function(letter,i){
-  tiles.appendChild(h("button",{class:"ctrl",style:toneStyle(KID_ORDER[i%KID_ORDER.length])+"min-height:76px;font-size:1.8rem","aria-label":letter+" үсэг",onclick:function(){g2Speak(letter.toLowerCase());}},[letter+" "+letter.toLowerCase()]));
+  tiles.appendChild(h("button",{class:"ctrl",style:toneStyle(KID_ORDER[i%KID_ORDER.length])+"min-height:76px;font-size:1.8rem","aria-label":letter+" үсэг",onclick:function(){g1Speak(letter.toLowerCase());}},[letter+" "+letter.toLowerCase()]));
  });
  mount([top(true),h("h2",{class:"screen-title"},["🔤 Үсэг нүдлэх"]),h("div",{class:"card"},[h("p",{class:"msg"},["Том, жижиг үсгийг ажиглаарай. Үсэг дээр дарж сонсож болно."]),tiles]),bk("◀ Буцах",home1)]);
 }
@@ -155,11 +162,11 @@ function g1MemoryRun(title,items,back){
   if(W.stage==="look"){
    kids.push(h("div",{class:"msg"},["Анхааралтай хараад тогтоогоорой."]));
    kids.push(h("div",{style:"font-size:clamp(2.5rem,10vw,4rem);font-weight:800;text-align:center;padding:20px"},[word]));
-   kids.push(btn("ctrl","🔊 Сонсох",function(){g2Speak(word);}));
+   kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word);}));
    kids.push(btn("ctrl primary","Нууж бичих ▶",function(){W.stage="write";draw();}));
   }else{
    kids.push(h("div",{class:"msg"},["Цээжээр бичээд шалгаарай."]));
-   if(!W.solved)kids.push(btn("ctrl","🔊 Сонсох",function(){g2Speak(word);}));
+   if(!W.solved)kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word);}));
    var inp=h("input",{class:"dict-in",id:"g1MemoryInput",type:"text",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээжээр бичих хэсэг",placeholder:"Энд бич ✏️"});
    inp.value=W.val;inp.disabled=W.solved;
    inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&!W.solved){e.preventDefault();check();}});
