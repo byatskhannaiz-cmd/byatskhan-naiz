@@ -1,0 +1,20 @@
+name: Prepare alphabet recordings
+on:
+  push:
+    branches: [v14-offline-voice]
+    paths: ['tools/letters.py']
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install edge-tts && python tools/letters.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: letters
+          path: voice/
