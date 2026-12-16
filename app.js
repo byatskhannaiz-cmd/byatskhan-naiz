@@ -453,7 +453,7 @@ function bnNewDictRun(g,gi,id,practice){
  kids.push(g===1&&state.solved?h("div",{class:"feedback fb-ok"},[state.val]):inp);
 
  if(state.msg){
-  kids.push(h("p",{class:"sub"},[state.msg]));
+  kids.push(h("p",{class:g===1&&state.solved?"feedback fb-ok":"sub",role:"status"},[state.msg]));
  }
 
  if(state.ops && !state.solved){
@@ -471,6 +471,7 @@ function bnNewDictRun(g,gi,id,practice){
     bnNewDictTrophy(g,gi);
    }
    bnNewDictRun(g,gi,id,practice);
+   if(g===1&&result.solved)confetti();
   }));
  }
 

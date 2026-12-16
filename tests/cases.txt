@@ -63,7 +63,8 @@ for(let i=1;i<=3;i++){
 bnNewDictCheck(1,1,BN_G1_DICT[0].text)
 bnNewDictRun(1,0,1)
 assert(root.textContent.includes("Дараагийнх ➜"))
-document.getElementById=id=>id==='app'?root:id==='dictIn'?root.querySelector('textarea'):id==='confetti'?new El('div'):null;
+const celebration=new El('div')
+document.getElementById=id=>id==='app'?root:id==='dictIn'?root.querySelector('textarea'):id==='confetti'?celebration:null;
 let nDict=0
 for(let [grade,sets,fn] of [[2,G2_DICT,g2DictSet],[3,G3_DICT,g3DictSet],[4,G4_DICT,g4DictSet]]){
  save('bn_grade',grade)
@@ -107,13 +108,20 @@ for(const w of words)assert(fs.statSync(g1Clip(w)).size>1200,w)
 console.log("G1 local audio OK",words.size)
 for(const [gi,id] of [[0,7],[2,26],[2,30]]){
  const actions=()=>root.querySelector('.card').querySelectorAll('button').map(b=>b.textContent)
+ celebration.children=[]
  const practice={}
  bnNewDictRun(1,gi,id,practice)
  assert.deepEqual(actions(),['▶ Тоглуулах','Шалгах ✅'])
+ assert.equal(celebration.children.length,0)
+ root.querySelector('textarea').value='алдаа'
+ root.querySelector('.card').querySelectorAll('button')[1].click()
+ assert.equal(celebration.children.length,0)
  const answer=BN_G1_DICT.find(t=>t.id===id).text
  root.querySelector('textarea').value=answer
  root.querySelector('.card').querySelectorAll('button')[1].click()
  assert.deepEqual(actions(),[id===30?'Бүлгүүд рүү буцах':'Дараагийнх ➜'])
+ assert(root.textContent.includes('Зөв бичлээ! Гайхалтай!'))
+ assert(celebration.textContent.includes('🎈')&&celebration.textContent.includes('⭐'))
  assert(bnNewDictState(1,id).solved)
 }
 console.log('G1 sentence controls OK')
