@@ -39,6 +39,8 @@ jobs:
             adb install Byatskhan-V14.apk
             adb shell svc wifi disable
             adb shell svc data disable
+            adb shell input keyevent 82
+            adb shell wm dismiss-keyguard
             adb shell am start -W -n mn.byatskhannaiz.app.v14test/.MainActivity
             sleep 8
             adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof mn.byatskhannaiz.app.v14test | tr -d '\r')

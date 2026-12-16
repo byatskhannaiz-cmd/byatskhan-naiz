@@ -25,8 +25,13 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  await evaluate("document.querySelectorAll('.mascot-card')[2].click()");
  for(const sel of ['.big-menu .menu-btn','.big-menu .menu-btn','.hw-btn'])await evaluate("document.querySelector('"+sel+"').click()");
  assert(await evaluate("!!document.querySelector('.rtext3')"));
+ const snapshot=async()=>console.log('Device state',await evaluate("JSON.stringify([document.visibilityState,document.hasFocus(),typeof window.Capacitor?.Plugins?.App?.addListener,document.querySelector('.screen-title')?.textContent,document.querySelector('.home-btn')?.textContent,document.querySelector('button[aria-label*=буцах]')?.outerHTML,document.querySelectorAll('.hw-btn').length])"),execFileSync('adb',['shell','dumpsys','window','windows']).toString().split('\n').filter(x=>/mCurrentFocus|mFocusedApp/.test(x)));
+ await snapshot();
+ await sleep(1000);
  execFileSync('adb',['shell','input','keyevent','4']);
- await sleep(1600);
+ for(let i=0;i<10;i++){await sleep(500);if(await evaluate("!!document.querySelector('.hw-btn')"))break}
+ await snapshot();
+ console.log(execFileSync('adb',['logcat','-d','-s','Capacitor/App','Capacitor/Console']).toString().slice(-1900));
  assert(await evaluate("!!document.querySelector('.hw-btn')"));
  console.log('V14 OK native back, offline grade 3');
  }finally{socket.close()}
