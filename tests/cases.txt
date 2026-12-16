@@ -125,3 +125,23 @@ for(const [gi,id] of [[0,7],[2,26],[2,30]]){
  assert(bnNewDictState(1,id).solved)
 }
 console.log('G1 sentence controls OK')
+save('bn_grade',2)
+save('bn_access',{code:'g2-test',expires_at:new Date(Date.now()+86400000).toISOString()})
+mtCtx=MT_G2
+mtMenu()
+assert(!root.querySelectorAll('.hw-btn').at(-1).disabled)
+for(let n of mtNums()){
+ mtTable(n)
+ assert(root.querySelectorAll('.hw-btn').every(b=>!b.disabled))
+ mtCards(n)
+ mtQuiz(n)
+}
+mtMixed()
+assert(root.textContent.includes('Холимог'))
+mtStep(2,5)
+assert(!mtCompleted(mtp(2),4))
+assert(mtCompleted(mtp(2),5))
+assert(gnText(GN_G2[0],2).includes('доорх асуултад'))
+save('bn_access',null)
+assert(!mtFreeChoice())
+console.log('Grade 2 full access and progress OK')

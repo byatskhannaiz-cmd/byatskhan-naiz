@@ -454,3 +454,15 @@ input,select,textarea{max-width:100%}
 .tv-text button.tv-word:disabled{cursor:text}
 .tv-text button.tv-read{background:#d4f6e2}
 .tv-text button.tv-last{background:#ffe496;outline:2px solid #976100}
+
+/* Keep the reading clock and word count in view without shifting text. */
+.topbar.rd-nav{position:static}
+.rd-panel{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#f6fbff;border-radius:18px;box-shadow:0 3px 10px #16365c25;padding:8px;margin:8px 0 12px;font-size:18px;font-weight:800;text-align:center}
+.rd-panel .ctrl{font-size:20px;padding:8px 14px;min-height:48px}
+.rd-panel [hidden],.rd-panel span:empty{display:none}
+#rdTime{color:#144b94;font-size:24px;font-variant-numeric:tabular-nums}
+#rdCount{flex:1;min-width:74px}
+.rd-panel + .card .w{scroll-margin-top:140px;max-width:100%;overflow-wrap:anywhere}
+.rd-panel + .card .rtext.pick .w{border:none;margin:0;outline:2px dashed #ab7900;outline-offset:-2px}
+.rd-panel + .card .rtext.pick .w.last{background:#17603a;outline:none}
+.gn-instruction{font-size:1.15rem;color:#154388;text-align:center;margin:0 0 12px}

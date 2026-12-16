@@ -113,6 +113,37 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.equal(await p.locator('.tv-last').count(),0);
  await check('minute');
  console.log('V14 OK minute',width);
+ async function second(subject,topic){
+  await go();
+  await p.locator('.mascot-card').nth(1).tap();
+  await p.locator('.big-menu .menu-btn').nth(subject).tap();
+  await p.locator('.big-menu .menu-btn').nth(topic).tap();
+ }
+ await second(0,0);
+ await p.locator('.hw-btn').first().tap();
+ await p.locator('.rd-panel button').tap();
+ await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+ await p.clock.fastForward(61000);
+ assert(await p.locator('#rdTime').evaluate(x=>x.getBoundingClientRect().top>=0&&x.getBoundingClientRect().bottom<innerHeight));
+ const end=p.locator('.rtext .w').last();
+ const totalWords=await p.locator('.rtext .w').count();
+ await end.tap();
+ assert.equal(await p.locator('#rdCount').innerText(),totalWords+' үг');
+ await p.locator('.rd-panel button').tap();
+ await p.locator('.finish').waitFor();
+ await second(0,1);
+ await p.locator('.hw-btn').first().tap();
+ await p.locator('.gn-instruction').waitFor();
+ for(const choice of [3,4,5]){
+  await second(1,1);
+  if(choice!==5)await p.locator('.hw-btn').first().tap();
+  const item=p.locator('.hw-btn').nth(choice);
+  assert(await item.isEnabled());
+  await item.tap();
+  await p.locator('.card').first().waitFor();
+ }
+ await check('G2');
+ console.log('V14 OK grade2',width);
  await p.close();
  }
  }finally{await b.close()}
