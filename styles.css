@@ -425,3 +425,15 @@ input,select,textarea{max-width:100%}
     padding-top: calc(14px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
     padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
 }
+
+@media (max-width: 768px) {
+  #app { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); overflow-wrap:anywhere; }
+  .topbar > *, .ctrl, .home-btn, .acc-pill, .pw-card, .pw-close { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  button, summary { min-height:44px; }
+  .pw-overlay { align-items:flex-start; }
+  .pw-card { max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .pw-close { position:sticky; top:0; z-index:2; }
+  .ctrls, .timer-row { flex-wrap:wrap; }
+  .card > *, img { max-width:100%; }
+  input, textarea { font-size:max(16px,1em); }
+}

@@ -1,0 +1,72 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({args:['--no-sandbox']});
+ try{
+ for(const width of [320,360,412]){
+ const p=await b.newPage({viewport:{width,height:740},isMobile:true,hasTouch:true});
+ p.setDefaultTimeout(4500);
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.addInitScript(()=>{
+ window.Capacitor={Plugins:{App:{addListener:(name,fn)=>window.androidBack=fn}}};
+ });
+ await p.route('https://**/*',r=>r.abort());
+ const go=()=>p.goto('http://127.0.0.1:8080/');
+ const back=async()=>{await p.waitForTimeout(380);await p.evaluate(()=>window.androidBack())};
+ async function check(label){
+ const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ assert(overflow<=1,label+' overflow '+overflow);
+ assert.deepEqual(errors,[]);
+ }
+ await go();
+ await check('grades');
+ assert.equal(await p.locator('.mascot-card').count(),5);
+ await p.locator('.mascot-card').nth(2).tap();
+ await p.locator('.acc-pill').tap();
+ await p.locator('#pwOverlay').waitFor();
+ await check('paywall');
+ await back();
+ assert.equal(await p.locator('#pwOverlay').count(),0);
+ await back();
+ await p.locator('.mascot-card').first().waitFor();
+ await p.evaluate(()=>localStorage.bn_access=JSON.stringify({code:'test',expires_at:new Date(Date.now()+86400000).toISOString()}));
+ let total=0;
+ for(let g=0;g<5;g++)for(let subject=0;subject<2;subject++){
+ await go();
+ await p.locator('.mascot-card').nth(g).tap();
+ await p.locator('.big-menu .menu-btn').nth(subject).tap();
+ const menu=p.locator('.big-menu .menu-btn');
+ const count=await menu.count();
+ for(let i=0;i<count;i++){
+ const label=await menu.nth(i).innerText();
+ await menu.nth(i).tap();
+ await check(label);
+ await p.locator('details summary').waitFor();
+ total++;
+ if(label.includes('📖')&&g>0){
+ await p.locator('.hw-btn').first().tap();
+ await check('read '+label);
+ await back();
+ await p.locator('.hw-btn').first().waitFor();
+ }
+ await p.locator('.home-btn').first().tap();
+ await menu.nth(i).waitFor();
+ }
+ }
+ assert.equal(total,49);
+ await go();
+ await p.context().setOffline(true);
+ await p.locator('.mascot-card').nth(4).tap();
+ await p.locator('.big-menu .menu-btn').first().tap();
+ await p.getByText('Цээж бичиг',{exact:false}).first().tap();
+ await p.locator('details summary').tap();
+ await p.locator('details button').first().tap();
+ assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(x=>x.startsWith('bn_report_')).length),1);
+ await back();await back();
+ await p.locator('.big-menu .menu-btn').first().waitFor();
+ await check('offline');
+ console.log('V14 OK',width,total);
+ await p.close();
+ }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -59,6 +59,12 @@ document.addEventListener("click",function(e){
   Promise.resolve().then(function(){preserveActionScroll=false;});
  }
 },true);
+var paidLessonActive=false;
+function checkExpiry(){
+ if(!paywallOn()||hasAccess()||!getAccess())return;
+ if(app.querySelector(".mascot-grid")||document.getElementById("pwOverlay"))return;
+ if(app.querySelector(".acc-pill.on")||paidLessonActive){paidLessonActive=false;home();}
+}
 var lessonTopic="", sendingReports=false, reportPrefix="bn_report_";
 async function flushReports(){
  if(sendingReports || !navigator.onLine)return;
@@ -1051,7 +1057,7 @@ function bnPrivacySafe(){
     "<h3>Цуглуулах мэдээлэл</h3>"+
     "<p>Төхөөрөмжийн санамсаргүй код, үйлдлийн систем, эрхийн код болон хугацаа.</p>"+
     "<h3>Мэдээлэл ашиглах зорилго</h3>"+
-    "<p>Сургалтын эрхийг баталгаажуулах, хоёр төхөөрөмжийн хязгаарлалтыг хэрэгжүүлэх.</p>"+
+    "<p>Сургалтын эрхийг баталгаажуулах, гурван төхөөрөмжийн хязгаарлалтыг хэрэгжүүлэх.</p>"+
     "<h3>Мэдээлэл хадгалах</h3>"+
     "<p>Эрхийн мэдээллийг Supabase сервер болон төхөөрөмжид хадгална.</p>"+
     "<h3>Мэдээлэл устгах</h3>"+
@@ -1082,7 +1088,7 @@ function bnTermsPage(){
     "<h3>3. Эрхийн хугацаа</h3>"+
     "<p>1 сар - 30 хоног.<br>3 сар - 90 хоног.<br>1 жил - 365 хоног.</p>"+
     "<h3>4. Төхөөрөмжийн хязгаарлалт</h3>"+
-    "<p>Нэг эрхийг дээд тал нь хоёр төхөөрөмжид ашиглана.</p>"+
+    "<p>Нэг эрхийг дээд тал нь гурван төхөөрөмжид ашиглана.</p>"+
     "<h3>5. Эрх сунгах</h3>"+
     "<p>Үйлчилгээний эрхийг сунгуулах боломжтой.</p>"+
     "<h3>6. Интернэтгүй ашиглах</h3>"+
@@ -1108,6 +1114,7 @@ function bnTermsPage(){
 }
 
 function gradePicker(){
+ bnSubjectGrade=0;bnSubjectType="";
  lessonTopic="";
  mount([top(false),h("img",{class:"logo-main",src:"assets/mascots/logo.png",style:"width:110px;max-width:32%;display:block;margin:8px auto;",alt:"Бяцхан найз"}),
   h("p",{class:"sub"},["Ангиа сонгоорой"]),
@@ -1118,7 +1125,7 @@ function gradePicker(){
    mascotBtn("foal","Унага",4,function(){save("bn_grade",4);home4();}),
    mascotBtn("camel","Ботго",5,function(){save("bn_grade",5);home5();})]),h("div",{style:"text-align:center;margin:18px 0 8px;"},[btn("ctrl","🛡️ Хувийн мэдээлэл хамгаалах бодлого",function(){bnPrivacySafe();}),h("div",{style:"margin-top:10px;"},[btn("ctrl","📄 Үйлчилгээний нөхцөл",bnTermsPage)])])]);
 }
-function home(){var g=load("bn_grade",0);if(g===5)home5();else if(g===4)home4();else if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
+function home(){paidLessonActive=false;var g=load("bn_grade",0);if(g===5)home5();else if(g===4)home4();else if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
 function home2(){
  save("bn_grade",2);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
@@ -3885,22 +3892,24 @@ function copyText(t,done){
 function loadPayConfig(){
  var before=paywallOn();
  rpc("get_payment_info").then(function(j){if(!j||typeof j!=="object")return;save("bn_pay",j);
-  if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))home();
+  if(!app.querySelector(".mascot-grid")&&paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))home();
  }).catch(function(){});
 }
 function refreshAccess(){
  var a=getAccess();if(!a||!a.code||navigator.onLine===false)return;
  rpc("check_access",{p_code:a.code,p_device_id:deviceId()}).then(function(r){
-  if(r&&r.ok){a.expires_at=r.expires_at;a.plan=r.plan;a.verified_at=Date.now();save("bn_access",a);}
+  if(!getAccess()||getAccess().code!==a.code)return;
+  var wasOpen=hasAccess();
+  if(r&&r.ok){a.expires_at=r.expires_at;a.plan=r.plan;a.verified_at=Date.now();save("bn_access",a);if(!wasOpen&&hasAccess()&&!app.querySelector(".mascot-grid"))home();}
   else if(r&&["expired","revoked","invalid_code","device_not_registered"].indexOf(r.error)>=0){
    save("bn_access",null);
-   if(document.querySelector(".acc-pill")&&!document.getElementById("pwOverlay"))home();
+   if(!app.querySelector(".mascot-grid")&&!document.getElementById("pwOverlay"))home();
   }
  }).catch(function(){});
 }
 /* lock helpers */
 function gb(cls,label,fn,free){
- if(hasAccess())return btn(cls,label,fn);
+ if(hasAccess())return btn(cls,label,function(){if(free||hasAccess()){paidLessonActive=!free;fn();}else openPaywall();});
  if(free)return h("button",{class:cls,onclick:fn},[label,h("span",{class:"gtag free"},["✅ Үнэгүй"])]);
  return h("button",{class:cls+" locked",onclick:function(){openPaywall();}},["🔒 "+label,h("span",{class:"gtag"},["Бүтэн эрх"])]);
 }
@@ -3919,17 +3928,11 @@ function accessPill(){
  var day=86400000;
 
  if(on&&Number.isFinite(expiry)){
-  if(now>=expiry){
-   var grace=Math.max(1,Math.ceil((expiry+3*day-now)/day));
-   label="📶 Нэмэлт эрх · "+grace+" хоног";
-   warning="Сүлжээтэй болмогц эрхээ сунгана уу.";
-  }else{
    var left=Math.ceil((expiry-now)/day);
    label="✨ Бүтэн эрх · "+left+" хоног үлдсэн";
    if(left<=7){
     warning="⏳ Эрх дуусахад "+left+" хоног үлдлээ.";
    }
-  }
  }else if(a&&Number.isFinite(expiry)&&now>=expiry){
   label="🔒 Эрхийн хугацаа дууссан";
   warning="Эрхээ сунгана уу.";
@@ -3952,7 +3955,7 @@ function normCode(s){
  m=s.match(/^([A-Z0-9]{4})-?([A-Z0-9]{4})$/);if(m)return "BN-"+m[1]+"-"+m[2];
  return s;
 }
-var CODE_ERR={invalid_code:"Код буруу байна. Дахин шалгаад оруулаарай.",expired:"Энэ кодын хугацаа дууссан байна.",revoked:"Энэ код хаагдсан байна. Бидэнтэй холбогдоорой.",device_limit:"Энэ код 2 төхөөрөмж дээр ашиглагдсан тул хязгаар дүүрсэн байна.",network:"Интернэт холболтоо шалгаад дахин оролдоорой."};
+var CODE_ERR={invalid_code:"Код буруу байна. Дахин шалгаад оруулаарай.",expired:"Энэ кодын хугацаа дууссан байна.",revoked:"Энэ код хаагдсан байна. Бидэнтэй холбогдоорой.",device_limit:"Энэ код 3 төхөөрөмж дээр ашиглагдсан тул хязгаар дүүрсэн байна.",network:"Интернэт холболтоо шалгаад дахин оролдоорой."};
 function mergePay(info){
  var o={merchant_name:PAY_DEFAULT.merchant_name,qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions};
  if(info&&typeof info==="object"){
@@ -3992,12 +3995,14 @@ function openPaywall(){
  var msg=h("div",{class:"code-msg",role:"status"});
  var go=h("button",{class:"ctrl primary go-btn"},["🔓 Эрх нээх"]);
  function submit(){
+  if(go.disabled)return;
   var c=normCode(inp.value);inp.value=c;
   if(c.length<8){msg.className="code-msg err";msg.textContent=CODE_ERR.invalid_code;return;}
   go.disabled=true;go.textContent="Шалгаж байна…";msg.className="code-msg";msg.textContent="";
   rpc("verify_and_redeem_code",{p_code:c,p_device_id:deviceId(),p_device_label:deviceLabel()}).then(function(r){
    go.disabled=false;go.textContent="🔓 Эрх нээх";
    if(r&&r.ok){
+    save("bn_last_access_time",Date.now());
     save("bn_access",{code:r.code,plan:r.plan,expires_at:r.expires_at,verified_at:Date.now()});
     msg.className="code-msg ok";msg.textContent="🎉 Баяр хүргэе! Бүтэн эрх нээгдлээ. Дуусах огноо: "+fmtDate(r.expires_at);
     setTimeout(function(){closePaywall();home();},1600);
@@ -4011,7 +4016,7 @@ function openPaywall(){
  var card=h("div",{class:"pw-card",role:"dialog","aria-modal":"true"},[
   h("button",{class:"pw-close",onclick:closePaywall,"aria-label":"Хаах"},["✖ Хаах"]),
   h("h2",{class:"pw-title"},["✨ Бүтэн эрх нээх"]),
-  h("p",{class:"pw-head"},["1–5-р ангийн бүх хичээл багтсан — нэг айлын хүүхдүүд 2 төхөөрөмжид хамт ашиглана!"]),
+  h("p",{class:"pw-head"},["1–5-р ангийн бүх хичээл багтсан — нэг айлын хүүхдүүд 3 төхөөрөмжид хамт ашиглана!"]),
   on?h("div",{class:"pw-status"},["✅ Таны бүтэн эрх идэвхтэй. Дуусах огноо: ",h("b",{},[fmtDate(a.expires_at)])]):null,
   plans,
   h("h3",{class:"pw-h3"},["💳 Төлбөр хийх"]),
@@ -4070,7 +4075,7 @@ function admLogin(){
  admShell([p,btn("ctrl primary","🔓 Нэвтрэх",go),m]);
 }
 function admShareMsg(code,plan){
- return "Сайн байна уу! «Бяцхан найз» аппын бүтэн эрхийн код: "+code+" ("+(PLAN_LABEL[plan]||plan)+").\nАпп: "+APP_URL+"\n«🔑 Эрх нээх» товчийг дараад кодоо оруулна уу. 2 төхөөрөмж дээр ашиглаж болно.";
+ return "Сайн байна уу! «Бяцхан найз» аппын бүтэн эрхийн код: "+code+" ("+(PLAN_LABEL[plan]||plan)+").\nАпп: "+APP_URL+"\n«🔑 Эрх нээх» товчийг дараад кодоо оруулна уу. 3 төхөөрөмж дээр ашиглаж болно.";
 }
 function admStatus(c){
  if(c.revoked)return "⛔ Хаагдсан";
@@ -4102,7 +4107,7 @@ function admRender(codes,pay){
  }
  var mk=btn("ctrl primary","➕ Код үүсгэх",function(){
   mk.disabled=true;
-  rpc("admin_create_code",{p_password:pw,p_plan:sel.value,p_note:note.value,p_max_devices:2}).then(function(r){
+  rpc("admin_create_code",{p_password:pw,p_plan:sel.value,p_note:note.value,p_max_devices:3}).then(function(r){
    if(r&&r.ok){adm.last={code:r.code.code,plan:r.code.plan};admDash();}
    else{mk.disabled=false;cm.className="code-msg err";cm.textContent=r&&r.error==="unauthorized"?"Нууц үг буруу байна.":"Код үүсгэж чадсангүй.";}
   }).catch(function(){mk.disabled=false;cm.className="code-msg err";cm.textContent=CODE_ERR.network;});
@@ -4198,6 +4203,7 @@ function admRender(codes,pay){
 
 if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{
  gradePicker();
+ setInterval(checkExpiry,30000);
  flushReports();
  window.addEventListener("online",flushReports);
  refreshAccess();
@@ -4210,6 +4216,7 @@ if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{
 
  document.addEventListener("visibilitychange",function(){
   if(!document.hidden){
+   checkExpiry();
    refreshAccess();
    loadPayConfig();
   }
