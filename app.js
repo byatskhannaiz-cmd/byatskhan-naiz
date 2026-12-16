@@ -61,7 +61,7 @@ document.addEventListener("click",function(e){
 },true);
 var paidLessonActive=false;
 function checkExpiry(){
- if(!paywallOn()||hasAccess()||!getAccess())return;
+ if(!paywallOn()||hasAccess())return;
  if(app.querySelector(".mascot-grid")||document.getElementById("pwOverlay"))return;
  if(app.querySelector(".acc-pill.on")||paidLessonActive){paidLessonActive=false;home();}
 }
@@ -657,6 +657,8 @@ function g1MemoryRun(title,items,back,level){
 /* ---------- reading ---------- */
 var rWeek=0,rIdx=0,rHi=null,rJoined=false;
 function reading(){
+ if(rWeek>=2&&!hasAccess()){rWeek=0;rIdx=0;rHi=null;rJoined=false;}
+ paidLessonActive=rWeek>=2;
  var g=READ_GROUPS[rWeek],word=g.words[rIdx],n=g.words.length;
  var weeks=h("div",{class:"weeks"});
  READ_GROUPS.forEach(function(_,i){var c=KID_ORDER[i];weeks.appendChild(h("button",{class:"week-btn "+(i===rWeek?"on ":"")+"c-"+c,"aria-label":(i+1)+"-р долоо хоног",onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}rWeek=i;rIdx=0;rHi=null;rJoined=false;reading();}},[(i>=2&&!hasAccess()?"🔒 ":"")+(i+1)+"-р 7 хоног"]));});
@@ -1114,6 +1116,7 @@ function bnTermsPage(){
 }
 
 function gradePicker(){
+ paidLessonActive=false;
  bnSubjectGrade=0;bnSubjectType="";
  lessonTopic="";
  mount([top(false),h("img",{class:"logo-main",src:"assets/mascots/logo.png",style:"width:110px;max-width:32%;display:block;margin:8px auto;",alt:"Бяцхан найз"}),
@@ -1243,7 +1246,7 @@ var G2_TEXTS=[
  {id:"t5",icon:"💪",title:"Зоригтой Бат",text:"Шөнө болов. Нэг хурга бэлчээрт үлдсэн байв. Гадаа харанхуй, хүйтэн байлаа. Нохой хуцаж эхлэв. Бат айсангүй. Тэр гар чийдэн барьж гарав. Харанхуйд зам муу харагдана. Бат чийдэнгээрээ газар гэрэлтүүлэв. Гэнэт хурга майлах дуу гарав. Бат дууг нь дагаж явав. Тэр хургаа оллоо. Хурга чичирч байв. Бат хургаа тэвэрч авлаа. Тэгээд гэртээ авчирлаа. Ээж нь хаалга нээж угтав. Аав Батыг магтав. «Чи зоригтой хүү байна» гэв. Бат инээмсэглэв. Хурга дулаан гэрт унтав. Маргааш өглөө нь хурга сэргэсэн байв. Тэр ээж хонио олоод, хөхөө хөхөв. Аав нь «Чи хургыг аварсан. Малд хайртай, зоригтой хүү байна» гэв. Тэр өдрөөс хойш Бат орой бүр малаа тоолдог болов. Нэг ч төл үлдээлгүй, бүгдийг нь хотонд оруулна. Бат мал, амьтанд хайртай. Бат шиг зоригтой, халамжтай байцгаая."}
 ];
 function g2Read(){
- var btns=G2_TEXTS.map(function(t,i){var b=g2.read[t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}g2ReadText(t);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[i>=2&&!hasAccess()?"🔒 Бүтэн эрх":b?"🥇 Хамгийн сайн: 1 минутад "+b+" үг":"Одоохондоо уншаагүй"])]);});
+ var btns=G2_TEXTS.map(function(t,i){var b=g2.read[t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}paidLessonActive=i>=2;g2ReadText(t);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[i>=2&&!hasAccess()?"🔒 Бүтэн эрх":b?"🥇 Хамгийн сайн: 1 минутад "+b+" үг":"Одоохондоо уншаагүй"])]);});
  mount([top(true),h("h2",{class:"screen-title"},["📖 Хурдан унших"]),h("p",{class:"sub"},["Нэг эхээ сонго. Нэг минутад хэдэн үг уншихаа үз! Өөрийнхөө өмнөх дүнтэй л харьцуулна."]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home2)]);
 }
 function g2ReadText(t){
@@ -1486,6 +1489,10 @@ function g2DictSet(si){
  if(Number.isInteger(saved.i) &&
     saved.i>=0 && saved.i<set.words.length)
   selectSentence(saved.i);
+ else if(saved.i===set.words.length){
+  var pending=set.words.findIndex(function(_,i){return !answers[i]||!answers[i].solved;});
+  selectSentence(pending<0?0:pending);
+ }
 
  function draw(){
   g2StopSpeech();
@@ -1738,7 +1745,7 @@ var G2_HW=[
 ];
 function g2TopicMenu(list,title,icon,backFn){
  var gated=!hasAccess()&&FREE_MATH_LISTS().indexOf(list)>=0;
- var btns=list.map(function(t,ti){var b=g2.badge[t.id]||0,lk=gated&&ti>=2;return h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){if(lk){openPaywall();return;}g2TopicScreen(list,t,title,icon,backFn);}},[h("span",{},[(lk?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[lk?"🔒 Бүтэн эрх":"⭐ "+b+" / "+(t.n||6)])]);});
+ var btns=list.map(function(t,ti){var b=g2.badge[t.id]||0,lk=gated&&ti>=2;return h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){var paid=ti>=2&&FREE_MATH_LISTS().indexOf(list)>=0;if(paid&&!hasAccess()){openPaywall();return;}paidLessonActive=paid||FREE_MATH_LISTS().indexOf(list)<0;g2TopicScreen(list,t,title,icon,backFn);}},[h("span",{},[(lk?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[lk?"🔒 Бүтэн эрх":"⭐ "+b+" / "+(t.n||6)])]);});
  mount([top(true),h("h2",{class:"screen-title"},[icon+" "+title]),h("p",{class:"sub"},["Эхлээд жишээг хамт үзнэ. Дараа нь чи өөрөө бодно!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",backFn)]);
 }
 function g2TopicScreen(list,t,title,icon,backFn){
@@ -2069,6 +2076,10 @@ function g3DictSet(si){
  if(Number.isInteger(saved.i) &&
     saved.i>=0 && saved.i<set.words.length)
   selectSentence(saved.i);
+ else if(saved.i===set.words.length){
+  var pending=set.words.findIndex(function(_,i){return !answers[i]||!answers[i].solved;});
+  selectSentence(pending<0?0:pending);
+ }
 
  function draw(){
   g2StopSpeech();
@@ -2207,7 +2218,7 @@ function readItems(t){
  });
 }
 function g3Read(){
- var btns=G3_TEXTS.map(function(t,i){var b=g2.badge["g3"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}g3ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 4"])]);});
+ var btns=G3_TEXTS.map(function(t,i){var b=g2.badge["g3"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}paidLessonActive=i>=2;g3ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 4"])]);});
  mount([top(true),h("h2",{class:"screen-title"},["📖 Уншиж ойлгох"]),h("p",{class:"sub"},["Эхээ анхааралтай уншаад, асуултад хариул!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home3)]);
 }
 function g3ReadQuiz(i){var t=G3_TEXTS[i];qzRun({title:t.icon+" "+t.title,items:readItems(t),back:g3Read,backLabel:"◀ Бусад эх",again:function(){g3ReadQuiz(i);},onDone:function(g){setBadge("g3"+t.id,g);return "";}});}
@@ -2695,6 +2706,10 @@ function g4DictSet(si){
  if(Number.isInteger(saved.i) &&
     saved.i>=0 && saved.i<set.words.length)
   selectSentence(saved.i);
+ else if(saved.i===set.words.length){
+  var pending=set.words.findIndex(function(_,i){return !answers[i]||!answers[i].solved;});
+  selectSentence(pending<0?0:pending);
+ }
 
  function draw(){
   g2StopSpeech();
@@ -2849,7 +2864,7 @@ var G4_TEXTS=[
      ["Энэ эхийн гол санаа юу вэ?",["Ховор амьтан аргалийг таньж, хамгаалах хэрэгтэй","Аргаль урт хөлтэй","Угалз эвэртэй"],[8,9]]]}
 ];
 function g4Read(){
- var btns=G4_TEXTS.map(function(t,i){var b=g2.badge["g4"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}g4ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 5"])]);});
+ var btns=G4_TEXTS.map(function(t,i){var b=g2.badge["g4"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}paidLessonActive=i>=2;g4ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 5"])]);});
  mount([top(true),h("h2",{class:"screen-title"},["📖 Уншиж ойлгох"]),h("p",{class:"sub"},["Эхээ анхааралтай уншаад, 5 асуултад хариул!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home4)]);
 }
 function g4ReadQuiz(i){var t=G4_TEXTS[i];qzRun({title:t.icon+" "+t.title,items:readItems(t),back:g4Read,backLabel:"◀ Бусад эх",again:function(){g4ReadQuiz(i);},onDone:function(g){setBadge("g4"+t.id,g);return "";}});}
@@ -3361,7 +3376,7 @@ var G5_TEXTS=[
      ["«Сүрлэг» гэдэг нь ямар утгатай вэ?",["Сүртэй, гоёмсог","Жижигхэн","Өнгөгүй"],[8]]]}
 ];
 function g5Read(){
- var btns=G5_TEXTS.map(function(t,i){var b=g2.badge["g5"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}g5ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 6"])]);});
+ var btns=G5_TEXTS.map(function(t,i){var b=g2.badge["g5"+t.id]||0;return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){if(i>=2&&!hasAccess()){openPaywall();return;}paidLessonActive=i>=2;g5ReadQuiz(i);}},[h("span",{},[(i>=2&&!hasAccess()?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[(i>=2&&!hasAccess())?"🔒 Бүтэн эрх":"⭐ "+b+" / 6"])]);});
  mount([top(true),h("h2",{class:"screen-title"},["📖 Эх задлан ойлгох"]),h("p",{class:"sub"},["Эхээ анхааралтай уншаад, 6 асуултад хариул!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",home5)]);
 }
 function g5ReadQuiz(i){var t=G5_TEXTS[i];qzRun({title:t.icon+" "+t.title,items:readItems(t),back:g5Read,backLabel:"◀ Бусад эх",again:function(){g5ReadQuiz(i);},onDone:function(g){setBadge("g5"+t.id,g);return "";}});}
@@ -3910,7 +3925,7 @@ function refreshAccess(){
 /* lock helpers */
 function gb(cls,label,fn,free){
  if(hasAccess())return btn(cls,label,function(){if(free||hasAccess()){paidLessonActive=!free;fn();}else openPaywall();});
- if(free)return h("button",{class:cls,onclick:fn},[label,h("span",{class:"gtag free"},["✅ Үнэгүй"])]);
+ if(free)return h("button",{class:cls,onclick:function(){paidLessonActive=false;fn();}},[label,h("span",{class:"gtag free"},["✅ Үнэгүй"])]);
  return h("button",{class:cls+" locked",onclick:function(){openPaywall();}},["🔒 "+label,h("span",{class:"gtag"},["Бүтэн эрх"])]);
 }
 function gateNote(){
@@ -4206,6 +4221,7 @@ if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{
  setInterval(checkExpiry,30000);
  flushReports();
  window.addEventListener("online",flushReports);
+ setInterval(flushReports,60000);
  refreshAccess();
  loadPayConfig();
 

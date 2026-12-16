@@ -63,3 +63,38 @@ for(let i=1;i<=3;i++){
 bnNewDictCheck(1,1,BN_G1_DICT[0].text)
 bnNewDictRun(1,0,1)
 assert(root.textContent.includes("Дараагийнх ➜"))
+document.getElementById=id=>id==='app'?root:id==='dictIn'?root.querySelector('textarea'):id==='confetti'?new El('div'):null;
+let nDict=0
+for(let [grade,sets,fn] of [[2,G2_DICT,g2DictSet],[3,G3_DICT,g3DictSet],[4,G4_DICT,g4DictSet]]){
+ save('bn_grade',grade)
+ const button=re=>root.querySelectorAll('button').find(b=>re.test(b.textContent))
+ sets.forEach((s,i)=>{
+ fn(i)
+ s.words.forEach((word,j)=>{
+ const inp=root.querySelector('textarea')
+ assert(inp&&!inp.disabled,grade+' '+i+' '+j)
+ inp.value='  '+word.replaceAll(' ','  ')+' '
+ inp.handlers.input[0]()
+ button(/Шалгах/).click()
+ assert(root.textContent.includes('Зөв бичлээ'),grade+' '+i+' '+j)
+ button(/Дараагийнх|Дуусгах/).click()
+ nDict++
+ })
+ fn(i)
+ assert(root.querySelector('textarea').disabled)
+ })
+ assert.equal(gradeStars(grade),50)
+ assert.equal(gradeTrophies(grade),5)
+}
+assert.equal(nDict,150)
+console.log('150 dictations and 15 trophies OK')
+save('bn_grade',1)
+navigator.onLine=false
+save('bn_access',{code:'local-test',expires_at:new Date(Date.now()+90000).toISOString()})
+rWeek=3
+reading()
+assert.equal(rWeek,3)
+save('bn_access',{code:'local-test',expires_at:new Date(Date.now()-1000).toISOString()})
+reading()
+assert.equal(rWeek,0)
+navigator.onLine=true

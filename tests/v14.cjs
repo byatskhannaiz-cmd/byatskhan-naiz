@@ -1,7 +1,7 @@
 const navigator={onLine:true},crypto=require("crypto").webcrypto
 const fs=require('fs'),assert=require('assert')
 class El{
- constructor(t){this.tag=t;this.children=[];this.style={};this.className='';this.classList={contains:k=>this.className.split(' ').includes(k),add(){},remove(){}};this.handlers={}}
+ constructor(t){this.tag=t;this.children=[];this.style={setProperty(){}};this.className='';this.classList={contains:k=>this.className.split(' ').includes(k),add(){},remove(){}};this.handlers={}}
  get textContent(){return this.val||this.children.map(x=>x.textContent).join('')}
  set textContent(v){this.val=v}
  get firstChild(){return this.children[0]}

@@ -55,8 +55,8 @@ jobs:
         timeout-minutes: 9
         run: |
           sudo chmod 666 /dev/kvm
-          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          sdkmanager "system-images;android-35;google_apis;x86_64"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
           echo no | avdmanager create avd --name phone --package "system-images;android-35;google_apis;x86_64"
           emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emulator.log 2>&1 &
           adb wait-for-device
@@ -67,9 +67,9 @@ jobs:
           adb shell input keyevent 82
           adb shell am start -W -n mn.byatskhannaiz.app.v14test/.MainActivity
           sleep 8
-          adb shell uiautomator dump /sdcard/state.xml
-          adb exec-out cat /sdcard/state.xml > screen.xml
-          grep -q 'Ангиа сонгоорой' screen.xml
+          pid=$(adb shell pidof mn.byatskhannaiz.app.v14test | tr -d '\r')
+          adb forward tcp:9222 localabstract:webview_devtools_remote_$pid
+          node tests/device.cjs
           echo 'V14 OK Android offline boot'
   mobile:
     runs-on: ubuntu-latest
