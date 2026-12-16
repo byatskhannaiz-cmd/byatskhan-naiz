@@ -33,6 +33,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  await snapshot();
  console.log(execFileSync('adb',['logcat','-d','-s','Capacitor/App','Capacitor/Console']).toString().slice(-1900));
  assert(await evaluate("!!document.querySelector('.hw-btn')"));
+ const logs=execFileSync('adb',['logcat','-d','-s','Capacitor/Console']).toString();
+ assert(!logs.includes('Error injecting safe area CSS'));
+ assert(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
+ assert(await evaluate("Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)"));
  console.log('V14 OK native back, offline grade 3');
  }finally{socket.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

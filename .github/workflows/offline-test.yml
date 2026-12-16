@@ -1,8 +1,5 @@
 name: Check packaged V14 offline
-on:
-  push:
-    branches: [v14-lesson-fixes]
-    paths: ['.github/workflows/offline-test.yml']
+on: workflow_dispatch
 permissions:
   actions: read
   contents: read

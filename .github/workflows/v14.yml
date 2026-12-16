@@ -31,6 +31,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8
           npx cap init "Бяцхан найз V14" mn.byatskhannaiz.app.v14test --web-dir www
+          node -e "const c=require('./capacitor.config.json');c.plugins={SystemBars:{insetsHandling:'native'}};require('fs').writeFileSync('capacitor.config.json',JSON.stringify(c))"
           npx cap add android
           cd android
           sed -i 's/versionCode 1$/versionCode 14/;s/versionName "1.0"/versionName "14.0"/' app/build.gradle
@@ -52,6 +53,28 @@ jobs:
         with:
           name: Byatskhan-V14
           path: Byatskhan-V14.apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 160
+          disable-animations: true
+          script: |
+            adb install Byatskhan-V14.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell input keyevent 82
+            adb shell wm dismiss-keyguard
+            adb shell am start -W -n mn.byatskhannaiz.app.v14test/.MainActivity
+            sleep 8
+            adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof mn.byatskhannaiz.app.v14test | tr -d '\r')
+            node tests/device.cjs
   mobile:
     runs-on: ubuntu-latest
     steps:
