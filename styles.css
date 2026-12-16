@@ -437,3 +437,12 @@ input,select,textarea{max-width:100%}
   .card > *, img { max-width:100%; }
   input, textarea { font-size:max(16px,1em); }
 }
+
+/* Leave system navigation outside the scrolling lesson. */
+@media(max-width:768px){
+ #app{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(32px,env(safe-area-inset-bottom))}
+ .topbar{position:sticky;top:0;z-index:10;background:#c8e7ff;padding-block:8px;border-radius:14px}
+}
+.ctrl.speaking{outline:4px solid #2563eb;outline-offset:2px}
+#g1AudioStatus:empty{display:none}
+@media(max-height:520px){.topbar{position:static}}

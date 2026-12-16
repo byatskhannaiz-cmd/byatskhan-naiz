@@ -535,20 +535,36 @@ function home1(){
 
 
 /* ---------- grade 1 alphabet and memory writing ---------- */
-function g1Speak(word){
- g2StopSpeech();
- var id=Array.from(word.toLowerCase()).map(function(c){return c.codePointAt(0).toString(16);}).join("-");
- var audio=new Audio("./g1-"+id+".mp3");
- g2ActiveAudio=audio;
- audio.play().catch(function(){if(g2ActiveAudio!==audio)return;g2ActiveAudio=null;g2Speak(word);});
+function g1Clip(word){
+ return "./g1-"+Array.from(word.toLowerCase(),function(c){return c.codePointAt(0).toString(16);}).join("-")+".mp3";
 }
+function g1Speak(word,button){
+ g2StopSpeech();
+ var audio=new Audio(g1Clip(word));
+ g2ActiveAudio=audio;
+ var status=document.getElementById("g1AudioStatus");
+ if(status)status.textContent="";
+ if(button)button.classList.add("speaking");
+ function clear(){
+  if(button)button.classList.remove("speaking");
+  if(g2ActiveAudio===audio)g2ActiveAudio=null;
+ }
+ audio.addEventListener("ended",clear);
+ audio.addEventListener("pause",function(){if(g2ActiveAudio!==audio||audio.ended)clear();});
+ audio.play().catch(function(){
+  if(g2ActiveAudio!==audio)return;
+  clear();
+  if(status)status.textContent="Дуу тоглосонгүй. Дахин товшоорой.";
+ });
+}
+function g1AudioStatus(){return h("div",{id:"g1AudioStatus",role:"status"});}
 var G1_ALPHABET="А Б В Г Д Е Ё Ж З И Й К Л М Н О Ө П Р С Т У Ү Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я".split(" ");
 function g1Alphabet(){
  var tiles=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px"});
  G1_ALPHABET.forEach(function(letter,i){
-  tiles.appendChild(h("button",{class:"ctrl",style:toneStyle(KID_ORDER[i%KID_ORDER.length])+"min-height:76px;font-size:1.8rem","aria-label":letter+" үсэг",onclick:function(){g1Speak(letter.toLowerCase());}},[letter+" "+letter.toLowerCase()]));
+  tiles.appendChild(h("button",{class:"ctrl",style:toneStyle(KID_ORDER[i%KID_ORDER.length])+"min-height:76px;font-size:1.8rem","aria-label":letter+" үсэг",onclick:function(){g1Speak(letter.toLowerCase(),this);}},[letter+" "+letter.toLowerCase()]));
  });
- mount([top(true),h("h2",{class:"screen-title"},["🔤 Үсэг нүдлэх"]),h("div",{class:"card"},[h("p",{class:"msg"},["Том, жижиг үсгийг ажиглаарай. Үсэг дээр дарж сонсож болно."]),tiles]),bk("◀ Буцах",home1)]);
+ mount([top(true),h("h2",{class:"screen-title"},["🔤 Үсэг нүдлэх"]),h("div",{class:"card"},[h("p",{class:"msg"},["Том, жижиг үсгийг ажиглаарай. Үсэг дээр дарж сонсож болно."]),g1AudioStatus(),tiles]),bk("◀ Буцах",home1)]);
 }
 function g1MemoryMenu(){
  var groups=[
@@ -601,15 +617,15 @@ function g1MemoryRun(title,items,back,level){
  function cur(){var e=document.getElementById("g1MemoryInput");return e?e.value:W.val;}
  function draw(){
   var word=items[W.i];
-  var kids=[h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+items.length])];
+  var kids=[g1AudioStatus(),h("div",{class:"counter"},["Даалгавар "+(W.i+1)+" / "+items.length])];
   if(W.stage==="look"){
    kids.push(h("div",{class:"msg"},["Анхааралтай хараад тогтоогоорой."]));
    kids.push(h("div",{style:"font-size:clamp(2.5rem,10vw,4rem);font-weight:800;text-align:center;padding:20px"},[word]));
-   kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word);}));
+   kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word,this);}));
    kids.push(btn("ctrl primary","Нууж бичих ▶",function(){W.stage="write";draw();}));
   }else{
    kids.push(h("div",{class:"msg"},["Цээжээр бичээд шалгаарай."]));
-   if(!W.solved)kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word);}));
+   if(!W.solved)kids.push(btn("ctrl","🔊 Сонсох",function(){g1Speak(word,this);}));
    var inp=h("input",{class:"dict-in",id:"g1MemoryInput",type:"text",autocomplete:"off",autocapitalize:"off",autocorrect:"off",spellcheck:"false",lang:"mn","aria-label":"Цээжээр бичих хэсэг",placeholder:"Энд бич ✏️"});
    inp.value=W.val;inp.disabled=W.solved;
    inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&!W.solved){e.preventDefault();check();}});
@@ -1399,22 +1415,6 @@ var G2_DICT=[
   }
 ];
 var g2ActiveAudio=null;
-function g2Speak(text){
- if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
-  alert("Энэ төхөөрөмж дуугаар унших боломжгүй байна. Том хүн уншиж өгч болно.");
-  return;
- }
- var voices=window.speechSynthesis.getVoices(),voice=null;
- for(var i=0;i<voices.length;i++){if(/^mn([_-]|$)/i.test(voices[i].lang)){voice=voices[i];break;}}
- if(!voice){
-  alert("Төхөөрөмжид Монгол хэлний дуу хоолой суулгаагүй байна. Том хүн уншиж өгнө үү.");
-  return;
- }
- window.speechSynthesis.cancel();
- var utter=new SpeechSynthesisUtterance(text);
- utter.lang="mn-MN";utter.voice=voice;utter.rate=0.82;utter.pitch=1;
- window.speechSynthesis.speak(utter);
-}
 function g2StopSpeech(){if(g2ActiveAudio){g2ActiveAudio.pause();g2ActiveAudio.currentTime=0;g2ActiveAudio=null;}if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 function diffLetters(exp,got){
  var n=exp.length,m=got.length,D=[],i,j;

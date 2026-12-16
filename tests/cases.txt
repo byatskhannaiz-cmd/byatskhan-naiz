@@ -98,3 +98,10 @@ save('bn_access',{code:'local-test',expires_at:new Date(Date.now()-1000).toISOSt
 reading()
 assert.equal(rWeek,0)
 navigator.onLine=true
+const words=new Set(G1_ALPHABET.map(c=>c.toLowerCase()))
+g1GroupMenu=(title,groups)=>groups.forEach(([,items])=>items.forEach(w=>words.add(w)))
+g1MemoryMenu()
+assert.equal(words.size,102)
+G1_WORD_LEVELS.flat().forEach(w=>words.add(w))
+for(const w of words)assert(fs.statSync(g1Clip(w)).size>1200,w)
+console.log("G1 local audio OK",words.size)

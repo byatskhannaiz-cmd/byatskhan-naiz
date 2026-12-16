@@ -18,7 +18,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  if(m.error||m.result.exceptionDetails)reject(Error(expression));
  else resolve(m.result.result.value)
  };
- socket.send(JSON.stringify({id:seq,method:'Runtime.evaluate',params:{expression,returnByValue:true}}));
+ socket.send(JSON.stringify({id:seq,method:'Runtime.evaluate',params:{expression,returnByValue:true,userGesture:true}}));
  })}
  try{
  assert.equal(await evaluate("document.querySelectorAll('.mascot-card').length"),5);
@@ -33,6 +33,24 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  await snapshot();
  console.log(execFileSync('adb',['logcat','-d','-s','Capacitor/App','Capacitor/Console']).toString().slice(-1900));
  assert(await evaluate("!!document.querySelector('.hw-btn')"));
+ await evaluate("location.reload()").catch(()=>{});
+ await sleep(2300);
+ for(const sel of ['.mascot-card','.big-menu .menu-btn','.big-menu .menu-btn'])await evaluate("document.querySelector('"+sel+"').click()");
+ assert.equal(await evaluate("document.querySelectorAll('[aria-label$=\" үсэг\"]').length"),35);
+ await evaluate("window.__played=[]; const old=Audio.prototype.play; Audio.prototype.play=function(){this.addEventListener('ended',()=>window.__played.push(this.src));return old.call(this)}");
+ await evaluate("document.querySelector('[aria-label=\"А үсэг\"]').click()");
+ await sleep(2600);
+ assert(await evaluate("window.__played.some(s=>s.endsWith('g1-430.mp3'))"));
+ await evaluate("document.querySelector('.home-btn').click()");
+ await evaluate("localStorage.bn_access=JSON.stringify({code:'test',expires_at:new Date(Date.now()+60000).toISOString()});location.reload()").catch(()=>{});
+ await sleep(2300);
+ await evaluate("window.__played=[]; const oldPlay=Audio.prototype.play; Audio.prototype.play=function(){this.addEventListener('ended',()=>window.__played.push(this.src));return oldPlay.call(this)}");
+ await evaluate("document.querySelector('.mascot-card').click();document.querySelector('.big-menu .menu-btn').click();document.querySelectorAll('.big-menu .menu-btn')[1].click()");
+ await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Битүү үе').click()");
+ await evaluate("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Сонсох')).click()");
+ await sleep(2600);
+ assert(await evaluate("window.__played.some(s=>s.endsWith('g1-430-43c.mp3'))"));
+ console.log('V14 OK offline playback А and ам');
  const logs=execFileSync('adb',['logcat','-d','-s','Capacitor/Console']).toString();
  assert(!logs.includes('Error injecting safe area CSS'));
  assert(await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
