@@ -105,3 +105,15 @@ assert.equal(words.size,102)
 G1_WORD_LEVELS.flat().forEach(w=>words.add(w))
 for(const w of words)assert(fs.statSync(g1Clip(w)).size>1200,w)
 console.log("G1 local audio OK",words.size)
+for(const [gi,id] of [[0,7],[2,26],[2,30]]){
+ const actions=()=>root.querySelector('.card').querySelectorAll('button').map(b=>b.textContent)
+ const practice={}
+ bnNewDictRun(1,gi,id,practice)
+ assert.deepEqual(actions(),['▶ Тоглуулах','Шалгах ✅'])
+ const answer=BN_G1_DICT.find(t=>t.id===id).text
+ root.querySelector('textarea').value=answer
+ root.querySelector('.card').querySelectorAll('button')[1].click()
+ assert.deepEqual(actions(),[id===30?'Бүлгүүд рүү буцах':'Дараагийнх ➜'])
+ assert(bnNewDictState(1,id).solved)
+}
+console.log('G1 sentence controls OK')
