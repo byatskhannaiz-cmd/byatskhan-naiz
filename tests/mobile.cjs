@@ -80,6 +80,39 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.locator('.big-menu .menu-btn').first().waitFor();
  await check('offline');
  console.log('V14 OK',width,total);
+ await p.context().setOffline(false);
+ await go();
+ await p.locator('.mascot-card').first().tap();
+ await p.locator('.big-menu .menu-btn').first().tap();
+ await p.getByText('Таван хошуу мал',{exact:false}).first().tap();
+ await p.locator('.hw-btn').nth(1).tap();
+ const words=p.locator('.tv-word');
+ assert.equal(await words.count(),17);
+ assert.equal(await words.first().isDisabled(),true);
+ const initial=await p.locator('.ans').allTextContents();
+ await p.clock.install();
+ await p.locator('.tv-start').tap();
+ await p.clock.fastForward(58000);
+ assert(await words.first().isDisabled());
+ await p.clock.fastForward(2200);
+ assert(await words.first().isEnabled());
+ async function selectWord(i){
+ const w=words.nth(i-1);
+ await w.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await w.tap();
+ assert((await p.locator('.tv-count').innerText()).includes(' '+i+' үг'));
+ }
+ await selectWord(6);
+ await selectWord(17);
+ await selectWord(4);
+ assert.deepEqual(await p.locator('.ans').allTextContents(),initial);
+ await p.locator('.ans').filter({hasText:'Мөөрнө'}).tap();
+ await p.locator('.fb-ok').first().waitFor();
+ assert((await p.locator('.tv-count').innerText()).includes(' 4 үг'));
+ await p.locator('.tv-start').tap();
+ assert.equal(await p.locator('.tv-last').count(),0);
+ await check('minute');
+ console.log('V14 OK minute',width);
  await p.close();
  }
  }finally{await b.close()}

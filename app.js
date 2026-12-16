@@ -1193,6 +1193,7 @@ function qzRun(cfg){
    if(it.solved)kids.push(btn("ctrl primary",S.idx===S.items.length-1?"Дуусгах 🏁":"Дараагийн ▶",function(){S.idx++;render();}));
   }
   mount([top(true),h("h2",{class:"screen-title"},[cfg.title]),h("div",{class:"counter",style:"text-align:center;margin-bottom:8px"},["Даалгавар "+(S.idx+1)+" / "+S.items.length]),prog,h("div",{class:"card",style:"margin-top:10px"},kids),bk(cfg.backLabel||"◀ Буцах",cfg.back)]);
+  if(cfg.afterRender)cfg.afterRender();
  }
  function tap(v){
   var it=S.items[S.idx],d=it.d,st=d.stages[it.stage];if(it.solved||it.walk>=0)return;
@@ -3705,6 +3706,51 @@ var TV_ANIMALS=[
  {id:"yamaa",name:"Ямаа",icon:"🐐",text:["Ямаа хаданд авирах дуртай.","Ямаа майлдаг.","Төлийг нь ишиг гэнэ.","Эхийг нь эм ямаа гэдэг.","Ямаанаас ноолуур самнадаг."],
   q:[["Ямаа яаж дуугардаг вэ?",["Майлна","Буйлна","Янцгаана"]],["Ямааны төлийг юу гэдэг вэ?",["Ишиг","Тугал","Ботго"]],["Ямааны эхийг юу гэдэг вэ?",["Эм ямаа","Эм хонь","Ингэ"]]]}
 ];
+// One optional reading session per animal, shared by its three questions.
+function tvMinute(){
+ var until=0,selected=0;
+ return function(){
+  var text=app.querySelector(".tv-text");
+  if(!text)return;
+  var words=[],message=h("div",{class:"tv-count",role:"status"});
+  var start=btn("ctrl primary tv-start","⏱ 1 минут эхлэх",function(){
+   selected=0;until=Date.now()+60000;update();
+  });
+  var time=h("div",{class:"tv-time",role:"timer"});
+  text.before(h("div",{class:"tv-clock"},[start,time,message]));
+  text.querySelectorAll(".tv-s").forEach(function(line){
+   var parts=line.textContent.trim().split(/\s+/);
+   line.textContent="";
+   parts.forEach(function(part,i){
+    if(i)line.appendChild(document.createTextNode(" "));
+    if(!/\p{L}|\p{N}/u.test(part)){line.appendChild(document.createTextNode(part));return;}
+    var number=words.length+1;
+    var word=h("button",{class:"tv-word",type:"button",onclick:function(){
+     if(!until||Date.now()<until)return;
+     selected=number;update();
+    }},[part]);
+    words.push(word);line.appendChild(word);
+   });
+  });
+  function update(){
+   stopTimer();
+   var left=Math.max(0,Math.ceil((until-Date.now())/1000));
+   var pick=!!until&&!left;
+   start.hidden=left>0;
+   start.textContent=until?"🔁 Дахин эхлэх":"⏱ 1 минут эхлэх";
+   time.hidden=!left;
+   time.textContent="⏱ "+(left===60?"1:00":"0:"+String(left).padStart(2,"0"));
+   message.textContent=!pick?"":selected?"🌟 Чи 1 минутад "+selected+" үг уншлаа!":"Хугацаа дууслаа! Сүүлд уншсан үгээ товшоорой.";
+   words.forEach(function(word,i){
+    word.disabled=!pick;
+    word.classList.toggle("tv-read",i<selected);
+    word.classList.toggle("tv-last",i+1===selected);
+   });
+   if(left)timerId=setInterval(update,Math.max(1,until-Date.now()-(left-1)*1000));
+  }
+  update();
+ };
+}
 function tvTextHtml(a){return '<div class="tv-text"><div class="tv-icon">'+a.icon+'</div>'+a.text.map(function(x){return '<div class="tv-s">'+x+'</div>';}).join('')+'</div>';}
 function tvMenu(){
  var bs=TV_ANIMALS.map(function(a,i){return h("button",{class:"menu-btn hw-btn c-"+KID_ORDER[i%6],onclick:function(){tvAnimal(i);}},[h("span",{},[a.icon+" "+a.name])]);});
@@ -3716,7 +3762,7 @@ function tvMenu(){
 function tvAnimal(i){
  var a=TV_ANIMALS[i];
  var items=a.q.map(function(q){return {vis:tvTextHtml(a),stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[1][0],txt:true,hint:"Дээрх эхийг дахин уншаарай 👀"}]};});
- qzRun({title:a.icon+" "+a.name,items:items,back:tvMenu,backLabel:"◀ Буцах",again:function(){tvAnimal(i);}});
+ qzRun({title:a.icon+" "+a.name,items:items,afterRender:tvMinute(),back:tvMenu,backLabel:"◀ Буцах",again:function(){tvAnimal(i);}});
 }
 /* multi-answer choice game: opts shuffled, all correct answers must be picked */
 function tvChoiceGame(cfg){
