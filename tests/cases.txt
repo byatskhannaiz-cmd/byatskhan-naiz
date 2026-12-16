@@ -1,0 +1,65 @@
+save('bn_pay',{paywall_enabled:false})
+let menus=0,read=0;
+for(let g=1;g<=5;g++)for(let sub of ['mn','math']){
+ bnSubjectType=sub;bnSubjectGrade=g;save('bn_grade',g);home();
+ for(let b of root.querySelectorAll('.menu-btn')){
+ try{b.click();menus++;if(!root.querySelector('details'))console.log('missing',g,b.textContent)}
+ catch(e){console.log(g,b.textContent,e.stack.split('\n').slice(0,2));process.exitCode=1}
+ }
+}
+for(let [ts,fn] of [[G2_TEXTS,g2ReadText],[G3_TEXTS,g3ReadQuiz],[G4_TEXTS,g4ReadQuiz],[G5_TEXTS,g5ReadQuiz]])ts.forEach((t,i)=>{fn(ts===G2_TEXTS?t:i);read++})
+let files=BN_G1_DICT.concat(BN_G5_DICT).map(t=>t.audio)
+for(let [sets,fn] of [[G2_DICT,g2DictSet],[G3_DICT,g3DictSet],[G4_DICT,g4DictSet]])sets.forEach((s,i)=>{fn(i);s.words.forEach((w,j)=>files.push(s.prefix+String(j+1).padStart(2,'0')+'.mp3'))})
+assert.equal(new Set(files).size,211)
+for(let f of files)assert(fs.statSync(f).size>0,f)
+for(let g of [1,5]){
+ save('bn_grade',g)
+ let ids=bnNewDictGroups(g).flatMap(x=>x.ids)
+ assert.equal(new Set(ids).size,g===5?31:30)
+ bnNewDictGroups(g).forEach((group,i)=>{
+ for(let id of group.ids){
+ let t=bnNewDictData(g).find(x=>x.id===id)
+ bnNewDictRun(g,i,id)
+ assert(bnNewDictCheck(g,id,t.text).solved)
+ bnNewDictCheck(g,id,t.text)
+ }
+ bnNewDictTrophy(g,i)
+ })
+ assert.equal(gradeStars(g),ids.length);assert.equal(gradeTrophies(g),bnNewDictGroups(g).length)
+}
+console.log({menus,read,audio:files.length})
+let extra=0
+for(let list of [G2_HW,G3_HW,G4_HW,G5_HW,G2_MATH,G3_MATH,G4_MATH,G5_MATH,G3_MEAS,G4_FRAC,G4_GEO,G5_FRAC,G5_VOL]){
+ for(let t of list){t.example();g2Pr(list,t,'test','',home);extra++}
+}
+for(let [list,fn] of [[G2_RULES,g2RuleQuiz],[G3_RULES,g3RuleQuiz],[G4_RULES,g4RuleQuiz],[G5_RULES,g5RuleQuiz]])list.forEach((t,i)=>{fn(i);extra++})
+console.log({extra})
+assert(!bnNewDictCheck(5,32,"алдаа").solved)
+assert(bnNewDictCheck(5,32,BN_G5_DICT.find(t=>t.id===32).text).solved)
+assert.equal(gradeStars(5),31)
+save('bn_pay',{paywall_enabled:true})
+assert(!hasAccess())
+g3Read()
+assert(root.querySelectorAll('.hw-btn')[2].textContent.includes("🔒"))
+assert(!root.querySelectorAll('.hw-btn')[1].textContent.includes("🔒"))
+navigator.onLine=false
+root.querySelector('details').querySelector('button').click()
+let key=Object.keys(localStorage).find(k=>k.startsWith('bn_report_'))
+assert(key)
+navigator.onLine=true
+flushReports().then(()=>{assert(!localStorage[key]);console.log('offline retry OK')})
+save('bn_access',{code:'test',expires_at:new Date(Date.now()+60000).toISOString()})
+assert(hasAccess())
+save('bn_access',{code:'test',expires_at:new Date(Date.now()-60000).toISOString()})
+assert(!hasAccess())
+save("bn_grade",1)
+bnNewDictReset(1,1)
+for(let i=1;i<=3;i++){
+ bnNewDictCheck(1,1,"буруу")
+ bnNewDictRun(1,0,1)
+ assert.equal(root.textContent.includes("Зөв бичлэг ·"),i===3)
+ assert(!root.textContent.includes("Дараагийнх ➜"))
+}
+bnNewDictCheck(1,1,BN_G1_DICT[0].text)
+bnNewDictRun(1,0,1)
+assert(root.textContent.includes("Дараагийнх ➜"))
