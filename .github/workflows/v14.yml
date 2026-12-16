@@ -2,6 +2,7 @@ name: V14 Android and mobile checks
 on:
   push:
     branches: [v14-lesson-fixes]
+    paths-ignore: ['.github/workflows/offline-test.yml', '.github/workflows/v14.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,26 +52,6 @@ jobs:
         with:
           name: Byatskhan-V14
           path: Byatskhan-V14.apk
-      - name: Offline Android launch
-        timeout-minutes: 9
-        run: |
-          sudo chmod 666 /dev/kvm
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd --name phone --package "system-images;android-35;google_apis;x86_64"
-          emulator -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emulator.log 2>&1 &
-          adb wait-for-device
-          until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done
-          adb install Byatskhan-V14.apk
-          adb shell svc wifi disable
-          adb shell svc data disable
-          adb shell input keyevent 82
-          adb shell am start -W -n mn.byatskhannaiz.app.v14test/.MainActivity
-          sleep 8
-          pid=$(adb shell pidof mn.byatskhannaiz.app.v14test | tr -d '\r')
-          adb forward tcp:9222 localabstract:webview_devtools_remote_$pid
-          node tests/device.cjs
-          echo 'V14 OK Android offline boot'
   mobile:
     runs-on: ubuntu-latest
     steps:

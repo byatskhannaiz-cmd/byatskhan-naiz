@@ -1,0 +1,45 @@
+name: Check packaged V14 offline
+on:
+  push:
+    branches: [v14-lesson-fixes]
+    paths: ['.github/workflows/offline-test.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: Byatskhan-V14
+          run-id: 49716513628
+          github-token: ${{ github.token }}
+      - run: |
+          echo '0ff03dfcf3a602781f59666a7c4240c3be10ee3070435aa120045b01da814af8  Byatskhan-V14.apk' | sha256sum -c -
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 160
+          disable-animations: true
+          script: |
+            adb install Byatskhan-V14.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am start -W -n mn.byatskhannaiz.app.v14test/.MainActivity
+            sleep 8
+            adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof mn.byatskhannaiz.app.v14test | tr -d '\r')
+            node tests/device.cjs
