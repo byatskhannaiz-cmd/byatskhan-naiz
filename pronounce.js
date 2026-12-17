@@ -178,6 +178,19 @@ function pronSpeak(text,box){
  });
  return false;
 }
+function pronMark(text){
+ var src=String(text||"").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g,"");
+ var parts=src.split(/(\s+)/),html="",i;
+ for(i=0;i<parts.length;i++){
+  var p=parts[i];
+  if(!p) continue;
+  if(/^\s+$/.test(p)){html+=p;continue;}
+  var raw=p.replace(/^[^0-9A-Za-zА-Яа-яЁёӨөҮү]+|[^0-9A-Za-zА-Яа-яЁёӨөҮү]+$/g,"");
+  if(!pronNorm(raw)){html+=p;continue;}
+  html+='<span class="pron-tok">'+p+'</span>';
+ }
+ return html;
+}
 function el(tag,cls){
  var node=document.createElement(tag);
  if(cls) node.className=cls;
@@ -202,7 +215,13 @@ function buildPron(text){
   var unsupported=el("p","pron-note");
   unsupported.setAttribute("role","status");
   unsupported.textContent="Дуугаар шалгах нь Chrome дээр хамгийн сайн ажиллана. Андройд утас эсвэл компьютер дээрээ Chrome нээгээд үзээрэй. Унших дасгал чинь хэвээрээ шүү.";
+  var quietHead=el("div","pron-head");
+  quietHead.setAttribute("data-pron-head","1");
+  var quietSlot=el("div","pron-slot");
+  quietSlot.setAttribute("data-pron-slot","1");
+  box.appendChild(quietHead);
   box.appendChild(unsupported);
+  box.appendChild(quietSlot);
   return box;
  }
  var me={rec:null,listening:false,userStop:false,dead:false,done:false,fatal:"",silence:false,finals:"",interim:"",restarts:0,token:0,arm:0};
@@ -230,18 +249,7 @@ function buildPron(text){
  var note=el("p","pron-note");
  note.hidden=true;
  note.setAttribute("role","status");
- var words=el("div","pron-words");
- words.hidden=true;
- var wordBtns=[];
- tokens.forEach(function(tok){
-  var b=el("button","pron-w");
-  b.type="button";
-  b.textContent=tok.raw;
-  b.setAttribute("aria-label","Үг: "+tok.raw);
-  b.addEventListener("click",function(){openPractice(tok);});
-  words.appendChild(b);
-  wordBtns.push(b);
- });
+ var wordEls=[];
  var summary=el("div","pron-summary");
  summary.hidden=true;
  summary.setAttribute("aria-live","polite");
@@ -267,13 +275,34 @@ function buildPron(text){
  practice.appendChild(pracLead);
  practice.appendChild(big);
  practice.appendChild(again2);
+ var head=el("div","pron-head");
+ head.setAttribute("data-pron-head","1");
+ var slot=el("div","pron-slot");
+ slot.setAttribute("data-pron-slot","1");
+ box.appendChild(head);
  box.appendChild(btn);
  box.appendChild(hint);
  box.appendChild(listen);
  box.appendChild(note);
- box.appendChild(words);
+ box.appendChild(slot);
  box.appendChild(summary);
  box.appendChild(practice);
+ box.useWords=function(nodes,opts){
+  opts=opts||{};
+  var list=[],i;
+  if(!nodes) return false;
+  for(i=0;i<nodes.length;i++) list.push(nodes[i]);
+  if(list.length!==tokens.length) return false;
+  wordEls=list;
+  list.forEach(function(node,ix){
+   node.addEventListener("click",function(){
+    if(typeof opts.practiceWhen==="function"&&!opts.practiceWhen()) return;
+    if(!node.classList.contains("pron-ok")&&!node.classList.contains("pron-retry")) return;
+    openPractice(tokens[ix]);
+   });
+  });
+  return true;
+ };
 
  function showNote(msg){
   note.hidden=false;
@@ -283,12 +312,13 @@ function buildPron(text){
   var heard=pronTokens((me.finals||"")+" "+(me.interim||""));
   var matched=pronAlign(tokens,heard);
   var any=heard.length>0;
-  words.hidden=false;
-  for(var i=0;i<wordBtns.length;i++){
+  for(var i=0;i<wordEls.length;i++){
    var ok=!!matched[i];
    var retry=done&&!ok;
-   wordBtns[i].className="pron-w"+(ok?" ok":(retry?" retry":""));
-   wordBtns[i].setAttribute("aria-label",(ok?"Сайн сонсогдлоо: ":(retry?"Дахин уншъя: ":"Үг: "))+tokens[i].raw);
+   wordEls[i].classList.toggle("pron-ok",ok);
+   wordEls[i].classList.toggle("pron-retry",retry);
+   var label=(ok?"Сайн сонсогдлоо: ":(retry?"Дахин уншъя: ":"Үг: "))+tokens[i].raw;
+   if(wordEls[i].getAttribute("role")==="button") wordEls[i].setAttribute("aria-label",label);
   }
   return {matched:matched,any:any};
  }
@@ -329,6 +359,7 @@ function buildPron(text){
    return;
   }
   sumText.textContent="Сайн байна! Хэдэн үгийг хамтдаа дахин уншъя:";
+  if(wordEls.length===tokens.length) return;
   missed.forEach(function(tok){
    var c=el("button","pron-chip");
    c.type="button";
@@ -404,7 +435,7 @@ function buildPron(text){
  return box;
 }
 
-var api={pronTokens:pronTokens,pronAlign:pronAlign,pronSyllables:pronSyllables,pronClose:pronClose,pronNorm:pronNorm,pronCheck:pronCheck,pronStopAll:pronStopAll};
+var api={pronTokens:pronTokens,pronAlign:pronAlign,pronSyllables:pronSyllables,pronClose:pronClose,pronNorm:pronNorm,pronMark:pronMark,pronCheck:pronCheck,pronStopAll:pronStopAll};
 if(typeof module!=="undefined"&&module.exports) module.exports=api;
-if(root){root.pronCheck=pronCheck;root.pronStopAll=pronStopAll;}
+if(root){root.pronCheck=pronCheck;root.pronMark=pronMark;root.pronStopAll=pronStopAll;}
 })(typeof window!=="undefined"?window:null);

@@ -50,6 +50,8 @@ assert.deepStrictEqual(matchedWords("аав морь","морь аав").length,
 assert.deepStrictEqual(matchedWords("боллоо нар","боллоонар"),["боллоо","нар"]);
 assert.deepStrictEqual(matchedWords("хонь морь","морь"),["морь"]);
 assert.ok(align("хонь","морь").every(function(x){return x===false;}));
+assert.strictEqual((P.pronMark("Өглөө, боллоо! Нар.").match(/pron-tok/g)||[]).length,P.pronTokens("Өглөө, боллоо! Нар.").length);
+assert.strictEqual((P.pronMark("Аав ирлээ. Нар.").match(/pron-tok/g)||[]).length,3);
 
 var src=fs.readFileSync(path.join(__dirname,"pronounce.js"),"utf8");
 assert.ok(!/БУРУУ/.test(src),"no harsh wording");

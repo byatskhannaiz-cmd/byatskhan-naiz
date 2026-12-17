@@ -393,6 +393,12 @@ input,select,textarea{max-width:100%}
 
 /* Reading aloud check. New controls only — existing type sizes stay as they are. */
 .pron-box{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pron-head,.pron-slot{width:100%}
+.pron-head{display:flex;flex-direction:column;align-items:center;gap:12px}
+.w.pron-ok:not(.read),.pron-tok.pron-ok{background:#DCF5E3;color:#17603A;border-radius:8px}
+.w.pron-retry:not(.read),.pron-tok.pron-retry{background:#FFF1BF;color:#6B4A00;border-radius:8px}
+.w.read.pron-ok{box-shadow:inset 0 -4px 0 #17603A}
+.w.read.pron-retry,.w.last.pron-retry{box-shadow:inset 0 -4px 0 #E0A800}
 .pron-hint,.pron-sum,.pron-note{margin:0;text-align:center;font-size:clamp(22px,4.8vw,28px);font-weight:800;line-height:1.45;color:#2c4a7a}
 .pron-note{background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:12px 14px;color:#6B4A00}
 .pron-listen{width:100%;background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:14px;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:800;color:#6B4A00;line-height:1.4}
