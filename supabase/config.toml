@@ -1,0 +1,14 @@
+# QPay functions are called from the public kids app (anon key) and from QPay's
+# callback, which cannot send a Supabase JWT. Each function checks the anon or
+# publishable key itself, except qpay-callback. Merchant secrets stay in
+# Supabase secrets, never in this file.
+project_id = "cialgqnavjtxowxtlvhf"
+
+[functions.qpay-invoice]
+verify_jwt = false
+
+[functions.qpay-check]
+verify_jwt = false
+
+[functions.qpay-callback]
+verify_jwt = false
