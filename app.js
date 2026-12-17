@@ -60,7 +60,7 @@ document.addEventListener("click",function(e){
  }
 },true);
 function mount(nodes){
- if(typeof pronStopAll==="function"){try{pronStopAll();}catch(e){}}
+ if(typeof recStopAll==="function"){try{recStopAll();}catch(e){}}
  var y=window.scrollY||0;
  var previous=app.querySelector(".screen-title");
  var next=nodes.find(function(n){return n&&n.classList&&n.classList.contains("screen-title");});
@@ -245,10 +245,10 @@ function g1MemoryRun(title,items,back,level){
  draw();
 }
 
-/* ---------- reading aloud check (optional; never replaces the exercise) ---------- */
-function readingPron(text){
- if(typeof pronCheck!=="function"||!text) return null;
- try{return pronCheck(text);}catch(e){return null;}
+/* ---------- record and play back (optional; never replaces the exercise) ---------- */
+function readingRec(){
+ if(typeof recBox!=="function") return null;
+ try{return recBox();}catch(e){return null;}
 }
 
 /* ---------- reading ---------- */
@@ -277,14 +277,13 @@ function reading(){
  var chips=h("div",{class:"wordlist"});
  g.words.forEach(function(w,i){var b=h("button",{class:"wchip"+(i===rIdx?" on":""),"aria-label":"Үг: "+w.join(""),onclick:function(){rIdx=i;rHi=null;rJoined=false;reading();}});
   w.forEach(function(p,j){b.appendChild(h("span",{style:"color:"+KID[KID_ORDER[j%KID_ORDER.length]].ink},[(j>0?"·":"")+p]));});chips.appendChild(b);});
- var pronText=(!rJoined&&rHi!==null)?word[rHi]:word.join("");
- var pron=readingPron(pronText);
+ var rec=readingRec();
  var msgEl=h("div",{class:"msg"},[msg]);
  var cardKids;
- if(pron){
-  var slot=pron.querySelector("[data-pron-slot]");
+ if(rec){
+  var slot=rec.querySelector("[data-rec-slot]");
   if(slot){slot.appendChild(tiles);slot.appendChild(msgEl);}
-  cardKids=[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),pron,ctrls,chips];
+  cardKids=[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),rec,ctrls,chips];
  } else cardKids=[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),tiles,msgEl,ctrls,chips];
  var card=h("div",{class:"card"},cardKids);
  mount([top(true),h("h2",{class:"screen-title"},["📖 Үелэж унших"]),weeks,h("div",{class:"week-letters"},[g.title]),card,syllableTables()]);
@@ -684,11 +683,10 @@ function qzRun(cfg){
   } else {
    var vv=d.visFn?d.visFn(it.wrong[Math.min(it.stage,1)].length>0):d.vis;
    var passage=vv?h("div",{class:"hw-vis",html:vv}):null;
-   var rp=d.readText?readingPron(d.readText):null;
+   var rp=d.readText?readingRec():null;
    if(rp){
-    var slot=rp.querySelector("[data-pron-slot]");
+    var slot=rp.querySelector("[data-rec-slot]");
     if(passage&&slot) slot.appendChild(passage);
-    if(passage&&rp.useWords) rp.useWords(passage.querySelectorAll(".pron-tok"));
     kids.push(rp);
    } else if(passage) kids.push(passage);
    if(it.stage>=1&&d.stages[0].done)kids.push(h("div",{class:"chip-done"},["✅ "+d.stages[0].done]));
@@ -790,9 +788,9 @@ function g2ReadText(t){
  function paint(box){var sp=box.querySelectorAll(".w");for(var i=0;i<sp.length;i++){sp[i].classList.toggle("read",i<=last);sp[i].classList.toggle("last",i===last);}var c=document.getElementById("rdCount");if(c)c.textContent="📍 "+(last+1)+" үг";}
  function screen(){
   var passage=wordsBox();
-  var pron=readingPron(t.text);
-  var head=pron&&pron.querySelector("[data-pron-head]");
-  var slot=pron&&pron.querySelector("[data-pron-slot]");
+  var pron=readingRec();
+  var head=pron&&pron.querySelector("[data-rec-head]");
+  var slot=pron&&pron.querySelector("[data-rec-slot]");
   var loose=[];
   function place(node){if(head) head.appendChild(node); else loose.push(node);}
   if(phase==="ready"){
@@ -813,7 +811,6 @@ function g2ReadText(t){
   var kids=loose;
   if(pron){
    if(slot) slot.appendChild(passage); else kids.push(passage);
-   if(pron.useWords) pron.useWords(passage.querySelectorAll(".w"),{practiceWhen:function(){return phase==="ready";}});
    kids.push(pron);
   } else kids.push(passage);
   mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),h("div",{class:"card"},kids),bk("◀ Бусад эх",g2Read)]);
@@ -1581,7 +1578,7 @@ var G3_TEXT_HW={id:"r5",icon:"🐪",title:"Тэмээ",s:["Тэмээ бол г�
      ["Тэмээ хэрхэн дууддаг вэ?",["Буйлж","Майлж","Мөөрч"],[5]],
      ["Яагаад тэмээ олон хоног ус уухгүй явж чаддаг вэ?",["Бөхөндөө өөх хуримтлуулдаг учраас","Говьд амьдардаг учраас","Ачаа зөөдөг учраас"],[2,3]]]};
 function vocabHtml(t){return t.vocab?'<div class="vocab"><b>📚 Үгийн тайлбар</b>'+t.vocab.map(function(v){return '<div class="vrow"><b>'+v[0]+'</b> — '+v[1]+'</div>';}).join('')+'</div>':'';}
-function textHtml(t,hl){return '<div class="rtext3">'+t.s.map(function(x,i){var inner=typeof pronMark==="function"?pronMark(x):x;return '<span class="sn'+(hl&&hl.indexOf(i)>=0?" hl":"")+'">'+inner+'</span>';}).join(" ")+'</div>'+vocabHtml(t);}
+function textHtml(t,hl){return '<div class="rtext3">'+t.s.map(function(x,i){return '<span class="sn'+(hl&&hl.indexOf(i)>=0?" hl":"")+'">'+x+'</span>';}).join(" ")+'</div>'+vocabHtml(t);}
 function readItems(t){
  return t.q.map(function(q){
   var sents=q[2].map(function(i){return t.s[i];}).join(" ");
