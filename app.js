@@ -60,6 +60,7 @@ document.addEventListener("click",function(e){
  }
 },true);
 function mount(nodes){
+ if(typeof pronStopAll==="function"){try{pronStopAll();}catch(e){}}
  var y=window.scrollY||0;
  var previous=app.querySelector(".screen-title");
  var next=nodes.find(function(n){return n&&n.classList&&n.classList.contains("screen-title");});
@@ -244,6 +245,12 @@ function g1MemoryRun(title,items,back,level){
  draw();
 }
 
+/* ---------- reading aloud check (optional; never replaces the exercise) ---------- */
+function readingPron(text){
+ if(typeof pronCheck!=="function"||!text) return null;
+ try{return pronCheck(text);}catch(e){return null;}
+}
+
 /* ---------- reading ---------- */
 var rWeek=0,rIdx=0,rHi=null,rJoined=false;
 function reading(){
@@ -270,7 +277,9 @@ function reading(){
  var chips=h("div",{class:"wordlist"});
  g.words.forEach(function(w,i){var b=h("button",{class:"wchip"+(i===rIdx?" on":""),"aria-label":"Үг: "+w.join(""),onclick:function(){rIdx=i;rHi=null;rJoined=false;reading();}});
   w.forEach(function(p,j){b.appendChild(h("span",{style:"color:"+KID[KID_ORDER[j%KID_ORDER.length]].ink},[(j>0?"·":"")+p]));});chips.appendChild(b);});
- var card=h("div",{class:"card"},[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),tiles,h("div",{class:"msg"},[msg]),ctrls,chips]);
+ var pronText=(!rJoined&&rHi!==null)?word[rHi]:word.join("");
+ var cardKids=[h("div",{class:"counter"},["Үг "+(rIdx+1)+" / "+n]),tiles,h("div",{class:"msg"},[msg]),readingPron(pronText),ctrls,chips];
+ var card=h("div",{class:"card"},cardKids);
  mount([top(true),h("h2",{class:"screen-title"},["📖 Үелэж унших"]),weeks,h("div",{class:"week-letters"},[g.title]),card,syllableTables()]);
 }
 function syllableTable(vowels,rows){
@@ -667,6 +676,7 @@ function qzRun(cfg){
    kids.push(h("div",{class:"ctrls"},[last?btn("ctrl primary","Одоо би өөрөө бодъё 💪",function(){it.walk=-1;it.walked=true;it.stage=0;it.wrong=[[],[]];render();}):btn("ctrl primary","Дараагийн алхам ▶",function(){it.walk++;render();})]));
   } else {
    var vv=d.visFn?d.visFn(it.wrong[Math.min(it.stage,1)].length>0):d.vis;if(vv)kids.push(h("div",{class:"hw-vis",html:vv}));
+   if(d.readText){var rp=readingPron(d.readText);if(rp)kids.push(rp);}
    if(it.stage>=1&&d.stages[0].done)kids.push(h("div",{class:"chip-done"},["✅ "+d.stages[0].done]));
    kids.push(h("div",{class:"msg"},[st.q]));
    var wr=it.wrong[Math.min(it.stage,1)],answers=h("div",{class:"answers"});
@@ -784,6 +794,7 @@ function g2ReadText(t){
    kids.push(wordsBox());
    kids.push(btn("ctrl primary","✅ Дууслаа",function(){freeze();stopTimer();endedBy="btn";phase="mark";screen();},"min-height:76px"));
   }
+  var pron=readingPron(t.text);if(pron)kids.push(pron);
   mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),h("div",{class:"card"},kids),bk("◀ Бусад эх",g2Read)]);
  }
  function freeze(){if(endedBy==="time"&&left<=0){elapsed=60;return;}elapsed=Math.max(1,Math.min(60,Math.round((Date.now()-startAt)/1000)));}
@@ -1553,7 +1564,7 @@ function textHtml(t,hl){return '<div class="rtext3">'+t.s.map(function(x,i){retu
 function readItems(t){
  return t.q.map(function(q){
   var sents=q[2].map(function(i){return t.s[i];}).join(" ");
-  return {visFn:function(on){return textHtml(t,on?q[2]:null);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[1][0],txt:true,hint:"Шар өнгөтэй өгүүлбэрийг дахин уншаарай 👀"}],
+  return {readText:t.s.join(" "),visFn:function(on){return textHtml(t,on?q[2]:null);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[1][0],txt:true,hint:"Шар өнгөтэй өгүүлбэрийг дахин уншаарай 👀"}],
    steps:[{t:"Асуултаа уншъя: «"+q[0]+"»",v:textHtml(t,null)},{t:"Хариу энэ өгүүлбэрт байна: «"+sents+"»",v:textHtml(t,q[2])},{t:"Өгүүлбэрээ асуулттай харьцуулаад, тохирох хариуг сонгоорой 💪",v:textHtml(t,q[2])}]};
  });
 }
@@ -3062,7 +3073,7 @@ var AN_CROSS=[{"q": "Аль нь мах идэштэн бэ?", "opts": ["Чон�
 /* ---------- Ан амьтан (grades 4 & 5) ---------- */
 function anItems(t){
  return t.q.map(function(q){
-  return {visFn:function(){return textHtml(t,null);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[1][0],txt:true,hint:"Дээрх эхийг анхааралтай дахин уншаарай 👀"}],
+  return {readText:t.s.join(" "),visFn:function(){return textHtml(t,null);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[1][0],txt:true,hint:"Дээрх эхийг анхааралтай дахин уншаарай 👀"}],
    steps:[{t:"Асуултаа уншъя: «"+q[0]+"»",v:textHtml(t,null)},{t:"Эхээс хариултыг нь хайж олоорой.",v:textHtml(t,null)},{t:"Олсон хариултаа асуулттай харьцуулаад, тохирох хариуг сонгоорой 💪",v:textHtml(t,null)}]};
  });
 }
@@ -3092,7 +3103,7 @@ var GN_CROSS=[{"q": "Аль нь нуур вэ?", "opts": ["Хэрлэн гол"
 function gnText(t){return '<div class="gn-wrap">'+textHtml(t,null)+'</div>';}
 function gnItems(t){
  return t.q.map(function(q){
-  return {visFn:function(){return gnText(t);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[2],txt:true,hint:"Дээрх эхийг анхааралтай дахин уншаарай 👀"}],
+  return {readText:t.s.join(" "),visFn:function(){return gnText(t);},stages:[{q:q[0],opts:mkOpts(q[1]),ans:q[2],txt:true,hint:"Дээрх эхийг анхааралтай дахин уншаарай 👀"}],
    steps:[{t:"Асуултаа уншъя: «"+q[0]+"»",v:gnText(t)},{t:"Эхээс хариултыг нь хайж олоорой.",v:gnText(t)},{t:"Олсон хариултаа асуулттай харьцуулаад, тохирох хариуг сонгоорой 💪",v:gnText(t)}]};
  });
 }

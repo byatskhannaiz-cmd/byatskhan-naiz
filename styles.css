@@ -390,6 +390,24 @@ input,select,textarea{max-width:100%}
 @media(hover:hover) and (pointer:fine){
  button:hover{filter:brightness(.98)}
 }
+
+/* Reading aloud check. New controls only — existing type sizes stay as they are. */
+.pron-box{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pron-hint,.pron-sum,.pron-note{margin:0;text-align:center;font-size:clamp(22px,4.8vw,28px);font-weight:800;line-height:1.45;color:#2c4a7a}
+.pron-note{background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:12px 14px;color:#6B4A00}
+.pron-listen{width:100%;background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:14px;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:800;color:#6B4A00;line-height:1.4}
+.pron-dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#E0A800;margin-right:8px;vertical-align:middle;animation:pron-pulse 1s ease-in-out infinite}
+@keyframes pron-pulse{50%{transform:scale(1.35);opacity:.65}}
+.ctrl.pron-on{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
+.pron-words,.pron-chips{width:100%;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;align-items:center}
+.pron-words{max-height:340px;overflow:auto;padding:4px}
+.pron-w,.pron-chip{font-family:inherit;font-size:clamp(24px,5.2vw,34px);font-weight:800;line-height:1.3;padding:6px 12px;border-radius:14px;border:3px solid transparent;background:transparent;color:#1F2A44}
+.pron-chip{background:#FFF1BF;border-color:#E0A800;color:#6B4A00;min-height:56px}
+.pron-w.ok{background:#DCF5E3;border-color:#8ED4AE;color:#17603A}
+.pron-w.retry{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
+.pron-summary,.pron-practice{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pron-practice{background:#FFF8EA;border:4px solid #E0A800;border-radius:22px;padding:14px}
+.pron-big{font-size:clamp(40px,10vw,72px);font-weight:800;line-height:1.25;color:#4E2F9E;text-align:center;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
