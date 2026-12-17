@@ -406,3 +406,25 @@ input,select,textarea{max-width:100%}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Grade 2 timed reading: compact side timer. Passage type size is unchanged. */
+.rd-dock{width:100%;display:flex;flex-direction:column;gap:8px}
+.rd-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.rd-count{font-size:22px;font-weight:800;line-height:1.2;color:#1F2A44;white-space:nowrap}
+.rd-meta .rd-done{flex:none;min-height:48px;padding:8px 12px;font-size:18px;border-width:3px;border-radius:18px;white-space:nowrap}
+.rd-stage{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.rd-scroll{flex:1 1 auto;min-width:0;min-height:210px;max-height:min(520px,max(220px,calc(100dvh - 400px)));overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F7FBFF;border-radius:16px;padding:4px 2px 10px;scrollbar-width:none}
+.rd-scroll::-webkit-scrollbar{width:0;height:0}
+@media(min-width:700px){
+ .rd-scroll{scrollbar-width:thin}
+ .rd-scroll::-webkit-scrollbar{width:10px}
+}
+.rd-rail{flex:0 0 52px;width:52px}
+.rd-pill{position:sticky;top:8px;width:52px;height:146px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 2px 8px;border-radius:20px;background:#fff;border:2px solid #B7D4FF;box-shadow:0 3px 0 rgba(59,130,246,.16)}
+.rd-time{display:flex;flex-direction:column;align-items:center;line-height:1}
+.rd-ico{font-size:15px;line-height:1}
+.rd-num{font-size:26px;font-weight:800;line-height:1;color:#12478F}
+.rd-track{width:14px;height:90px;flex:none;border-radius:999px;background:#E4ECF7;position:relative;overflow:hidden}
+.rd-fill{position:absolute;top:0;left:0;right:0;height:0;border-radius:999px;background:#3B82F6}
+.rd-fill.warm{background:#E8A33A}
+.rd-pill.warm{border-color:#F0C36A;box-shadow:0 3px 0 rgba(232,163,58,.28)}
