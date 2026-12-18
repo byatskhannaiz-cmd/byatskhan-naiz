@@ -297,7 +297,8 @@ body.pw-open{overflow:hidden}
 .pw-head{font-size:clamp(20px,4vw,24px);font-weight:700;text-align:center;color:#2c4a7a;margin:0 0 14px}
 .pw-status{background:#DCF5E3;border:3px solid #34A36A;color:#17603A;border-radius:16px;padding:10px 14px;font-size:22px;font-weight:700;margin-bottom:14px;text-align:center}
 .plans{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
-.plan{position:relative;border:4px solid #3B82F6;background:#DCEBFF;border-radius:20px;padding:12px 16px;text-align:center}
+.plans .plan{position:relative;width:100%;font-family:inherit;border:4px solid #3B82F6;background:#DCEBFF;border-radius:20px;padding:12px 16px;text-align:center}
+.plan.on{box-shadow:0 0 0 4px #12478F}
 .plan.best{border-color:#E0A800;background:#FFF1BF}
 .plan-flag{font-size:20px;font-weight:800;color:#6B4A00;margin-bottom:2px}
 .plan-name{font-size:26px;font-weight:800;color:#12478F}
@@ -334,6 +335,15 @@ body.pw-open{overflow:hidden}
 .qp-img{display:block;width:min(300px,100%);height:auto;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#fff;padding:12px;box-sizing:border-box}
 .qp-label{font-size:22px;font-weight:800;color:#1F2A44;margin-top:8px}
 .qp-empty{font-size:22px;font-weight:800;color:#2c4a7a;padding:36px 10px;border:3px dashed #9CC3FF;border-radius:16px;background:#F4F8FF}
+.qp-sandbox{background:#FFF1BF;border:3px dashed #E0A800;color:#6B4A00;border-radius:16px;padding:10px 12px;font-size:18px;font-weight:800;margin:0 0 10px}
+.qr-text{font-size:14px;line-height:1.35;word-break:break-all;background:#fff;border:2px dashed #E0A800;border-radius:12px;padding:8px;margin-top:8px;font-weight:700;color:#1F2A44}
+.bank-title{font-size:22px;font-weight:800;color:#12478F;margin:12px 0 6px}
+.bank-list{display:flex;flex-direction:column;gap:8px}
+.bank-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;text-decoration:none;background:#fff;border:3px solid #12478F;color:#12478F;border-radius:16px;padding:8px 12px;min-height:64px;font-size:20px;font-weight:800}
+.bank-btn img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.pay-fallback{margin-top:12px;font-size:20px;font-weight:800;color:#12478F}
+.pay-fallback summary{cursor:pointer;padding:8px 0}
+.pay-fallback-body{margin-top:8px}
 .qr-prev{background:#fff;border:3px dashed #9CC3FF;border-radius:16px;padding:12px;margin:8px 0;text-align:center;font-size:20px;font-weight:700;color:#2c4a7a}
 .qr-prev img{display:block;width:min(260px,100%);height:auto;margin:0 auto;image-rendering:pixelated;background:#fff;padding:10px;box-sizing:border-box}
 textarea.code-input{resize:vertical;font-size:22px;letter-spacing:0}
