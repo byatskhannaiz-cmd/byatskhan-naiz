@@ -1222,7 +1222,9 @@ var G2_MATH=[
  {id:"m_sub",icon:"➖",title:"100 дотор хасах",color:"pink",intro:"Ганц нь хүрэлцэхгүй бол нэг аравыг задална: 1 арав = 10 ганц.",
   example:function(){return mkSub2(42,7);},items:function(){return pairsItems([[53,7],[81,5],[64,8],[90,4],[72,35],[85,29]],mkSub2);}},
  {id:"m_word",icon:"🐑",title:"Бодлого",color:"yellow",intro:"Бодлогыг алхам алхмаар бодно: мэдэгдэж байгаа, асуулт, үйлдэл, бодолт, хариу.",
-  example:function(){return mkWord2(WP_M[0]);},items:function(){return WP_M.slice(1).map(mkWord2);}}
+  example:function(){return mkWord2(WP_M[0]);},items:function(){return WP_M.slice(1).map(mkWord2);}},
+ {id:"m_expr",icon:"🧮",title:"Илэрхийлэл",color:"purple",open:function(){exprMenu("expr");},badge:function(){return BNExpr.menuBadge("expr",function(k){return g2.badge[k]||0;});}},
+ {id:"m_eq",icon:"⚖️",title:"Тэгшитгэл",color:"green",open:function(){exprMenu("eq");},badge:function(){return BNExpr.menuBadge("eq",function(k){return g2.badge[k]||0;});}}
 ];
 var G2_HW=[
  {id:"h_add",icon:"➕",title:"100 дотор нэмэх",color:"blue",intro:"Тойрон гарч нэмнэ: ганцуудыг нэмээд 10 болбол арав болгоно.",
@@ -1241,7 +1243,9 @@ var G2_HW=[
 ];
 function g2TopicMenu(list,title,icon,backFn){
  var gated=!hasAccess()&&FREE_MATH_LISTS().indexOf(list)>=0;
- var btns=list.map(function(t,ti){var b=g2.badge[t.id]||0,lk=gated&&ti>=2;return h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){if(lk){openPaywall();return;}g2TopicScreen(list,t,title,icon,backFn);}},[h("span",{},[(lk?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[lk?"🔒 Бүтэн эрх":"⭐ "+b+" / "+(t.n||6)])]);});
+ var btns=list.map(function(t,ti){var b=g2.badge[t.id]||0,lk=gated&&ti>=2;
+  var badge=lk?"🔒 Бүтэн эрх":(t.badge?t.badge():"⭐ "+b+" / "+(t.n||6));
+  return h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){if(lk){openPaywall();return;}if(t.open){t.open();return;}g2TopicScreen(list,t,title,icon,backFn);}},[h("span",{},[(lk?"🔒 ":"")+t.icon+" "+t.title]),h("span",{class:"hw-badge"},[badge])]);});
  mount([top(true),h("h2",{class:"screen-title"},[icon+" "+title]),h("p",{class:"sub"},["Эхлээд жишээг хамт үзнэ. Дараа нь чи өөрөө бодно!"]),h("div",{class:"big-menu"},btns),bk("◀ Буцах",backFn)]);
 }
 function g2TopicScreen(list,t,title,icon,backFn){
@@ -1261,6 +1265,121 @@ function g2Pr(list,t,title,icon,backFn){
 }
 function g2Math(){g2TopicMenu(G2_MATH,"Тоо бодох","🔢",home2);}
 function g2Hw(){g2TopicMenu(G2_HW,"Даалгавар","🎒",home2);}
+
+/* ---------- Илэрхийлэл ба тэгшитгэл ---------- */
+function exprRuleBox(lines,note){
+ var box=h("div",{class:"expr-rule"});
+ lines.forEach(function(ln){box.appendChild(h("div",{class:"er "+ln.cls+(ln.on?" on":"")},[ln.text]));});
+ if(note) box.appendChild(h("div",{class:"expr-note"},[note]));
+ return box;
+}
+function exprChunks(chunks){
+ var box=h("div",{class:"hw-eq expr-eq"});
+ (chunks||[]).forEach(function(c){box.appendChild(h("span",{class:c.hot?"expr-hot":""},[c.s]));});
+ return box;
+}
+function exprMenu(kind){
+ var title=kind==="expr"?"Илэрхийлэл":"Тэгшитгэл";
+ var icon=kind==="expr"?"🧮":"⚖️";
+ var intro=kind==="expr"?"Гурван түвшин. Эхлээд өнгөт дүрмээ хар. Дараа нь шарласан хэсгээс бод.":"x бол мэдэгдэхгүй тоо. Гурван түвшингээр олж суръя.";
+ var btns=[1,2,3].map(function(level){
+  var meta=BNExpr.meta(kind,level),b=g2.badge[BNExpr.badgeKey(kind,level)]||0;
+  return h("button",{class:"menu-btn hw-btn c-"+meta.color,onclick:function(){exprLevel(kind,level);}},[h("span",{},[meta.icon+" "+meta.title]),h("span",{class:"hw-badge"},["⭐ "+b+" / 6"])]);
+ });
+ mount([top(true),h("h2",{class:"screen-title"},[icon+" "+title]),h("p",{class:"sub"},[intro]),h("div",{class:"big-menu"},btns),bk("◀ Тоо бодох",g2Math)]);
+}
+function exprLevel(kind,level){
+ var meta=BNExpr.meta(kind,level),key=BNExpr.badgeKey(kind,level),b=g2.badge[key]||0;
+ mount([top(true),h("h2",{class:"screen-title"},[meta.icon+" "+meta.title]),
+  h("div",{class:"card"},[exprRuleBox(meta.rules,meta.note)]),
+  h("div",{class:"big-menu"},[
+   btn("menu-btn hw-btn c-"+meta.color,"💡 Жишээгээр сурья",function(){exprLesson(kind,level);}),
+   btn("menu-btn hw-btn c-orange","✍️ Одоо чи бод",function(){exprSession(kind,level);})
+  ]),
+  h("p",{class:"sub"},["⭐ "+b+" / 6"]),
+  bk("◀ Түвшин",function(){exprMenu(kind);})]);
+}
+function exprLesson(kind,level){
+ var sample=kind==="expr"?BNExpr.exprFixed(level)[0]:BNExpr.eqFixed(level)[0];
+ var meta=BNExpr.meta(kind,level,sample);
+ var steps=sample.steps.map(function(s){return {t:s.t,chunks:s.chunks};});
+ var last=sample.steps[sample.steps.length-1];
+ var doneText=(last.chunks||sample.chunks).map(function(c){return String(c.s).replace("= ?","= "+sample.answer);}).join("");
+ steps.push({t:"Хариу: "+sample.answer+" ✅",chunks:[{s:doneText,hot:true}],reveal:true});
+ var k=-1;
+ function draw(){
+  var chunks=k<0?sample.chunks:steps[k].chunks;
+  var kids=[exprRuleBox(meta.rules,meta.note),exprChunks(chunks)];
+  if(k>=0) kids.push(stepList(steps,k));
+  var bs=[];
+  if(k<steps.length-1) bs.push(btn("ctrl primary","Дараагийн алхам ▶",function(){k++;draw();}));
+  else{
+   kids.push(h("div",{class:"feedback fb-ok pop"},["Чи ойлголоо! 🎉"]));
+   bs.push(btn("ctrl primary","✍️ Одоо чи бод",function(){exprSession(kind,level);}));
+   bs.push(btn("ctrl","🔁 Дахин үзэх",function(){k=-1;draw();}));
+  }
+  if(k>=0) kids.push(h("div",{class:"counter"},["Алхам "+(k+1)+" / "+steps.length]));
+  kids.push(h("div",{class:"ctrls"},bs));
+  mount([top(true),h("h2",{class:"screen-title"},["💡 Жишээ · "+meta.title]),h("div",{class:"card"},kids),bk("◀ Буцах",function(){exprLevel(kind,level);})]);
+ }
+ draw();
+}
+function exprSession(kind,level){
+ var problems=BNExpr.roundProblems(kind,level,Math.random,6);
+ var S={idx:0,items:problems.map(function(p){return {p:p,opts:BNExpr.choiceOpts(p.answer,Math.random),wrong:[],step:-1,solved:false,perfect:true};})};
+ function render(){
+  if(S.idx>=S.items.length) return fin();
+  var it=S.items[S.idx],p=it.p,meta=BNExpr.meta(kind,level,p);
+  var prog=h("div",{class:"progress"});
+  S.items.forEach(function(x,i){prog.appendChild(h("span",{class:x.solved?"on":(i===S.idx?"cur":"")},["⭐"]));});
+  var shown=it.step<0?p.chunks:p.steps[it.step].chunks;
+  var kids=[exprRuleBox(meta.rules,meta.note),exprChunks(shown)];
+  if(it.step>=0) kids.push(stepList(p.steps,it.step));
+  if(!it.solved&&it.step<p.steps.length-1) kids.push(btn("ctrl primary",it.step<0?"💡 Бодох алхам":"Дараагийн алхам ▶",function(){it.perfect=false;it.step++;render();}));
+  kids.push(h("div",{class:"msg"},[meta.ask]));
+  var answers=h("div",{class:"answers"});
+  it.opts.forEach(function(o,i){
+   var isW=it.wrong.indexOf(o)>=0,isR=it.solved&&o===p.answer;
+   var b=h("button",{class:"ans"+(isW?" wrong":"")+(isR?" right":""),"aria-label":"Хариу "+o,style:toneStyle(KID_ORDER[(i+1)%KID_ORDER.length]),onclick:function(){exprTap(o);}},[String(o)]);
+   if(it.solved||isW) b.disabled=true;
+   answers.appendChild(b);
+  });
+  kids.push(answers);
+  if(it.solved) kids.push(h("div",{class:"feedback fb-ok pop"},["Мундаг байна! 🌟"]));
+  else if(it.wrong.length) kids.push(h("div",{class:"feedback fb-no pop"},[h("span",{class:"big"},["Дахиад нэг бодоод үзээрэй!"])]));
+  else kids.push(h("div",{class:"feedback"},["Шарласан хэсгийг эхлээд бод."]));
+  if(it.solved&&p.kind==="eq") kids.push(h("div",{class:"expr-check"},[BNExpr.checkText(p)]));
+  if(it.solved) kids.push(btn("ctrl primary",S.idx===S.items.length-1?"Дуусгах 🏁":"Дараагийн ▶",function(){S.idx++;render();}));
+  mount([top(true),h("h2",{class:"screen-title"},[meta.icon+" "+meta.title]),h("div",{class:"counter",style:"text-align:center;margin-bottom:8px"},["Даалгавар "+(S.idx+1)+" / "+S.items.length]),prog,h("div",{class:"card",style:"margin-top:10px"},kids),bk("◀ Буцах",function(){exprLevel(kind,level);})]);
+  var focus=document.querySelector(it.solved?".expr-check, .fb-ok":it.wrong.length?".steps":"");
+  if(focus&&focus.scrollIntoView) focus.scrollIntoView({block:"center",behavior:"instant"});
+ }
+ function exprTap(v){
+  var it=S.items[S.idx],p=it.p;
+  if(it.solved) return;
+  if(v===p.answer){it.solved=true;if(it.perfect)addStars(1);render();confetti();}
+  else{
+   it.perfect=false;
+   if(it.wrong.indexOf(v)<0) it.wrong.push(v);
+   if(it.step<0) it.step=0;
+   render();
+  }
+ }
+ function fin(){
+  var n=S.items.length,good=S.items.filter(function(x){return x.perfect;}).length;
+  setBadge(BNExpr.badgeKey(kind,level),good);
+  var cup=earnTrophy("expr:"+kind+":"+level,n>0&&S.items.every(function(x){return x.solved;}));
+  var kids=[h("div",{class:"trophy"},[cup?"🏆":"🌟"]),h("h2",{},["Чи чадлаа! 🎉"]),
+   h("p",{},["Нэг оролдоод зөв хийсэн: ⭐ "+good+" / "+n]),
+   h("p",{},[good===n?"Ёстой гоё! Бүгдийг өөрөө бодлоо!":"Сайн байна! Дахин хийвэл бүр сайн болно."]),
+   btn("ctrl primary","🔁 Дахин хийх",function(){exprSession(kind,level);}),
+   btn("ctrl","◀ Түвшин",function(){exprLevel(kind,level);}),
+   btn("ctrl","🏠 Нүүр",home)];
+  mount([top(true),h("div",{class:"card finish"},kids)]);
+  confetti();
+ }
+ render();
+}
 
 /* ---------- e. Хүрд цээжлэх ---------- */
 var MT_NUMS=[2,3,4,5,10];
