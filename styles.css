@@ -391,27 +391,43 @@ input,select,textarea{max-width:100%}
  button:hover{filter:brightness(.98)}
 }
 
-/* Reading aloud check. New controls only — existing type sizes stay as they are. */
-.pron-box{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
-.pron-hint,.pron-sum,.pron-note{margin:0;text-align:center;font-size:clamp(22px,4.8vw,28px);font-weight:800;line-height:1.45;color:#2c4a7a}
-.pron-note{background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:12px 14px;color:#6B4A00}
-.pron-listen{width:100%;background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:14px;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:800;color:#6B4A00;line-height:1.4}
-.pron-dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#E0A800;margin-right:8px;vertical-align:middle;animation:pron-pulse 1s ease-in-out infinite}
-@keyframes pron-pulse{50%{transform:scale(1.35);opacity:.65}}
-.ctrl.pron-on{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
-.pron-words,.pron-chips{width:100%;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;align-items:center}
-.pron-words{max-height:340px;overflow:auto;padding:4px}
-.pron-w,.pron-chip{font-family:inherit;font-size:clamp(24px,5.2vw,34px);font-weight:800;line-height:1.3;padding:6px 12px;border-radius:14px;border:3px solid transparent;background:transparent;color:#1F2A44}
-.pron-chip{background:#FFF1BF;border-color:#E0A800;color:#6B4A00;min-height:56px}
-.pron-w.ok{background:#DCF5E3;border-color:#8ED4AE;color:#17603A}
-.pron-w.retry{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
-.pron-summary,.pron-practice{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
-.pron-practice{background:#FFF8EA;border:4px solid #E0A800;border-radius:22px;padding:14px}
-.pron-big{font-size:clamp(40px,10vw,72px);font-weight:800;line-height:1.25;color:#4E2F9E;text-align:center;overflow-wrap:anywhere}
+/* Record and play back. New controls only — existing type sizes stay as they are. */
+.rec-box{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rec-head,.rec-slot{width:100%}
+.rec-head{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rec-ctrls{margin:0}
+.rec-live,.rec-praise,.rec-note{margin:0;text-align:center;font-size:clamp(22px,4.8vw,28px);font-weight:800;line-height:1.45;color:#2c4a7a}
+.rec-note{background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:12px 14px;color:#6B4A00}
+.rec-live{width:100%;background:#FFF1BF;border:4px solid #E0A800;border-radius:18px;padding:14px;color:#6B4A00}
+.rec-dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#E0A800;margin-right:8px;vertical-align:middle;animation:rec-pulse 1s ease-in-out infinite}
+@keyframes rec-pulse{50%{transform:scale(1.35);opacity:.65}}
+.ctrl.rec-on{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Grade 2 timed reading: compact side timer. Passage type size is unchanged. */
+.rd-dock{width:100%;display:flex;flex-direction:column;gap:8px}
+.rd-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.rd-count{font-size:22px;font-weight:800;line-height:1.2;color:#1F2A44;white-space:nowrap}
+.rd-meta .rd-done{flex:none;min-height:48px;padding:8px 12px;font-size:18px;border-width:3px;border-radius:18px;white-space:nowrap}
+.rd-stage{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.rd-scroll{flex:1 1 auto;min-width:0;min-height:210px;max-height:min(520px,max(220px,calc(100dvh - 400px)));overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F7FBFF;border-radius:16px;padding:4px 2px 10px;scrollbar-width:none}
+.rd-scroll::-webkit-scrollbar{width:0;height:0}
+@media(min-width:700px){
+ .rd-scroll{scrollbar-width:thin}
+ .rd-scroll::-webkit-scrollbar{width:10px}
+}
+.rd-rail{flex:0 0 52px;width:52px}
+.rd-pill{position:sticky;top:8px;width:52px;height:146px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 2px 8px;border-radius:20px;background:#fff;border:2px solid #B7D4FF;box-shadow:0 3px 0 rgba(59,130,246,.16)}
+.rd-time{display:flex;flex-direction:column;align-items:center;line-height:1}
+.rd-ico{font-size:15px;line-height:1}
+.rd-num{font-size:26px;font-weight:800;line-height:1;color:#12478F}
+.rd-track{width:14px;height:90px;flex:none;border-radius:999px;background:#E4ECF7;position:relative;overflow:hidden}
+.rd-fill{position:absolute;top:0;left:0;right:0;height:0;border-radius:999px;background:#3B82F6}
+.rd-fill.warm{background:#E8A33A}
+.rd-pill.warm{border-color:#F0C36A;box-shadow:0 3px 0 rgba(232,163,58,.28)}
 
 /* grade 2 expressions and equations */
 .expr-rule{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left}
