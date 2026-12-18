@@ -39,7 +39,14 @@ function addStars(n){var g=starGrade();if(!g)return;var total=gradeStars(g)+n;sa
 /* ---------- helpers ---------- */
 var app=document.getElementById("app");
 var timerId=null;
+var rdAnim=0;
+var rdSession=0;
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function stopReadChrome(){
+ rdSession++;
+ if(rdAnim){cancelAnimationFrame(rdAnim);rdAnim=0;}
+ document.body.classList.remove("rd-timing");
+}
 function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else if(k==="html")e.innerHTML=attrs[k];else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]);else if(k==="style")e.setAttribute("style",attrs[k]);else e.setAttribute(k,attrs[k]);}
  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c);});return e;}
 function top(withHome,allGrades){
@@ -76,7 +83,7 @@ function mount(nodes){
    nodes=nodes.filter(function(n){return n!==back;});
   }
  }
- g2StopSpeech();stopTimer();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});
+ g2StopSpeech();stopTimer();stopReadChrome();app.innerHTML="";nodes.forEach(function(n){if(n)app.appendChild(n);});
  var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
  window.scrollTo({top:keep?Math.min(y,max):0,left:0,behavior:"instant"});
 }
@@ -803,23 +810,63 @@ function g2ReadText(t){
     place(btn("ctrl primary","📊 Дүн харах",function(){finish(false);},"min-height:76px"));
    } else place(h("div",{class:"msg"},["Үгээ дарахаар дүн гарна 🙂"]));
   } else {
-   place(h("div",{class:"timer-row"},[h("span",{id:"rdTime"},["⏱ "+left]),h("span",{id:"rdCount"},["📍 "+(last+1)+" үг"])]));
-   place(h("div",{class:"bar"},[h("div",{id:"rdBar",style:"width:"+(left/60*100)+"%"})]));
-   place(h("div",{class:"msg",id:"rdMsg"},[phase==="run"?"Чангаар унш! Хаана хүрснээ товшоорой 👆":"Хугацаа дууслаа! ⏰ Сүүлд уншсан үгээ товш."]));
-   place(btn("ctrl primary","✅ Дууслаа",function(){freeze();stopTimer();endedBy="btn";phase="mark";screen();},"min-height:76px"));
+   place(h("div",{class:"msg",id:"rdMsg"},["Чангаар унш! Хаана хүрснээ товшоорой 👆"]));
   }
   var kids=loose;
+  var passageHost=passage;
+  if(phase==="run"){
+   var used=Math.max(0,Math.min(60,startAt?(Date.now()-startAt)/1000:0));
+   var warm=60-used<=10;
+   var scroll=h("div",{class:"rd-scroll"},[passage]);
+   var fill=h("div",{id:"rdBar",class:"rd-fill"+(warm?" warm":""),style:"height:"+(used/60*100)+"%" });
+   var pill=h("div",{id:"rdPill",class:"rd-pill"+(warm?" warm":""),role:"timer","aria-label":"Үлдсэн хугацаа "+left+" секунд"},[
+    h("span",{class:"rd-time"},[h("span",{class:"rd-ico","aria-hidden":"true"},["⏱"]),h("span",{id:"rdTime",class:"rd-num"},[String(left)])]),
+    h("div",{class:"rd-track","aria-hidden":"true"},[fill])
+   ]);
+   passageHost=h("div",{class:"rd-dock"},[
+    h("div",{class:"rd-meta"},[
+     h("span",{id:"rdCount",class:"rd-count"},["📍 "+(last+1)+" үг"]),
+     btn("ctrl primary rd-done","✅ Дууслаа",function(){freeze();stopTimer();endedBy="btn";phase="mark";screen();})
+    ]),
+    h("div",{class:"rd-stage"},[scroll,h("div",{class:"rd-rail"},[pill])])
+   ]);
+  }
   if(pron){
-   if(slot) slot.appendChild(passage); else kids.push(passage);
+   if(slot) slot.appendChild(passageHost); else kids.push(passageHost);
    kids.push(pron);
-  } else kids.push(passage);
-  mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),h("div",{class:"card"},kids),bk("◀ Бусад эх",g2Read)]);
+  } else kids.push(passageHost);
+  mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),h("div",{class:"card"+(phase==="run"?" rd-live":"")},kids),bk("◀ Бусад эх",g2Read)]);
+  if(phase==="run") document.body.classList.add("rd-timing");
  }
  function freeze(){if(endedBy==="time"&&left<=0){elapsed=60;return;}elapsed=Math.max(1,Math.min(60,Math.round((Date.now()-startAt)/1000)));}
+ function paintReadBar(){
+  var session=rdSession;
+  function frame(){
+   if(session!==rdSession||phase!=="run") return;
+   var b=document.getElementById("rdBar");
+   if(!b) return;
+   var used=Math.max(0,Math.min(60,(Date.now()-startAt)/1000));
+   var shown=Math.max(0,Math.ceil(60-used-1e-6));
+   if(used>=60) shown=0;
+   b.style.height=(used/60*100)+"%";
+   var warm=shown<=10;
+   b.classList.toggle("warm",warm);
+   var pill=document.getElementById("rdPill");
+   if(pill)pill.classList.toggle("warm",warm);
+   rdAnim=requestAnimationFrame(frame);
+  }
+  rdAnim=requestAnimationFrame(frame);
+ }
  function run(){
   screen();
-  timerId=setInterval(function(){left--;var a=document.getElementById("rdTime"),b=document.getElementById("rdBar");if(a)a.textContent="⏱ "+Math.max(left,0);if(b)b.style.width=Math.max(0,left/60*100)+"%";
+  timerId=setInterval(function(){left--;
+   var shown=Math.max(left,0);
+   var a=document.getElementById("rdTime");
+   var pill=document.getElementById("rdPill");
+   if(a)a.textContent=String(shown);
+   if(pill)pill.setAttribute("aria-label","Үлдсэн хугацаа "+shown+" секунд");
    if(left<=0){stopTimer();elapsed=60;endedBy="time";phase="mark";screen();}},1000);
+  paintReadBar();
  }
  function finish(all){
   phase="result";var n=last+1,prev=g2.read[t.id]||0,msg;
