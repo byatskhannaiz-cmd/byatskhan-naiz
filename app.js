@@ -253,9 +253,9 @@ function g1MemoryRun(title,items,back,level){
 }
 
 /* ---------- record and play back (optional; never replaces the exercise) ---------- */
-function readingRec(){
+function readingRec(opts){
  if(typeof recBox!=="function") return null;
- try{return recBox();}catch(e){return null;}
+ try{return recBox(opts);}catch(e){return null;}
 }
 
 /* ---------- reading ---------- */
@@ -651,7 +651,8 @@ function gradePicker(){
    btn("menu-btn c-orange","2️⃣ 2-р анги",function(){save("bn_grade",2);home2();}),
    btn("menu-btn c-green","3️⃣ 3-р анги",function(){save("bn_grade",3);home3();}),
    btn("menu-btn c-purple","4️⃣ 4-р анги",function(){save("bn_grade",4);home4();}),
-   btn("menu-btn c-pink","5️⃣ 5-р анги",function(){save("bn_grade",5);home5();})])]);
+   btn("menu-btn c-pink","5️⃣ 5-р анги",function(){save("bn_grade",5);home5();})]),
+  h("p",{class:"legal-links"},[h("a",{href:"./privacy.html"},["🔒 Нууцлалын бодлого"])," · ",h("a",{href:"./terms.html"},["Үйлчилгээний нөхцөл"])])]);
 }
 function home(){var g=load("bn_grade",0);if(g===5)home5();else if(g===4)home4();else if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
 function home2(){
@@ -795,7 +796,7 @@ function g2ReadText(t){
  function paint(box){var sp=box.querySelectorAll(".w");for(var i=0;i<sp.length;i++){sp[i].classList.toggle("read",i<=last);sp[i].classList.toggle("last",i===last);}var c=document.getElementById("rdCount");if(c)c.textContent="📍 "+(last+1)+" үг";}
  function screen(){
   var passage=wordsBox();
-  var pron=readingRec();
+  var pron=readingRec(phase==="run"?{compact:true}:null);
   var head=pron&&pron.querySelector("[data-rec-head]");
   var slot=pron&&pron.querySelector("[data-rec-slot]");
   var loose=[];
@@ -823,13 +824,31 @@ function g2ReadText(t){
     h("span",{class:"rd-time"},[h("span",{class:"rd-ico","aria-hidden":"true"},["⏱"]),h("span",{id:"rdTime",class:"rd-num"},[String(left)])]),
     h("div",{class:"rd-track","aria-hidden":"true"},[fill])
    ]);
+   /* Slim side column: timer pill, then ✅ Дууслаа, then one smart voice button. */
+   var side=h("div",{class:"rd-side"},[pill]);
+   var doneBtn=btn("ctrl primary rd-done","",function(){freeze();stopTimer();endedBy="btn";phase="mark";screen();});
+   doneBtn.setAttribute("aria-label","✅ Дууслаа");
+   doneBtn.appendChild(h("span",{class:"rd-done-ico","aria-hidden":"true"},["✅"]));
+   doneBtn.appendChild(h("span",{class:"rd-done-txt"},["Дууслаа"]));
+   side.appendChild(doneBtn);
+   if(pron){
+    var rc=pron.querySelector(".rec-ctrls");
+    if(rc) side.appendChild(rc);
+    /* Status notes stay in the recorder box; hide the long unsupported note in the slim run layout. */
+    if(!rc){var un=pron.querySelector(".rec-note");if(un)un.hidden=true;}
+   }
    passageHost=h("div",{class:"rd-dock"},[
     h("div",{class:"rd-meta"},[
-     h("span",{id:"rdCount",class:"rd-count"},["📍 "+(last+1)+" үг"]),
-     btn("ctrl primary rd-done","✅ Дууслаа",function(){freeze();stopTimer();endedBy="btn";phase="mark";screen();})
+     h("span",{id:"rdCount",class:"rd-count"},["📍 "+(last+1)+" үг"])
     ]),
-    h("div",{class:"rd-stage"},[scroll,h("div",{class:"rd-rail"},[pill])])
+    h("div",{class:"rd-stage"},[scroll,h("div",{class:"rd-rail"},[side])])
    ]);
+  }
+  if(pron&&phase!=="run"){
+   /* Before the start and on the "where did you stop" step keep the screen calm: no voice buttons. */
+   [".rec-ctrls",".rec-help",".rec-live",".rec-praise",".rec-note"].forEach(function(sel){
+    var n=pron.querySelector(sel); if(n) n.hidden=true;
+   });
   }
   if(pron){
    if(slot) slot.appendChild(passageHost); else kids.push(passageHost);
@@ -3386,30 +3405,192 @@ function mergePay(info){
  return o;
 }
 function safeImg(u){return typeof u==="string"&&(/^(data:image\/(png|jpeg|webp|gif);base64,|https:\/\/)/.test(u));}
+/* Дансаар төлөх (QPay ажиллаж эхлэх хүртэл). Хуучин QPay QR зураг, зааврыг энд харуулахгүй. */
+var BANK_TRANSFER={bank:"Хаан банк",account:"5513122034",holder:"Түмэн эрдмийн төгөл ХХК"};
+var FB_PAGE_MSG="https://www.facebook.com/messages/t/61597380578090/";
 function renderPay(box,info){
- var p=mergePay(info);box.innerHTML="";
- box.appendChild(h("div",{class:"qp-brand"},["🐑 "+p.merchant_name]));
- var qbox=h("div",{class:"qp-box"});
- if(safeImg(p.qr_image)){
-  qbox.appendChild(h("img",{class:"qp-img",src:p.qr_image,alt:p.merchant_name+" — QPay QR"}));
-  qbox.appendChild(h("div",{class:"qp-label"},[p.merchant_name+" — QPay QR"]));
- } else {
-  qbox.appendChild(h("div",{class:"qp-empty"},["📷 QPay QR код тун удахгүй орно"]));
- }
- box.appendChild(qbox);
- if(p.instructions)box.appendChild(h("div",{class:"pay-note"},[p.instructions]));
- if(p.contact_channel)box.appendChild(h("div",{class:"pay-row"},["💬 Холбоо барих: ",h("b",{},[p.contact_channel])]));
+ box.innerHTML="";
+ var cp=h("button",{class:"ctrl copy-btn bank-copy",type:"button","aria-label":"Дансны дугаар хуулах"},["📋 Хуулах"]);
+ cp.addEventListener("click",function(){
+  copyText(BANK_TRANSFER.account,function(ok){
+   cp.textContent=ok?"✅ Хуулсан":"Гараар хуулна уу";
+   setTimeout(function(){cp.textContent="📋 Хуулах";},1800);
+  });
+ });
+ box.appendChild(h("div",{class:"bank-box"},[
+  h("div",{class:"pay-row"},["🏦 Банк: ",h("b",{},[BANK_TRANSFER.bank])]),
+  h("div",{class:"pay-row bank-acc"},[h("span",{},["Данс: ",h("b",{class:"bank-num"},[BANK_TRANSFER.account])]),cp]),
+  h("div",{class:"pay-row"},["Хүлээн авагч: ",h("b",{},[BANK_TRANSFER.holder])]),
+  h("div",{class:"pay-row"},["Гүйлгээний утга: ",h("b",{},["өөрийн утасны дугаар"])])
+ ]));
+ box.appendChild(h("ol",{class:"pw-steps bank-steps"},[
+  h("li",{},["Дээрх багцаас нэгийг сонгоод, түүний үнийг дансанд шилжүүлнэ."]),
+  h("li",{},["Гүйлгээний утга дээр өөрийн утасны дугаараа бичнэ."]),
+  h("li",{},["Төлсний дараа Facebook хуудас «Бяцхан найз апп» руу мессеж бичээд код аваарай."])
+ ]));
+ box.appendChild(h("a",{class:"ctrl fb-msg",href:FB_PAGE_MSG,target:"_blank",rel:"noopener"},["💬 Facebook хуудас руу мессеж бичих"]));
 }
-function closePaywall(){var o=document.getElementById("pwOverlay");if(o)o.parentNode.removeChild(o);document.body.classList.remove("pw-open");}
+/* ---------- QPay-ээр төлөх (production V2, сервер талд) ---------- */
+var SB_FN_KEY="sb_publishable_M9mItJCRQM7eTA7AZhbfMg_Vd2TnXj-";
+var qpayPoll=null;
+function stopQpayPoll(){if(qpayPoll){clearInterval(qpayPoll);qpayPoll=null;}}
+function qpayImg(qr){
+ if(typeof qr!=="string"||!qr)return "";
+ if(/^data:image\/(png|jpeg|webp|gif);base64,/.test(qr))return qr;
+ var compact=qr.replace(/\s+/g,"");
+ if(compact.length>40&&compact.length<=400000&&/^[A-Za-z0-9+\/=]+$/.test(compact))return "data:image/png;base64,"+compact;
+ return "";
+}
+function safePayLink(link){
+ if(typeof link!=="string"||link.length>2000||/[\s"'<>]/.test(link))return false;
+ if(/^https:\/\//i.test(link))return true;
+ if(/^http:/i.test(link))return false;
+ return !/^(javascript|data|file|vbscript|blob|about|chrome|filesystem):/i.test(link)&&/^[a-z][a-z0-9+.-]{1,40}:/i.test(link);
+}
+function phonePay(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<=820);}
+function qpayFn(name,body){
+ return fetch(SB_URL+"/functions/v1/"+name,{method:"POST",headers:{apikey:SB_FN_KEY,Authorization:"Bearer "+SB_FN_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){
+  return r.text().then(function(t){
+   var j=null;try{j=t?JSON.parse(t):null;}catch(e){j=null;}
+   if(!r.ok||!j||j.ok===false){var err=new Error((j&&j.error)||("http "+r.status));err.code=j&&j.error;throw err;}
+   return j;
+  });
+ }).catch(function(e){if(!e.code)e.code="network";throw e;});
+}
+function qpayErrText(code){
+ if(code==="rate_limited")return "Хэт олон QR үүслээ. Түр хүлээгээд дахин оролдоорой.";
+ if(code==="network")return CODE_ERR.network;
+ return "QPay-тэй холбогдож чадсангүй. Дахин оролдох эсвэл доорх «Дансаар төлөх» хэсгийг ашиглаарай.";
+}
+function rememberQpay(inv){
+ try{sessionStorage.setItem("bn_qpay",JSON.stringify({sender_invoice_no:inv.sender_invoice_no,check_token:inv.check_token,qr_image:inv.qr_image||"",qr_text:inv.qr_text||"",urls:inv.urls||[],plan:inv.plan,amount:inv.amount,at:Date.now()}));}catch(e){}
+}
+function forgetQpay(){try{sessionStorage.removeItem("bn_qpay");}catch(e){}}
+function loadQpay(){
+ try{
+  var j=JSON.parse(sessionStorage.getItem("bn_qpay")||"null");
+  if(!j||typeof j.sender_invoice_no!=="string"||typeof j.check_token!=="string")return null;
+  if(!j.at||Date.now()-j.at>30*60*1000){forgetQpay();return null;}
+  return j;
+ }catch(e){return null;}
+}
+function closePaywall(){stopQpayPoll();var o=document.getElementById("pwOverlay");if(o)o.parentNode.removeChild(o);document.body.classList.remove("pw-open");}
 function openPaywall(){
  closePaywall();
  var on=hasAccess(),a=getAccess();
+ var reqSeq=0,checking=false;
  var plans=h("div",{class:"plans"},PLANS.map(function(p){
-  return h("div",{class:"plan"+(p.best?" best":"")},[p.best?h("div",{class:"plan-flag"},["⭐ Хамгийн ашигтай"]):null,h("div",{class:"plan-name"},[p.name]),h("div",{class:"plan-price"},[p.price]),h("div",{class:"plan-sub"},[p.sub])]);
+  var b=h("button",{type:"button",class:"ctrl primary qpay-btn","data-plan":p.id},["📱 QPay-ээр төлөх"]);
+  b.addEventListener("click",function(){selectPlan(p.id);});
+  return h("div",{class:"plan"+(p.best?" best":""),"data-plan":p.id},[p.best?h("div",{class:"plan-flag"},["⭐ Хамгийн ашигтай"]):null,h("div",{class:"plan-name"},[p.name]),h("div",{class:"plan-price"},[p.price]),h("div",{class:"plan-sub"},[p.sub]),b]);
  }));
+ var qpayBox=h("div",{class:"qpay-box",id:"qpayBox"});
+ qpayBox.hidden=true;
+ var dynMsg=h("div",{class:"code-msg",role:"status"});
+ function markPlan(id){
+  Array.prototype.forEach.call(plans.querySelectorAll(".plan"),function(el){
+   var same=el.getAttribute("data-plan")===id;
+   el.classList.toggle("on",same);
+   var b=el.querySelector(".qpay-btn");if(b)b.textContent=same?"✅ Сонгосон":"📱 QPay-ээр төлөх";
+  });
+ }
+ function applyPaid(r){
+  stopQpayPoll();forgetQpay();
+  var registered=r.device_registered!==false&&!!r.code;
+  if(registered)save("bn_access",{code:r.code,plan:r.plan,expires_at:r.expires_at,verified_at:Date.now()});
+  qpayBox.hidden=false;qpayBox.innerHTML="";
+  var kids=[h("div",{class:"qpay-paid-title"},["🎉 Төлбөр баталгаажлаа!"])];
+  kids.push(h("p",{class:"qpay-paid-text"},[registered?"Бүтэн эрх нээгдлээ. Дуусах огноо: "+fmtDate(r.expires_at):"Энэ кодны төхөөрөмжийн хязгаар дүүрсэн тул доорх кодыг хадгалаад бидэнтэй холбогдоорой."]));
+  if(r.code){
+   kids.push(h("div",{class:"qpay-code-lbl"},["Таны эрхийн код (хадгалж аваарай):"]));
+   kids.push(h("div",{class:"adm-code qpay-code"},[r.code]));
+   var cp=h("button",{class:"ctrl",type:"button"},["📋 Код хуулах"]);
+   cp.addEventListener("click",function(){copyText(r.code,function(ok){cp.textContent=ok?"✅ Хуулсан":"Гараар хуулна уу";});});
+   kids.push(cp);
+  }
+  var done=h("button",{class:"ctrl primary go-btn",type:"button"},["✅ Үргэлжлүүлэх"]);
+  done.addEventListener("click",function(){closePaywall();home();});
+  kids.push(done);
+  qpayBox.appendChild(h("div",{class:"qpay-paid"},kids));
+  dynMsg.className="code-msg";dynMsg.textContent="";
+  try{qpayBox.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
+ }
+ function runCheck(inv,msg,quiet){
+  if(checking)return;
+  checking=true;
+  qpayFn("check-payment",{sender_invoice_no:inv.sender_invoice_no,check_token:inv.check_token}).then(function(r){
+   checking=false;
+   if(!document.getElementById("pwOverlay"))return;
+   if(r&&r.status==="paid"&&r.code)applyPaid(r);
+   else if(!quiet&&msg){msg.className="code-msg";msg.textContent="Төлбөр хараахан баталгаажаагүй байна. Төлсний дараа автоматаар шалгана.";}
+  }).catch(function(e){
+   checking=false;
+   if(!quiet&&msg&&document.getElementById("pwOverlay")){msg.className="code-msg err";msg.textContent=qpayErrText((e&&e.code)||"");}
+  });
+ }
+ function startPoll(inv,msg){
+  stopQpayPoll();
+  var n=0;
+  qpayPoll=setInterval(function(){
+   if(!document.getElementById("pwOverlay")){stopQpayPoll();return;}
+   n++;
+   if(n>180){stopQpayPoll();if(msg){msg.className="code-msg";msg.textContent="Шалгалт зогслоо. Төлсөн бол «Төлбөр шалгах» товчийг дарна уу.";
+     var again=qpayBox.querySelector(".qpay-recheck");if(again)again.hidden=false;}return;}
+   runCheck(inv,msg,true);
+  },5000);
+ }
+ function renderInvoice(inv){
+  markPlan(inv.plan);rememberQpay(inv);
+  var planMeta=null;
+  for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===inv.plan)planMeta=PLANS[i];
+  qpayBox.hidden=false;qpayBox.innerHTML="";
+  qpayBox.appendChild(h("div",{class:"qpay-head"},["📱 QPay — "+(planMeta?planMeta.name+" · "+planMeta.price:"")]));
+  var src=qpayImg(inv.qr_image);
+  if(src)qpayBox.appendChild(h("img",{class:"qp-img",src:src,alt:"QPay QR код"}));
+  else qpayBox.appendChild(h("div",{class:"qp-empty"},["QR зураг ирсэнгүй. Доорх банкны аппыг ашиглана уу."]));
+  var links=(inv.urls||[]).filter(function(u){return u&&safePayLink(u.link)&&!/^https:/i.test(u.link);});
+  if(phonePay()&&links.length){
+   qpayBox.appendChild(h("div",{class:"qpay-note"},["Эсвэл банкны аппаа сонгоод төлнө үү:"]));
+   var list=h("div",{class:"bankapp-list"});
+   links.forEach(function(u){
+    var kids=[];
+    if(u.logo&&/^https:\/\//i.test(u.logo))kids.push(h("img",{src:u.logo,alt:"",loading:"lazy"}));
+    kids.push(h("span",{},[u.description||u.name||"Банк"]));
+    list.appendChild(h("a",{class:"bankapp-btn",href:u.link},kids));
+   });
+   qpayBox.appendChild(list);
+  } else {
+   qpayBox.appendChild(h("div",{class:"qpay-note"},["Утасныхаа банкны аппаар QR кодыг уншуулж төлнө үү."]));
+  }
+  var msg=h("div",{class:"code-msg qpay-wait",role:"status"},["⏳ Төлбөр хүлээж байна… Төлмөгц эрх автоматаар нээгдэнэ."]);
+  var re=h("button",{class:"ctrl qpay-recheck",type:"button"},["🔄 Төлбөр шалгах"]);
+  re.hidden=true;
+  re.addEventListener("click",function(){runCheck(inv,msg,false);startPoll(inv,msg);re.hidden=true;});
+  qpayBox.appendChild(msg);
+  qpayBox.appendChild(re);
+  dynMsg.className="code-msg";dynMsg.textContent="";
+  startPoll(inv,msg);
+  try{qpayBox.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
+ }
+ function selectPlan(id){
+  var seq=++reqSeq;
+  markPlan(id);stopQpayPoll();
+  qpayBox.hidden=true;
+  dynMsg.className="code-msg";dynMsg.textContent="QR код үүсгэж байна…";
+  var current=getAccess();
+  qpayFn("create-invoice",{plan:id,device_id:deviceId(),device_label:deviceLabel(),access_code:current&&current.code?current.code:""}).then(function(inv){
+   if(seq!==reqSeq||!document.getElementById("pwOverlay"))return;
+   renderInvoice(inv);
+  }).catch(function(e){
+   if(seq!==reqSeq||!document.getElementById("pwOverlay"))return;
+   dynMsg.className="code-msg err";
+   dynMsg.textContent=qpayErrText((e&&e.code)||"");
+  });
+ }
+ var pending=loadQpay();
+ if(pending)setTimeout(function(){if(document.getElementById("pwOverlay"))renderInvoice(pending);},0);
  var payBox=h("div",{class:"pay-box"});
- var cached=load("bn_pay",null);renderPay(payBox,cached);
- rpc("get_payment_info").then(function(j){save("bn_pay",j);if(document.getElementById("pwOverlay"))renderPay(payBox,j);}).catch(function(){});
+ renderPay(payBox,load("bn_pay",null));
  var inp=h("input",{class:"code-input",type:"text",placeholder:"BN-XXXX-XXXX",maxlength:"16",autocomplete:"off",autocapitalize:"characters",spellcheck:"false","aria-label":"Эрхийн код"});
  var msg=h("div",{class:"code-msg",role:"status"});
  var go=h("button",{class:"ctrl primary go-btn"},["🔓 Эрх нээх"]);
@@ -3435,11 +3616,14 @@ function openPaywall(){
   h("h2",{class:"pw-title"},["✨ Бүтэн эрх нээх"]),
   h("p",{class:"pw-head"},["1–5-р ангийн бүх хичээл багтсан — нэг айлын хүүхдүүд 2 төхөөрөмжид хамт ашиглана!"]),
   on?h("div",{class:"pw-status"},["✅ Таны бүтэн эрх идэвхтэй. Дуусах огноо: ",h("b",{},[fmtDate(a.expires_at)])]):null,
+  h("h3",{class:"pw-h3"},["📱 QPay-ээр төлөх"]),
+  h("p",{class:"qpay-intro"},["Багцаа сонгоод «QPay-ээр төлөх» дарна уу. Төлмөгц эрх автоматаар нээгдэнэ."]),
   plans,
-  h("h3",{class:"pw-h3"},["💳 Төлбөр хийх"]),
+  dynMsg,
+  qpayBox,
+  h("h3",{class:"pw-h3"},["🏦 Дансаар төлөх"]),
   payBox,
-  null,
-  h("h3",{class:"pw-h3"},["🔑 Эрхийн код оруулах"]),
+  h("h3",{class:"pw-h3"},["🔑 Код авсан бол энд оруулна уу"]),
   inp,go,msg
  ]);
  var ov=h("div",{id:"pwOverlay",class:"pw-overlay",onclick:function(e){if(e.target===ov)closePaywall();}},[card]);

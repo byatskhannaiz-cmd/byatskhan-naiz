@@ -1,88 +1,97 @@
-privacy.html <!DOCTYPE html>
+<!doctype html>
 <html lang="mn">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Бяцхан найз - Нууцлалын бодлого</title>
+<meta name="theme-color" content="#BEE3FF">
+<title>Бяцхан найз - Нууцлалын бодлого / Privacy Policy</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f9ff;
-  color: #243447;
-  line-height: 1.8;
-  margin: 0;
-  padding: 20px;
-}
-main {
-  max-width: 850px;
-  margin: auto;
-  background: white;
-  padding: 25px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px #00000012;
-}
-h1 { color: #2563eb; text-align: center; }
-h2 { color: #15803d; font-size: 20px; }
+body { font-family: Arial, sans-serif; background: #f0f9ff; color: #243447; line-height: 1.8; margin: 0; padding: 20px; font-size: 17px; }
+main { max-width: 850px; margin: auto; background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px #00000012; }
+h1 { color: #2563eb; text-align: center; font-size: 26px; }
+h2 { color: #15803d; font-size: 20px; margin-top: 28px; }
+h3 { color: #1d4ed8; font-size: 18px; }
 a { color: #2563eb; overflow-wrap: anywhere; }
+.en { border-top: 3px dashed #bfdbfe; margin-top: 40px; padding-top: 10px; }
 footer { text-align: center; margin-top: 30px; }
 </style>
 </head>
 <body>
 <main>
-<h1>🌈 Бяцхан найз</h1>
-<h1>Хувийн мэдээлэл хамгаалах бодлого</h1>
-<p>Бэлтгэсэн огноо: 2026.12.14</p>
+<h1>🌈 Бяцхан найз<br>Нууцлалын бодлого</h1>
+<p style="text-align:center">Шинэчилсэн огноо: 2026.12.24 · <a href="#english">English version</a></p>
 
-<h2>1. Ерөнхий мэдээлэл</h2>
-<p>Бяцхан найз нь бага ангийн сурагчдад зориулсан боловсролын аппликейшн юм. Бид хүүхдийн хувийн мэдээллийг хамгаалах, аюулгүй сургалтын орчин бүрдүүлэхийг зорьдог.</p>
+<p>Энэхүү бодлого нь эцэг эх, асран хамгаалагчдад зориулагдсан. «Бяцхан найз» нь 6–10 насны (1–5-р ангийн) хүүхдэд зориулсан сургалтын апп юм. Бид хүүхдийн хувийн мэдээллийг хамгаалахыг нэн тэргүүнд тавьдаг.</p>
 
-<h2>2. Цуглуулах мэдээлэл</h2>
+<h2>1. Бид хүүхдээс хувийн мэдээлэл асуудаггүй</h2>
+<p>Апп нь хүүхдийн нэр, овог, нас, төрсөн огноо, гэрийн хаяг, утасны дугаар, и-мэйл, зураг, байршлыг асуухгүй, цуглуулахгүй. Бүртгэл үүсгэх, нэвтрэх шаардлагагүй. Апп дотор зар сурталчилгаа байхгүй. Бид гуравдагч талын аналитик, зар сурталчилгааны хэрэгсэл ашигладаггүй.</p>
+
+<h2>2. Төхөөрөмж дээр хадгалагддаг мэдээлэл</h2>
+<p>Сурагчийн сонгосон анги, од, цом, дасгалын явц нь зөвхөн тухайн төхөөрөмжийн хөтчид (localStorage) хадгалагдана. Энэ мэдээлэл манай сервер рүү илгээгддэггүй. Хөтчийн өгөгдлийг цэвэрлэвэл энэ явц устана.</p>
+
+<h2>3. Дуу бичлэг</h2>
+<p>Унших дасгалд хүүхэд «🎙 Дуугаа бичих» товчийг дарж өөрийн уншсан дууг бичээд, өөрийгөө сонсож болно. Энэ үед төхөөрөмж микрофон ашиглах зөвшөөрөл асууна. Зөвшөөрөөгүй ч унших дасгал хэвийн үргэлжилнэ. Бичлэг нь зөвхөн тухайн төхөөрөмжийн санах ойд түр хадгалагдаж, өөр дэлгэц рүү шилжих эсвэл апп-ыг хаахад устана. Бичлэгийг манай сервер болон бусад газарт илгээхгүй, хадгалахгүй.</p>
+
+<h2>4. Төлбөртэй эрхийн бүртгэл</h2>
+<p>Эцэг эх төлбөртэй «Бүтэн эрх» авсан тохиолдолд эрхийг шалгахын тулд дараах мэдээллийг Supabase үйлчилгээнд хадгална:</p>
 <ul>
-<li>Санамсаргүй үүсгэсэн төхөөрөмжийн таних код</li>
-<li>Төхөөрөмжийн үйлдлийн системийн төрөл</li>
-<li>Хичээл ашиглах эрхийн код</li>
-<li>Эрхийн эхлэх болон дуусах хугацаа</li>
+<li>Тухайн төхөөрөмжид зориулж санамсаргүй үүсгэсэн таних код</li>
+<li>Төхөөрөмжийн үйлдлийн системийн төрөл (жишээ нь Android)</li>
+<li>Эрхийн код, эрхийн эхлэх ба дуусах хугацаа</li>
 <li>Төхөөрөмжийн анхны болон сүүлийн хандалтын хугацаа</li>
 </ul>
-<p>Эрхийн бүртгэлд хүүхдийн овог нэр, гэрийн хаяг, утасны дугаар, төрсөн огноог шаардахгүй.</p>
+<p>Энэ мэдээлэл нь зөвхөн эрхийг баталгаажуулах, хугацааг шалгах, нэг эрхээр ашиглах төхөөрөмжийн тоог (дээд тал нь 2) хязгаарлах, үйлчилгээний аюулгүй байдлыг хангахад ашиглагдана. Төлбөрийг апп дотор банкны картаар авахгүй. Эрхийн хугацаа дууссанаас хойш 90 хоног өнгөрсөн төхөөрөмжийн бүртгэлийг устгахаар тохируулсан.</p>
 
-<h2>3. Мэдээлэл ашиглах зорилго</h2>
+<h2>5. Мэдээлэл хуваалцах</h2>
+<p>Бид хэрэглэгчийн мэдээллийг худалдахгүй, зар сурталчилгаанд ашиглахгүй. Мэдээллийг зөвхөн дээрх үйлчилгээг ажиллуулахад тусалдаг үйлчилгээ үзүүлэгч (Supabase) болон хуульд заасан тохиолдолд л боловсруулна.</p>
+
+<h2>6. Эцэг эхийн эрх</h2>
+<p>Эцэг эх, асран хамгаалагч нь хүүхдийнхээ төхөөрөмжийн бүртгэлтэй танилцах, засуулах, устгуулах хүсэлтийг доорх и-мэйлээр гаргаж болно. Хүсэлтийг хүлээн авсны дараа шалгаж, боломжит хугацаанд шийдвэрлэнэ.</p>
+
+<h2>7. Бодлогын өөрчлөлт</h2>
+<p>Апп-ын үйл ажиллагаа өөрчлөгдвөл энэ бодлогыг шинэчилж, огноог нь солино.</p>
+
+<h2>8. Холбоо барих</h2>
+<p>Бяцхан найз<br>И-мэйл: <a href="mailto:byatskhannaiz@gmail.com">byatskhannaiz@gmail.com</a></p>
+
+<div class="en" id="english">
+<h1>🌈 Byatskhan Naiz<br>Privacy Policy</h1>
+<p style="text-align:center">Last updated: December 24, 2026</p>
+<p>This policy is written for parents and guardians. “Byatskhan Naiz” (Бяцхан найз) is a learning app for children aged 6–10 (grades 1–5). Protecting children’s privacy is our priority.</p>
+
+<h2>1. We do not ask children for personal information</h2>
+<p>The app does not ask for or collect a child’s name, age, date of birth, home address, phone number, email, photos or location. No account or sign-in is required. The app shows no ads and does not use third-party analytics or advertising tools.</p>
+
+<h2>2. Information stored on the device</h2>
+<p>The chosen grade, stars, trophies and exercise progress are saved only in the browser on that device (localStorage). This information is not sent to our servers. Clearing the browser data removes this progress.</p>
+
+<h2>3. Voice recordings</h2>
+<p>In reading exercises a child can tap “🎙 Record” to record their own reading and listen back. The device then asks for permission to use the microphone. If permission is not given, the reading exercise still works. The recording is kept only temporarily in the memory of that device and is deleted when the child leaves the screen or closes the app. Recordings are never uploaded to our servers or anywhere else.</p>
+
+<h2>4. Paid access records</h2>
+<p>If a parent buys paid “full access”, the following is stored with the Supabase service so the access can be checked:</p>
 <ul>
-<li>Сургалтын үйлчилгээ үзүүлэх</li>
-<li>Төлбөртэй хичээлийн эрхийг баталгаажуулах</li>
-<li>Эрхийн хугацааг шалгах</li>
-<li>Нэг эрхээр ашиглах төхөөрөмжийн тоог хязгаарлах</li>
-<li>Үйлчилгээний аюулгүй байдлыг хангах</li>
+<li>A random identifier created for that device</li>
+<li>The device’s operating system type (for example Android)</li>
+<li>The access code and the start and end dates of the access</li>
+<li>The first and last time the device was used with that code</li>
 </ul>
+<p>This is used only to confirm access, check its end date, limit one code to at most 2 devices, and keep the service secure. The app does not take bank card payments inside the app. Device records are set to be deleted 90 days after the access ends.</p>
 
-<h2>4. Мэдээлэл хадгалах, хамгаалах</h2>
-<p>Эрхийн бүртгэлийн мэдээллийг Supabase үйлчилгээнд хадгална. Интернэтгүй үед ажиллахад шаардлагатай эрхийн мэдээллийг хэрэглэгчийн төхөөрөмжид мөн хадгална.</p>
-<p>Хэрэглэгчийн хувийн мэдээллийг худалдахгүй, зар сурталчилгааны зорилгоор ашиглахгүй байх бодлого баримтална.</p>
+<h2>5. Sharing</h2>
+<p>We do not sell user information or use it for advertising. Information is processed only by the service provider that helps run the service (Supabase) and where required by law.</p>
 
-<h2>5. Мэдээлэл хадгалах хугацаа, устгал</h2>
-<p>Эрхийн хугацаа дууссанаас хойш 90 хоног өнгөрсөн төхөөрөмжийн бүртгэлийг өдөр тутмын автомат хуваариар устгахаар тохируулсан. Бусад мэдээллийг үйлчилгээний хэрэгцээ болон хууль тогтоомжийн шаардлагад нийцүүлэн хадгална.</p>
-<p>Мэдээлэл устгуулах хүсэлтийг манай цахим шуудангаар гаргаж болно.</p>
+<h2>6. Parents’ rights</h2>
+<p>Parents and guardians may ask to see, correct or delete the device records linked to their child’s device by emailing us at the address below. We will review each request and respond within a reasonable time.</p>
 
-<h2>6. Хүүхдийн мэдээллийн хамгаалалт</h2>
-<p>Бид хүүхдийн хувийн мэдээллийг шаардлагагүйгээр цуглуулахгүй байх зарчим баримтална. Төлбөртэй үйлчилгээ авах асуудлыг эцэг эх, асран хамгаалагч хариуцна.</p>
+<h2>7. Changes</h2>
+<p>If the app changes how it handles information, we will update this policy and its date.</p>
 
-<h2>7. Эцэг эх, асран хамгаалагчийн эрх</h2>
-<p>Эцэг эх, асран хамгаалагч нь мэдээлэлтэй танилцах, засуулах, устгуулах хүсэлт гаргах эрхтэй.</p>
+<h2>8. Contact</h2>
+<p>Byatskhan Naiz<br>Email: <a href="mailto:byatskhannaiz@gmail.com">byatskhannaiz@gmail.com</a></p>
+</div>
 
-<h2>8. Бодлогын шинэчлэлт</h2>
-<p>Үйлчилгээ болон мэдээлэл боловсруулах нөхцөл өөрчлөгдсөн тохиолдолд энэхүү бодлогыг шинэчилнэ.</p>
-
-<h2>9. Холбоо барих</h2>
-<p>Бяцхан найз</p>
-<p>Цахим шуудан:
-<a href="mailto:byatskhannaiz@gmail.com">
-byatskhannaiz@gmail.com
-</a></p>
-
-<footer>
-<p>© 2026 Бяцхан найз</p>
-<a href="./">🏠 Нүүр хуудас руу буцах</a>
-</footer>
+<footer>© 2026 Бяцхан найз · <a href="./index.html">🏠 Нүүр хуудас руу буцах</a> · <a href="./terms.html">Үйлчилгээний нөхцөл</a></footer>
 </main>
 </body>
 </html>

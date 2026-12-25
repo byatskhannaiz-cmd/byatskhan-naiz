@@ -26,8 +26,19 @@ assert.ok(/audio\/mp4/.test(src));
 assert.ok(/audio\/webm;codecs=opus/.test(src));
 assert.ok(/getTracks/.test(src));
 assert.ok(/revokeObjectURL/.test(src));
-assert.ok(/Бичиж эхлэх/.test(src));
+assert.ok(/Дуугаа бичих/.test(src),"other grades: Дуугаа бичих");
+assert.ok(/Дуугаа бичээд өөрийнхөө уншсаныг сонсоорой/.test(src),"helper line");
 assert.ok(/Өөрийгөө сонсох/.test(src));
 assert.ok(/Дахин бичих/.test(src));
+assert.ok(!/Бичиж эхлэх/.test(src+app),"old confusing label removed");
+assert.ok(/compact/.test(src),"compact side-column mode");
+assert.ok(/Зогсох/.test(src));
+assert.ok(/Сонсох/.test(src));
+/* Grade 2 timed reading: one ✅ Дууслаа, placed in the side rail, not in the top bar. */
+assert.strictEqual((app.match(/Дууслаа/g)||[]).filter(function(){return true;}).length>=1,true);
+assert.ok(!/rd-meta[\s\S]{0,200}rd-done/.test(app),"no Дууслаа in the top meta bar");
+assert.ok(/rd-side/.test(app)&&/rd-side/.test(css),"side stack exists");
+assert.ok(/readingRec\(phase==="run"\?\{compact:true\}:null\)/.test(app),"grade 2 run uses compact recorder");
+assert.ok(/\.rtext\{font-size:clamp\(26px,6\.6vw,34px\)/.test(css),"reading font size unchanged");
 
 console.log("record tests ok");

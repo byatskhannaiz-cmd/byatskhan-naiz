@@ -55,10 +55,15 @@ function ensureVis(){
   if(document.hidden&&recCurrent&&recCurrent.requestStop) recCurrent.requestStop();
  });
 }
-function recBox(){
- try{ return buildRec(); }catch(e){ return null; }
+function recBox(opts){
+ try{ return buildRec(opts||{}); }catch(e){ return null; }
 }
-function buildRec(){
+function buildRec(opts){
+ /* compact: slim side-column buttons for the Grade 2 timed reading rail. */
+ var compact=!!(opts&&opts.compact);
+ var L=compact
+  ? {idle:"🎙\nДуу",rec:"⏹\nЗогсох",play:"▶\nСонсох",pause:"⏸",again:"🔄"}
+  : {idle:"🎙 Дуугаа бичих",rec:"⏹ Зогсоох",play:"▶ Өөрийгөө сонсох",pause:"⏸ Түр зогсоох",again:"🔄 Дахин"};
  if(typeof document==="undefined") return null;
  ensureVis();
  var hasRec=typeof MediaRecorder!=="undefined";
@@ -74,29 +79,33 @@ function buildRec(){
   var unsupported=el("p","rec-note");
   unsupported.setAttribute("role","status");
   unsupported.textContent="Энэ төхөөрөмж дээр дуу бичих боломжгүй байна. Унших дасгал чинь хэвээрээ шүү.";
+  if(compact) box.classList.add("rec-compact");
   box.appendChild(head);
   box.appendChild(unsupported);
   box.appendChild(slot);
   return box;
  }
- var me={rec:null,stream:null,audio:null,url:"",timer:0,started:0,recording:false,dead:false,chunks:[]};
+ if(compact) box.classList.add("rec-compact");
+ var me={rec:null,mode:"idle",hasTake:false,stream:null,audio:null,url:"",timer:0,started:0,recording:false,dead:false,chunks:[]};
  me.requestStop=function(){ if(me.recording) userStop(); };
  var ctrls=el("div","ctrls rec-ctrls");
  var btn=el("button","ctrl primary rec-start");
  btn.type="button";
- btn.textContent="🎙 Бичиж эхлэх";
+ setBtn(L.idle,"Дуугаа бичих");
  btn.setAttribute("aria-pressed","false");
- var play=el("button","ctrl rec-play");
- play.type="button";
- play.hidden=true;
- play.textContent="▶ Өөрийгөө сонсох";
  var again=el("button","ctrl rec-again");
  again.type="button";
  again.hidden=true;
- again.textContent="🔄 Дахин бичих";
+ again.textContent=L.again;
+ again.setAttribute("aria-label","Дахин бичих");
+ again.setAttribute("title","Дахин бичих");
  ctrls.appendChild(btn);
- ctrls.appendChild(play);
  ctrls.appendChild(again);
+ var help=null;
+ if(!compact){
+  help=el("p","rec-help");
+  help.textContent="Дуугаа бичээд өөрийнхөө уншсаныг сонсоорой";
+ }
  var live=el("div","rec-live");
  live.hidden=true;
  live.setAttribute("role","status");
@@ -104,7 +113,7 @@ function buildRec(){
  var dot=el("span","rec-dot");
  dot.setAttribute("aria-hidden","true");
  var liveText=el("span","rec-live-text");
- liveText.textContent="Бичиж байна... 0:00";
+ liveText.textContent=compact?"0:00":"Бичиж байна... 0:00";
  live.appendChild(dot);
  live.appendChild(liveText);
  var praise=el("p","rec-praise");
@@ -117,10 +126,21 @@ function buildRec(){
  audio.setAttribute("playsinline","");
  audio.preload="auto";
  me.audio=audio;
- audio.addEventListener("ended",function(){ play.textContent="▶ Өөрийгөө сонсох"; });
- audio.addEventListener("pause",function(){ if(audio.ended||audio.paused) play.textContent="▶ Өөрийгөө сонсох"; });
+ audio.addEventListener("ended",function(){ showPlayIdle(); });
+ audio.addEventListener("pause",function(){ if(audio.ended||audio.paused) showPlayIdle(); });
+ function showPlayIdle(){
+  if(me.mode!=="play") return;
+  btn.classList.remove("rec-playing");
+  setBtn(L.play,"Өөрийгөө сонсох");
+ }
+ function setBtn(text,label){
+  btn.textContent=text;
+  btn.setAttribute("aria-label",label);
+  btn.setAttribute("title",label);
+ }
  box.appendChild(head);
  box.appendChild(ctrls);
+ if(help) box.appendChild(help);
  box.appendChild(live);
  box.appendChild(praise);
  box.appendChild(note);
@@ -131,7 +151,7 @@ function buildRec(){
   note.textContent=msg;
  }
  function tick(){
-  liveText.textContent="Бичиж байна... "+recClock(Date.now()-me.started);
+  liveText.textContent=(compact?"": "Бичиж байна... ")+recClock(Date.now()-me.started);
  }
  function clearTake(){
   if(me.audio){
@@ -139,13 +159,15 @@ function buildRec(){
    try{ me.audio.removeAttribute("src"); me.audio.load(); }catch(e2){}
   }
   if(me.url){ try{ URL.revokeObjectURL(me.url); }catch(e3){} me.url=""; }
-  play.textContent="▶ Өөрийгөө сонсох";
  }
  function showIdle(){
   me.recording=false;
+  me.mode="idle";
   btn.hidden=false;
-  btn.textContent="🎙 Бичиж эхлэх";
-  btn.classList.remove("rec-on");
+  setBtn(L.idle,"Дуугаа бичих");
+  btn.classList.remove("rec-on","rec-playing");
+  btn.classList.add("primary");
+  again.hidden=!me.hasTake;
   btn.setAttribute("aria-pressed","false");
   live.hidden=true;
   if(me.timer){ clearInterval(me.timer); me.timer=0; }
@@ -154,16 +176,21 @@ function buildRec(){
   showIdle();
   clearTake();
   if(!blob||!blob.size){
+   me.hasTake=false;
+   again.hidden=true;
    showNote("Дуу сонсогдсонгүй. Чанга уншаад дахин бичээрэй.");
    return;
   }
   me.url=URL.createObjectURL(blob);
   me.audio.src=me.url;
   note.hidden=true;
-  praise.hidden=false;
+  praise.hidden=compact;
   praise.textContent="Сайн уншлаа! Өөрийгөө сонсоод үзээрэй.";
-  btn.hidden=true;
-  play.hidden=false;
+  me.mode="play";
+  me.hasTake=true;
+  btn.hidden=false;
+  btn.classList.remove("primary");
+  setBtn(L.play,"Өөрийгөө сонсох");
   again.hidden=false;
  }
  function finishRecorder(){
@@ -186,9 +213,11 @@ function buildRec(){
   clearTake();
   note.hidden=true;
   praise.hidden=true;
-  play.hidden=true;
   again.hidden=true;
   btn.hidden=false;
+  btn.classList.remove("rec-playing");
+  me.mode="idle";
+  me.hasTake=false;
   me.chunks=[];
   me.dead=false;
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
@@ -201,7 +230,8 @@ function buildRec(){
    recCurrent=me;
    me.recording=true;
    me.started=Date.now();
-   btn.textContent="⏹ Зогсоох";
+   me.mode="rec";
+   setBtn(L.rec,"Бичихийг зогсоох");
    btn.classList.add("rec-on");
    btn.setAttribute("aria-pressed","true");
    live.hidden=false;
@@ -231,13 +261,18 @@ function buildRec(){
   }
   finishRecorder();
  }
- btn.addEventListener("click",function(){ if(me.recording) userStop(); else begin(); });
- play.addEventListener("click",function(){
+ function togglePlay(){
   if(!me.url||!me.audio) return;
-  if(!me.audio.paused&&!me.audio.ended){ me.audio.pause(); play.textContent="▶ Өөрийгөө сонсох"; return; }
+  if(!me.audio.paused&&!me.audio.ended){ me.audio.pause(); showPlayIdle(); return; }
+  function playing(){ btn.textContent=L.pause; btn.classList.add("rec-playing"); btn.setAttribute("aria-label","Түр зогсоох"); btn.setAttribute("title","Түр зогсоох"); }
   var pending=me.audio.play();
-  if(pending&&typeof pending.then==="function") pending.then(function(){ play.textContent="⏸ Түр зогсоох"; },function(){ showNote("Одоо сонсож чадсангүй. Дахин оролдоорой."); });
-  else play.textContent="⏸ Түр зогсоох";
+  if(pending&&typeof pending.then==="function") pending.then(playing,function(){ showNote("Одоо сонсож чадсангүй. Дахин оролдоорой."); });
+  else playing();
+ }
+ btn.addEventListener("click",function(){
+  if(me.recording) userStop();
+  else if(me.mode==="play") togglePlay();
+  else begin();
  });
  again.addEventListener("click",function(){ begin(); });
  return box;
