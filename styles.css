@@ -303,6 +303,10 @@ body.pw-open{overflow:hidden}
 .plan-name{font-size:26px;font-weight:800;color:#12478F}
 .plan-price{font-size:40px;font-weight:800;color:#1F2A44}
 .plan-sub{font-size:20px;font-weight:700;color:#2c4a7a}
+.promo-banner{font-size:24px;font-weight:800;color:#fff;background:#C62828;border-radius:18px;padding:10px 14px;text-align:center}
+.plan-old{font-size:40px;font-weight:700;color:#6B7280;text-decoration:line-through}
+.plan-new{color:#C62828}
+.plan-gift{display:inline-block;margin-top:6px;font-size:22px;font-weight:800;color:#17603A;background:#DDF5E6;border-radius:14px;padding:4px 12px}
 .pw-h3{font-size:28px;color:#12478F;margin:16px 0 8px}
 .pay-box{background:#F4F8FF;border:3px solid #9CC3FF;border-radius:18px;padding:12px 14px;font-size:22px}
 .pay-row{margin:6px 0;word-break:break-word}

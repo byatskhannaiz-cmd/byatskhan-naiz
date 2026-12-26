@@ -3333,6 +3333,10 @@ var APP_URL="https://byatskhannaiz-cmd.github.io/byatskhan-naiz/";
 var PAY_DEFAULT={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:"QPay QR кодыг уншуулж төлбөрөө төлөөд, баримтаа илгээж нэвтрэх кодоо аваарай."};
 var PLANS=[{id:"1m",name:"1 сар",price:"9,900₮",sub:"өдөрт 330₮"},{id:"3m",name:"3 сар",price:"27,000₮",sub:"сард 9,000₮"},{id:"1y",name:"1 жил (12 сар)",price:"69,000₮",sub:"сард 5,750₮ • 42% хэмнэлт",best:true}];
 var PLAN_LABEL={"1m":"1 сар — 9,900₮","3m":"3 сар — 27,000₮","1y":"1 жил — 69,000₮"};
+/* Шинэ жилийн урамшуулал: 2026-12-31 23:59:59 (Улаанбаатар) хүртэл. Сервер (create-invoice) үнийг өөрөө шийднэ. */
+var PROMO_ENDS_AT=Date.parse("2026-12-31T15:59:59.999Z");
+function promoOn(){return Date.now()<=PROMO_ENDS_AT;}
+function fmtMnt(n){return String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g,",")+"₮";}
 var FREE_MATH_LISTS=function(){return [G2_MATH,G3_MATH,G4_MATH,G5_MATH];};
 function rpc(name,args){
  return fetch(SB_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})
@@ -3479,11 +3483,18 @@ function openPaywall(){
  closePaywall();
  var on=hasAccess(),a=getAccess();
  var reqSeq=0,checking=false;
+ var promo=promoOn();
  var plans=h("div",{class:"plans"},PLANS.map(function(p){
   var b=h("button",{type:"button",class:"ctrl primary qpay-btn","data-plan":p.id},["📱 QPay-ээр төлөх"]);
   b.addEventListener("click",function(){selectPlan(p.id);});
-  return h("div",{class:"plan"+(p.best?" best":""),"data-plan":p.id},[p.best?h("div",{class:"plan-flag"},["⭐ Хамгийн ашигтай"]):null,h("div",{class:"plan-name"},[p.name]),h("div",{class:"plan-price"},[p.price]),h("div",{class:"plan-sub"},[p.sub]),b]);
+  var priceKids=[p.price];
+  if(promo&&p.id==="1y")priceKids=[h("s",{class:"plan-old"},[p.price])," ",h("span",{class:"plan-new"},["59,000₮"])];
+  var kids=[p.best?h("div",{class:"plan-flag"},["⭐ Хамгийн ашигтай"]):null,h("div",{class:"plan-name"},[p.name]),h("div",{class:"plan-price"},priceKids),h("div",{class:"plan-sub"},[p.sub])];
+  if(promo&&p.id==="3m")kids.push(h("div",{class:"plan-gift"},["🎁 +7 хоног бэлэг"]));
+  kids.push(b);
+  return h("div",{class:"plan"+(p.best?" best":""),"data-plan":p.id},kids);
  }));
+ if(promo)plans.insertBefore(h("div",{class:"promo-banner"},["🎄 Шинэ жилийн урамшуулал · 12/31 хүртэл"]),plans.firstChild);
  var qpayBox=h("div",{class:"qpay-box",id:"qpayBox"});
  qpayBox.hidden=true;
  var dynMsg=h("div",{class:"code-msg",role:"status"});
@@ -3544,7 +3555,9 @@ function openPaywall(){
   var planMeta=null;
   for(var i=0;i<PLANS.length;i++)if(PLANS[i].id===inv.plan)planMeta=PLANS[i];
   qpayBox.hidden=false;qpayBox.innerHTML="";
-  qpayBox.appendChild(h("div",{class:"qpay-head"},["📱 QPay — "+(planMeta?planMeta.name+" · "+planMeta.price:"")]));
+  var headPrice=planMeta?planMeta.price:"";
+  if(typeof inv.amount==="number"&&inv.amount>0)headPrice=fmtMnt(inv.amount);
+  qpayBox.appendChild(h("div",{class:"qpay-head"},["📱 QPay — "+(planMeta?planMeta.name+" · "+headPrice:"")]));
   var src=qpayImg(inv.qr_image);
   if(src)qpayBox.appendChild(h("img",{class:"qp-img",src:src,alt:"QPay QR код"}));
   else qpayBox.appendChild(h("div",{class:"qp-empty"},["QR зураг ирсэнгүй. Доорх банкны аппыг ашиглана уу."]));

@@ -2,16 +2,16 @@
    - App shell is precached on install.
    - Pages and code: network first, fall back to cache when offline (updates show right away).
    - Audio and icons: cache first, then network (saves data, works offline after first play). */
-var VERSION="bn-20261225-qpay";
+var VERSION="bn-20261226-promo";
 var SHELL=VERSION+"-shell";
 var RUNTIME=VERSION+"-runtime";
 var PRECACHE=[
  "./","./index.html",
- "./styles.css?v=20261225-qpay",
- "./record.js?v=20261225-qpay",
+ "./styles.css?v=20261226-promo",
+ "./record.js?v=20261226-promo",
  "./expr.js?v=20261217-expr1",
- "./app.js?v=20261225-qpay",
- "./pwa.js?v=20261225-qpay",
+ "./app.js?v=20261226-promo",
+ "./pwa.js?v=20261226-promo",
  "./manifest.json",
  "./icons/icon-192.png",
  "./icons/icon-512.png",
