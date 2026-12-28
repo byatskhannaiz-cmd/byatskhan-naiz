@@ -2,16 +2,16 @@
    - App shell is precached on install.
    - Pages and code: network first, fall back to cache when offline (updates show right away).
    - Audio and icons: cache first, then network (saves data, works offline after first play). */
-var VERSION="bn-20261226-promo";
+var VERSION="bn-20261228-fix2";
 var SHELL=VERSION+"-shell";
 var RUNTIME=VERSION+"-runtime";
 var PRECACHE=[
  "./","./index.html",
- "./styles.css?v=20261226-promo",
- "./record.js?v=20261226-promo",
- "./expr.js?v=20261217-expr1",
- "./app.js?v=20261226-promo",
- "./pwa.js?v=20261226-promo",
+ "./styles.css?v=20261228-fix2",
+ "./record.js?v=20261228-fix2",
+ "./expr.js?v=20261228-fix2",
+ "./app.js?v=20261228-fix2",
+ "./pwa.js?v=20261228-fix2",
  "./manifest.json",
  "./icons/icon-192.png",
  "./icons/icon-512.png",

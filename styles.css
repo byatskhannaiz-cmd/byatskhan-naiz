@@ -491,3 +491,7 @@ a.fb-msg{display:flex;align-items:center;justify-content:center;text-align:cente
 .qpay-paid-text{font-size:22px;font-weight:700;color:#1F2A44;margin:6px 0}
 .qpay-code-lbl{font-size:20px;font-weight:700;color:#2c4a7a;margin-top:8px}
 .qpay-code{margin-top:6px}
+
+.subject-choice .menu-foot,.subject-menu .menu-foot,.subject-menu .subject-head{grid-column:1 / -1}
+.subject-menu .subject-head{width:100%;margin:4px 0 0;text-align:center}
+.subject-choice .menu-btn{min-height:110px}
