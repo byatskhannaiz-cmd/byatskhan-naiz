@@ -66,7 +66,9 @@ document.addEventListener("click",function(e){
   Promise.resolve().then(function(){preserveActionScroll=false;});
  }
 },true);
+var bnRootHome=false;
 function mount(nodes){
+ bnRootHome=false;
  if(typeof recStopAll==="function"){try{recStopAll();}catch(e){}}
  if(typeof bnNewDictStop==="function"){try{bnNewDictStop();}catch(e){}}
  var y=window.scrollY||0;
@@ -994,8 +996,11 @@ function gradePicker(){
    btn("menu-btn c-purple","4️⃣ 4-р анги",function(){save("bn_grade",4);home4();}),
    btn("menu-btn c-pink","5️⃣ 5-р анги",function(){save("bn_grade",5);home5();})]),
   h("p",{class:"legal-links"},[h("a",{href:"./privacy.html"},["🔒 Нууцлалын бодлого"])," · ",h("a",{href:"./terms.html"},["Үйлчилгээний нөхцөл"])])]);
+ bnRootHome=true;
 }
 function home(){var g=load("bn_grade",0);if(g===5)home5();else if(g===4)home4();else if(g===3)home3();else if(g===2)home2();else if(g===1)home1();else gradePicker();}
+function refreshVisibleHome(){if(bnRootHome)gradePicker();else home();}
+function openRootHome(){gradePicker();}
 function home2(){
  save("bn_grade",2);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
@@ -3705,7 +3710,7 @@ function copyText(t,done){
 function loadPayConfig(){
  var before=paywallOn();
  rpc("get_payment_info").then(function(j){if(!j||typeof j!=="object")return;save("bn_pay",j);
-  if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))home();
+  if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))refreshVisibleHome();
  }).catch(function(){});
 }
 function refreshAccess(){
@@ -3714,7 +3719,7 @@ function refreshAccess(){
   if(r&&r.ok){a.expires_at=r.expires_at;a.plan=r.plan;a.verified_at=Date.now();save("bn_access",a);}
   else if(r&&["expired","revoked","invalid_code","device_not_registered"].indexOf(r.error)>=0){
    save("bn_access",null);
-   if(document.querySelector(".acc-pill")&&!document.getElementById("pwOverlay"))home();
+   if(document.querySelector(".acc-pill")&&!document.getElementById("pwOverlay"))refreshVisibleHome();
   }
  }).catch(function(){});
 }
@@ -4139,5 +4144,12 @@ function admRender(codes,pay){
  admShell([secNew,secList,secPay,foot]);
 }
 
-if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{home();refreshAccess();loadPayConfig();}
+if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{
+ openRootHome();
+ refreshAccess();
+ loadPayConfig();
+ window.addEventListener("pageshow",function(e){
+  if(e.persisted&&!/[?&]admin=1(&|$)/.test(location.search))openRootHome();
+ });
+}
 })();
