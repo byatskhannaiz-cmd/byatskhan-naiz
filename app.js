@@ -4164,7 +4164,8 @@ function playMode(){
 }
 function savedAccessCode(){
  var a=getAccess();
- return a&&typeof a.code==="string"&&a.code?a.code:"";
+ if(!a||typeof a.code!=="string"||!a.code||!a.expires_at||Date.parse(a.expires_at)<=Date.now())return "";
+ return a.code;
 }
 function accessCodeCard(){
  var code=savedAccessCode();
@@ -4430,7 +4431,7 @@ function openPlayCodeScreen(){
   on?h("div",{class:"pw-status"},["✅ Таны бүтэн эрх идэвхтэй. Дуусах огноо: ",h("b",{},[fmtDate(a.expires_at)])]):null,
   h("h3",{class:"pw-h3"},["🔑 Код авсан бол энд оруулна уу"]),
   inp,go,msg,
-  h("p",{class:"play-code-note"},["Эрхийн кодыг манай вэб хуудас эсвэл Facebook хуудсаар авч болно."])
+  h("p",{class:"play-code-note"},["Эрхийн кодыг Facebook-ийн «Бяцхан найз апп» хуудсаар авч болно."])
  ]);
  var ov=h("div",{id:"pwOverlay",class:"pw-overlay",onclick:function(e){if(e.target===ov)closePaywall();}},[card]);
  document.body.appendChild(ov);document.body.classList.add("pw-open");
