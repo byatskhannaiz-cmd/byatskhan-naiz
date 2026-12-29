@@ -507,7 +507,9 @@ a.fb-msg{display:flex;align-items:center;justify-content:center;text-align:cente
 .subject-choice .menu-btn{min-height:110px}
 
 /* Child picker: custom names stay on this device. */
+.kid-hint{margin:-8px 0 12px;text-align:center;font-size:clamp(20px,4.4vw,24px);font-weight:700;line-height:1.45;color:#2c4a7a}
 .kid-list{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:10px}
+.kid-add{display:block;width:100%;margin-top:12px}
 .kid-row{display:flex;align-items:stretch;gap:8px;width:100%;min-width:0}
 .kid-pick{flex:1 1 auto;min-width:0;width:auto;white-space:normal}
 .kid-pick-inner{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-width:0}
@@ -520,9 +522,15 @@ body.kid-open{overflow:hidden}
 .kid-dlg-title{margin:0;text-align:center;color:#12478F;font-size:clamp(26px,5.5vw,34px);overflow-wrap:anywhere;word-break:break-word}
 .kid-dlg-text{margin:0;text-align:center;color:#2c4a7a;font-size:clamp(20px,4.4vw,24px);font-weight:700;line-height:1.45;overflow-wrap:anywhere}
 .kid-name-input{width:100%;box-sizing:border-box;font:inherit;font-size:26px;font-weight:800;padding:12px 14px;border:4px solid #8a94a8;border-radius:18px;background:#fff;color:#1F2A44}
+.kid-confirm-hint{margin:0;text-align:center;font-size:clamp(18px,4.2vw,22px);font-weight:700;line-height:1.4;color:#6B4A00}
 .kid-dlg-btns{margin-top:4px}
 .kid-dlg-btns .ctrl{flex:1 1 140px}
 .ctrl.kid-danger{background:#FFE1E1;border-color:#D64545;color:#9B1C1C}
+.ctrl.kid-danger:disabled{opacity:.45;cursor:not-allowed;filter:none}
+@media(min-width:641px){
+ .kid-list{gap:20px}
+ .kid-add{margin-top:20px}
+}
 @media(max-width:640px){
  .kid-edit{flex-basis:56px;width:56px;min-width:56px;min-height:84px;font-size:26px;border-width:3px;border-radius:18px}
  .kid-card{border-width:4px;border-radius:22px;padding:16px 12px 18px}

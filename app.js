@@ -1067,7 +1067,7 @@ function askKidName(opts){
  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit();}});
  openKidDialog([
   h("h2",{class:"kid-dlg-title"},[opts.title]),
-  h("p",{class:"kid-dlg-text"},[opts.help||"Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана."]),
+  h("p",{class:"kid-dlg-text"},[opts.help||"Нэр зөвхөн энэ утсанд хадгалагдана."]),
   inp,err,
   h("div",{class:"ctrls kid-dlg-btns"},[
    btn("ctrl primary",opts.okLabel||"Хадгалах",submit),
@@ -1076,16 +1076,20 @@ function askKidName(opts){
  ]);
  setTimeout(function(){inp.focus();inp.select&&inp.select();},0);
 }
+function hasDefaultKidName(){
+ return kidList().some(function(id){return !kidCustomName(id);});
+}
 function openKidEdit(id){
+ var named=!!kidCustomName(id);
  openKidDialog([
   h("h2",{class:"kid-dlg-title"},[kidLabel(id)]),
-  h("p",{class:"kid-dlg-text"},["Нэрийг засах эсвэл энэ хүүхдийн профайлыг устгаж болно."]),
+  h("p",{class:"kid-dlg-text"},[named?"Нэрийг засах эсвэл энэ хүүхдийн бүртгэлийг устгаж болно.":"Нэрээ бичих эсвэл энэ хүүхдийн бүртгэлийг устгаж болно."]),
   h("div",{class:"ctrls kid-dlg-btns"},[
    btn("ctrl primary","Засах",function(){
     askKidName({
-     title:"Нэр засах",
-     help:"Шинэ нэрээ бичнэ үү. Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана.",
-     initial:kidCustomName(id),
+     title:named?"Нэр засах":"Нэр бичих",
+     help:named?"Шинэ нэрээ бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.":"Хүүхдийн нэрийг бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.",
+     initial:named?kidCustomName(id):"",
      okLabel:"Хадгалах",
      onSave:function(name){saveKidName(id,name);childPicker();}
     });
@@ -1097,20 +1101,27 @@ function openKidEdit(id){
 }
 function askDeleteKid(id){
  var label=kidLabel(id);
- var inp=h("input",{class:"kid-name-input",type:"text",maxlength:"12",autocomplete:"off",autocapitalize:"characters",spellcheck:"false","aria-label":"Устгах гэж бичих",placeholder:"УСТГАХ"});
- var err=h("div",{class:"code-msg err",role:"status"});
+ var a=6+Math.floor(Math.random()*4),b=4+Math.floor(Math.random()*6),sum=a+b;
+ var inp=h("input",{class:"kid-name-input",type:"text",inputmode:"numeric",pattern:"[0-9]*",maxlength:"3",autocomplete:"off",spellcheck:"false","aria-label":a+" нэмэх "+b,placeholder:"Хариу"});
+ var hint=h("p",{class:"kid-confirm-hint",role:"status"},["Зөв хариу бичсэний дараа «Тийм, устгах» идэвхжинэ."]);
+ function answered(){return String(inp.value||"").replace(/\s+/g,"")===String(sum);}
+ function sync(){
+  var ok=answered();
+  go.disabled=!ok;
+  hint.textContent=ok?"Хариу зөв. Устгах бол «Тийм, устгах» дарна уу.":"Зөв хариу бичсэний дараа «Тийм, устгах» идэвхжинэ.";
+ }
  var go=btn("ctrl kid-danger","Тийм, устгах",function(){
-  if(cleanKidName(inp.value).toUpperCase()!=="УСТГАХ"){err.textContent="Устгахын тулд УСТГАХ гэж бичнэ үү.";inp.focus();return;}
+  if(!answered()){hint.textContent="Эхлээд бодлогын хариуг зөв бичнэ үү.";inp.focus();return;}
   deleteKid(id);
  });
  go.disabled=true;
- inp.addEventListener("input",function(){go.disabled=cleanKidName(inp.value).toUpperCase()!=="УСТГАХ";err.textContent="";});
+ inp.addEventListener("input",sync);
  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(!go.disabled)go.click();}});
  openKidDialog([
-  h("h2",{class:"kid-dlg-title"},["Профайл устгах уу?"]),
-  h("p",{class:"kid-dlg-text"},[label+" хүүхдийн од, цом, дасгалын явц бүгд устана. Энэ үйлдлийг буцаах боломжгүй."]),
-  h("p",{class:"kid-dlg-text"},["Хүүхэд санамсаргүй дарахаас сэргийлж, доор УСТГАХ гэж бичнэ үү."]),
-  inp,err,
+  h("h2",{class:"kid-dlg-title"},["«"+label+"» бүртгэлийг устгах уу?"]),
+  h("p",{class:"kid-dlg-text"},["Та энэ хүүхдийн од, цом, ахицыг бүгдийг устгах гэж байна. Буцаах боломжгүй."]),
+  h("p",{class:"kid-dlg-text"},["Хүүхэд санамсаргүй устгахаас сэргийлж эцэг эхээс асууя: "+a+" + "+b+" = ?"]),
+  inp,hint,
   h("div",{class:"ctrls kid-dlg-btns"},[go,btn("ctrl primary","Үгүй, болих",function(){closeKidDialog();childPicker();})])
  ]);
  setTimeout(function(){inp.focus();},0);
@@ -1157,12 +1168,13 @@ function childPicker(){
  if(kids.indexOf(cur)<0){cur=kids[0];saveRaw("bn_child",cur);}
  var rows=kids.map(function(id){return kidRow(id,cur);});
  var nodes=[top(true),h("h2",{class:"screen-title"},["👤 Хүүхэд сонгох"]),
-  h("p",{class:"sub"},["Нэг утсан дээр хэд хэдэн хүүхэд тусдаа од, цомтой байна. Хүүхэд бүр өөрийн нэрээ бичиж болно. Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана."]),
-  h("div",{class:"kid-list"},rows)];
- if(kids.length<6)nodes.push(btn("ctrl","➕ Хүүхэд нэмэх",function(){
+  h("p",{class:"sub"},["Хүүхэд бүр өөрийн од, цомтой байна. Нэр зөвхөн энэ утсанд хадгалагдана."])];
+ if(hasDefaultKidName())nodes.push(h("p",{class:"kid-hint"},["Нэрээ бичихийн тулд ✏️ дарна уу."]));
+ nodes.push(h("div",{class:"kid-list"},rows));
+ if(kids.length<6)nodes.push(btn("ctrl kid-add","➕ Хүүхэд нэмэх",function(){
   askKidName({
    title:"Хүүхдийн нэр",
-   help:"Шинэ хүүхдийн нэрийг бичнэ үү. Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана.",
+   help:"Шинэ хүүхдийн нэрийг бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.",
    okLabel:"Нэмэх",
    onSave:function(name){
     var list=kidList(),next=nextKidId(list);
