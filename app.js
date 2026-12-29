@@ -1120,7 +1120,8 @@ function askDeleteKid(id){
  openKidDialog([
   h("h2",{class:"kid-dlg-title"},["«"+label+"» бүртгэлийг устгах уу?"]),
   h("p",{class:"kid-dlg-text"},["Та энэ хүүхдийн од, цом, ахицыг бүгдийг устгах гэж байна. Буцаах боломжгүй."]),
-  h("p",{class:"kid-dlg-text"},["Хүүхэд санамсаргүй устгахаас сэргийлж эцэг эхээс асууя: "+a+" + "+b+" = ?"]),
+  h("p",{class:"kid-dlg-text"},["Хүүхэд санамсаргүй устгахаас сэргийлж эцэг эхээс асууя."]),
+  h("p",{class:"kid-math"},[a+" + "+b+" = ?"]),
   inp,hint,
   h("div",{class:"ctrls kid-dlg-btns"},[go,btn("ctrl primary","Үгүй, болих",function(){closeKidDialog();childPicker();})])
  ]);
