@@ -530,6 +530,16 @@ a.fb-msg{display:flex;align-items:center;justify-content:center;text-align:cente
 .subject-choice .menu-btn{min-height:110px}
 .g1-letters{width:100%}
 .g1-letters .ctrl{white-space:nowrap;padding-left:8px;padding-right:8px}
+.report-box{margin:18px auto 8px;text-align:center;max-width:520px}
+.report-box summary{cursor:pointer;padding:12px;font-weight:800;color:#2c4a7a}
+.report-box p{margin:8px 0;font-weight:700;color:#2c4a7a}
+.report-choices{display:flex;flex-direction:column;gap:8px}
+.report-status{min-height:28px}
+.dict-dl{width:100%;margin:18px 0 8px;text-align:center}
+.dict-dl .menu-btn{min-height:84px;font-size:clamp(22px,5.2vw,28px);white-space:normal}
+.dict-dl-status{min-height:28px;margin:10px 0 0;font-weight:700;color:#2c4a7a}
+.dict-dl-bar{height:16px;margin-top:12px;border:3px solid #3B82F6;border-radius:999px;background:#fff;overflow:hidden}
+.dict-dl-fill{display:block;height:100%;width:0;background:#34A36A}
 
 /* Child picker: custom names stay on this device. */
 .kid-hint{margin:-8px 0 12px;text-align:center;font-size:clamp(20px,4.4vw,24px);font-weight:700;line-height:1.45;color:#2c4a7a}

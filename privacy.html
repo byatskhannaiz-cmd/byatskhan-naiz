@@ -24,7 +24,7 @@ footer { text-align: center; margin-top: 30px; }
 <p>Энэхүү бодлого нь эцэг эх, асран хамгаалагчдад зориулагдсан. «Бяцхан найз» нь 6–10 насны (1–5-р ангийн) хүүхдэд зориулсан сургалтын апп юм. Бид хүүхдийн хувийн мэдээллийг хамгаалахыг нэн тэргүүнд тавьдаг.</p>
 
 <h2>1. Бид хүүхдээс хувийн мэдээлэл цуглуулдаггүй</h2>
-<p>Апп нь хүүхдийн овог, нас, төрсөн огноо, гэрийн хаяг, утасны дугаар, и-мэйл, зураг, байршлыг асуухгүй, цуглуулахгүй. Нэг төхөөрөмж дээр хэд хэдэн хүүхэд тусдаа явцтай байхын тулд хүүхдийн нэрийг бичиж болно. Энэ нэр зөвхөн тухайн төхөөрөмжийн хөтчид хадгалагдана. Нэрийг манай сервер, Supabase, аналитик болон бусад газар илгээхгүй. Бүртгэл үүсгэх, нэвтрэх шаардлагагүй. Апп дотор зар сурталчилгаа байхгүй. Бид гуравдагч талын аналитик, зар сурталчилгааны хэрэгсэл ашигладаггүй.</p>
+<p>Апп нь хүүхдийн овог, нас, төрсөн огноо, гэрийн хаяг, и-мэйл, зураг, байршлыг асуухгүй. Нэг төхөөрөмж дээр хэд хэдэн хүүхэд тусдаа явцтай байхын тулд хүүхдийн нэрийг бичиж болно. Энэ нэр зөвхөн тухайн төхөөрөмжийн хөтчид хадгалагдана. Нэрийг манай сервер, Supabase болон бусад газар илгээхгүй. Бүртгэл үүсгэх, нэвтрэх шаардлагагүй. Апп дотор зар сурталчилгаа байхгүй. Бид гуравдагч талын зар сурталчилгааны хэрэгсэл ашигладаггүй.</p>
 
 <h2>2. Төхөөрөмж дээр хадгалагддаг мэдээлэл</h2>
 <p>Хүүхдийн нэр, сонгосон анги, од, цом, дасгалын явц нь зөвхөн тухайн төхөөрөмжийн хөтчид (localStorage) хадгалагдана. Энэ мэдээлэл манай сервер рүү илгээгддэггүй. Хөтчийн өгөгдлийг цэвэрлэвэл энэ явц устана.</p>
@@ -40,21 +40,24 @@ footer { text-align: center; margin-top: 30px; }
 <li>Эрхийн код, эрхийн эхлэх ба дуусах хугацаа</li>
 <li>Төхөөрөмжийн анхны болон сүүлийн хандалтын хугацаа</li>
 </ul>
-<p>Энэ мэдээлэл нь зөвхөн эрхийг баталгаажуулах, хугацааг шалгах, нэг эрхээр ашиглах төхөөрөмжийн тоог (дээд тал нь 2) хязгаарлах, үйлчилгээний аюулгүй байдлыг хангахад ашиглагдана. Төлбөрийг апп дотор банкны картаар авахгүй. Эрхийн хугацаа дууссанаас хойш 90 хоног өнгөрсөн төхөөрөмжийн бүртгэлийг устгахаар тохируулсан.</p>
+<p>Энэ мэдээлэл нь эрхийг баталгаажуулах, хугацааг шалгах, нэг эрхээр ашиглах төхөөрөмжийн тоог хязгаарлах, үйлчилгээний аюулгүй байдлыг хангахад ашиглагдана. Апп нээгдэхэд төлбөрийн тохиргоог Supabase-ээс уншина. Эрх шалгах, код идэвхжүүлэх үед төхөөрөмжийн таних код, үйлдлийн системийн төрөл, эрхийн код илгээгдэнэ. QPay-ээр төлөхөд төлбөрийн бүртгэл Supabase дээр хадгалагдана. Дансаар төлөхөд эцэг эх банкны гүйлгээний утга дээр утасны дугаараа бичнэ. Энэ дугаарыг ажилтан гараар олгосон кодтой холбож тэмдэглэж болно. Апп өөрөө утасны дугаарыг асуух талбаргүй. Төлбөрийг апп дотор банкны картаар авахгүй. Эрхийн хугацаа дууссанаас хойш 90 хоног өнгөрсөн төхөөрөмжийн бүртгэлийг устгахаар тохируулсан.</p>
 
 <h2>5. Хэрэглээний статистик</h2>
 <p>Аппыг сайжруулахын тулд нэргүй хэрэглээний статистикийг Supabase үйлчилгээнд хадгална. Үүнд төхөөрөмжийн санамсаргүй таних код, апп нээсэн, хичээл нээсэн, дасгал дуусгасан тухай тэмдэглэл, сонгосон анги, хичээлийн нэр, төлбөртэй эрхтэй эсэх, хаанаас орж ирсэн тухай ерөнхий мэдээлэл орно. Хүүхдийн нэр, бичсэн хариулт, дуу бичлэг илгээгдэхгүй. Админ хуудас энэ статистикийг тооцохгүй.</p>
 
-<h2>6. Мэдээлэл хуваалцах</h2>
+<h2>6. Хичээлийн алдааны мэдээлэл</h2>
+<p>Хүүхэд эсвэл эцэг эх «Алдаа мэдээлэх» товчийг дарвал анги, сэдэв, дасгал, алдааны төрөл илгээгдэнэ. Хүүхдийн нэр, бичсэн хариу, дуу бичлэг энэ мэдээлэлд орохгүй. Сүлжээгүй үед мэдээлэл төхөөрөмж дээр хадгалагдаад, холбогдоход илгээгдэнэ.</p>
+
+<h2>7. Мэдээлэл хуваалцах</h2>
 <p>Бид хэрэглэгчийн мэдээллийг худалдахгүй, зар сурталчилгаанд ашиглахгүй. Мэдээллийг зөвхөн дээрх үйлчилгээг ажиллуулахад тусалдаг үйлчилгээ үзүүлэгч (Supabase) болон хуульд заасан тохиолдолд л боловсруулна.</p>
 
-<h2>7. Эцэг эхийн эрх</h2>
+<h2>8. Эцэг эхийн эрх</h2>
 <p>Эцэг эх, асран хамгаалагч нь хүүхдийнхээ төхөөрөмжийн бүртгэлтэй танилцах, засуулах, устгуулах хүсэлтийг доорх и-мэйлээр гаргаж болно. Хүсэлтийг хүлээн авсны дараа шалгаж, боломжит хугацаанд шийдвэрлэнэ.</p>
 
-<h2>8. Бодлогын өөрчлөлт</h2>
+<h2>9. Бодлогын өөрчлөлт</h2>
 <p>Апп-ын үйл ажиллагаа өөрчлөгдвөл энэ бодлогыг шинэчилж, огноог нь солино.</p>
 
-<h2>9. Холбоо барих</h2>
+<h2>10. Холбоо барих</h2>
 <p>Бяцхан найз<br>И-мэйл: <a href="mailto:byatskhannaiz@gmail.com">byatskhannaiz@gmail.com</a></p>
 
 <div class="en" id="english">
@@ -63,7 +66,7 @@ footer { text-align: center; margin-top: 30px; }
 <p>This policy is written for parents and guardians. “Byatskhan Naiz” (Бяцхан найз) is a learning app for children aged 6–10 (grades 1–5). Protecting children’s privacy is our priority.</p>
 
 <h2>1. We do not collect children’s personal information</h2>
-<p>The app does not ask for or collect a child’s family name, age, date of birth, home address, phone number, email, photos or location. A first name or nickname may be typed so several children on one device can keep separate progress. That name stays only in the browser on that device. It is not sent to our servers, Supabase, analytics, or anywhere else. No account or sign-in is required. The app shows no ads and does not use third-party analytics or advertising tools.</p>
+<p>The app does not ask for a child’s family name, age, date of birth, home address, email, photos or location. A first name or nickname may be typed so several children on one device can keep separate progress. That name stays only in the browser on that device. It is not sent to our servers, Supabase, analytics, or anywhere else. No account or sign-in is required. The app shows no ads and does not use third-party advertising tools.</p>
 
 <h2>2. Information stored on the device</h2>
 <p>The child’s name, chosen grade, stars, trophies and exercise progress are saved only in the browser on that device (localStorage). This information is not sent to our servers. Clearing the browser data removes this progress.</p>
@@ -79,21 +82,24 @@ footer { text-align: center; margin-top: 30px; }
 <li>The access code and the start and end dates of the access</li>
 <li>The first and last time the device was used with that code</li>
 </ul>
-<p>This is used only to confirm access, check its end date, limit one code to at most 2 devices, and keep the service secure. The app does not take bank card payments inside the app. Device records are set to be deleted 90 days after the access ends.</p>
+<p>This is used to confirm access, check its end date, limit how many devices can use one code, and keep the service secure. When the app opens, it reads payment settings from Supabase. Checking or activating access sends the device identifier, the operating-system type, and the access code. A QPay payment creates a payment record in Supabase. For a bank transfer, the parent writes their phone number in the bank transfer note. Staff may record that number against a manually issued code. The app itself does not show a phone-number field. The app does not take bank card payments inside the app. Device records are set to be deleted 90 days after the access ends.</p>
 
 <h2>5. Usage statistics</h2>
 <p>To improve the app we store anonymous usage statistics with the Supabase service. This includes a random device identifier, records that the app was opened, a lesson was opened, or an exercise was completed, the chosen grade, the lesson name, whether the device has paid access, and a general referrer. The child’s name, typed answers and voice recordings are not sent. The admin page is not counted in these statistics.</p>
 
-<h2>6. Sharing</h2>
+<h2>6. Lesson error reports</h2>
+<p>If a child or parent taps “Report a problem”, the app sends the grade, topic, exercise, and error type. The child’s name, typed answer, and voice recording are not included. If the device is offline, the report stays on the device and is sent after the connection returns.</p>
+
+<h2>7. Sharing</h2>
 <p>We do not sell user information or use it for advertising. Information is processed only by the service provider that helps run the service (Supabase) and where required by law.</p>
 
-<h2>7. Parents’ rights</h2>
+<h2>8. Parents’ rights</h2>
 <p>Parents and guardians may ask to see, correct or delete the device records linked to their child’s device by emailing us at the address below. We will review each request and respond within a reasonable time.</p>
 
-<h2>8. Changes</h2>
+<h2>9. Changes</h2>
 <p>If the app changes how it handles information, we will update this policy and its date.</p>
 
-<h2>9. Contact</h2>
+<h2>10. Contact</h2>
 <p>Byatskhan Naiz<br>Email: <a href="mailto:byatskhannaiz@gmail.com">byatskhannaiz@gmail.com</a></p>
 </div>
 
