@@ -505,6 +505,7 @@ a.fb-msg{display:flex;align-items:center;justify-content:center;text-align:cente
 .subject-choice .menu-foot,.subject-menu .menu-foot,.subject-menu .subject-head{grid-column:1 / -1}
 .subject-menu .subject-head{width:100%;margin:4px 0 0;text-align:center}
 .subject-choice .menu-btn{min-height:110px}
+.g1-letters{width:100%}
 
 /* Child picker: custom names stay on this device. */
 .kid-hint{margin:-8px 0 12px;text-align:center;font-size:clamp(20px,4.4vw,24px);font-weight:700;line-height:1.45;color:#2c4a7a}
