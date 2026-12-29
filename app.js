@@ -24,7 +24,8 @@ function answerOf(p){return p.op==="+"?p.a+p.b:p.a-p.b;}
 function optionsFor(ans){var c=[ans-1,ans+1,ans+2,ans-2].filter(function(n){return n>=0&&n<=20&&n!==ans;});return shuffle([ans].concat(shuffle(c).slice(0,3)));}
 
 /* ---------- storage ---------- */
-var BN_GLOBAL={bn_child:1,bn_kids:1,bn_pay:1,bn_device:1,bn_access:1};
+var BN_GLOBAL={bn_child:1,bn_kids:1,bn_kid_names:1,bn_pay:1,bn_device:1,bn_access:1};
+var KID_NAME_MAX=24;
 function loadRaw(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function saveRaw(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function activeChild(){var c=String(loadRaw("bn_child","1"));return /^[1-6]$/.test(c)?c:"1";}
@@ -1000,25 +1001,195 @@ function mascotBtn(file,name,grade,fn){
 function kidList(){
  var kids=loadRaw("bn_kids",null);
  if(!Array.isArray(kids)||!kids.length)kids=["1"];
- return kids.map(String).filter(function(x){return /^[1-6]$/.test(x);});
-}
-function kidLabel(id){return "Хүүхэд "+id;}
-function childPicker(){
- var kids=kidList(),cur=activeChild();
- var buttons=kids.map(function(id){
-  return btn("menu-btn "+(id===cur?"c-green":"c-blue"),(id===cur?"✅ ":"👤 ")+kidLabel(id),function(){
-   saveRaw("bn_child",id);location.reload();
-  });
+ var seen={},out=[];
+ kids.map(String).forEach(function(x){
+  if(/^[1-6]$/.test(x)&&!seen[x]){seen[x]=1;out.push(x);}
  });
- if(kids.length<6)buttons.push(btn("ctrl","➕ Хүүхэд нэмэх",function(){
-  var next=String(kids.length+1);
-  if(kids.indexOf(next)<0)kids.push(next);
-  saveRaw("bn_kids",kids);saveRaw("bn_child",next);location.reload();
+ return out.length?out:["1"];
+}
+function cleanKidName(raw){
+ var s=String(raw==null?"":raw).replace(/[\u0000-\u001F\u007F<>]/g,"").replace(/\s+/g," ").trim();
+ if(s.length>KID_NAME_MAX)s=s.slice(0,KID_NAME_MAX).trim();
+ return s;
+}
+function kidNameMap(){
+ var n=loadRaw("bn_kid_names",{});
+ return n&&typeof n==="object"&&!Array.isArray(n)?n:{};
+}
+function kidCustomName(id){return cleanKidName(kidNameMap()[id]);}
+function kidLabel(id){return kidCustomName(id)||("Хүүхэд "+id);}
+function saveKidName(id,name){
+ var names=kidNameMap(),clean=cleanKidName(name);
+ if(clean)names[id]=clean;else delete names[id];
+ saveRaw("bn_kid_names",names);
+}
+function nextKidId(kids){
+ for(var i=1;i<=6;i++){var id=String(i);if(kids.indexOf(id)<0)return id;}
+ return null;
+}
+function clearChildData(id){
+ var keys=[],i,k;
+ try{for(i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));}catch(e){return;}
+ keys.forEach(function(key){
+  k=String(key||"");
+  if(k.indexOf("bn_")!==0||BN_GLOBAL[k])return;
+  if(id==="1"){if(!/__c[2-6]$/.test(k))try{localStorage.removeItem(k);}catch(e){}}
+  else if(k.slice(-4)==="__c"+id)try{localStorage.removeItem(k);}catch(e){}
+ });
+}
+var kidEsc=null;
+function closeKidDialog(){
+ var ov=document.getElementById("kidOverlay");
+ if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);
+ document.body.classList.remove("kid-open");
+ if(kidEsc){document.removeEventListener("keydown",kidEsc);kidEsc=null;}
+}
+function openKidDialog(nodes){
+ closeKidDialog();
+ var card=h("div",{class:"kid-card",role:"dialog","aria-modal":"true"},nodes);
+ var ov=h("div",{id:"kidOverlay",class:"kid-overlay",onclick:function(e){if(e.target===ov)closeKidDialog();}},[card]);
+ document.body.appendChild(ov);
+ document.body.classList.add("kid-open");
+ kidEsc=function(e){if(e.key==="Escape")closeKidDialog();};
+ document.addEventListener("keydown",kidEsc);
+ return card;
+}
+function askKidName(opts){
+ var inp=h("input",{class:"kid-name-input",type:"text",maxlength:String(KID_NAME_MAX),autocomplete:"off",autocapitalize:"words",spellcheck:"false","aria-label":"Хүүхдийн нэр",placeholder:"Жишээ нь Болд"});
+ inp.value=opts.initial||"";
+ var err=h("div",{class:"code-msg err",role:"status"});
+ function submit(){
+  var name=cleanKidName(inp.value);
+  if(!name){err.textContent="Нэрээ бичнэ үү.";inp.focus();return;}
+  closeKidDialog();
+  opts.onSave(name);
+ }
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit();}});
+ openKidDialog([
+  h("h2",{class:"kid-dlg-title"},[opts.title]),
+  h("p",{class:"kid-dlg-text"},[opts.help||"Нэр зөвхөн энэ утсанд хадгалагдана."]),
+  inp,err,
+  h("div",{class:"ctrls kid-dlg-btns"},[
+   btn("ctrl primary",opts.okLabel||"Хадгалах",submit),
+   btn("ctrl","Болих",closeKidDialog)
+  ])
+ ]);
+ setTimeout(function(){inp.focus();inp.select&&inp.select();},0);
+}
+function hasDefaultKidName(){
+ return kidList().some(function(id){return !kidCustomName(id);});
+}
+function openKidEdit(id){
+ var named=!!kidCustomName(id);
+ openKidDialog([
+  h("h2",{class:"kid-dlg-title"},[kidLabel(id)]),
+  h("p",{class:"kid-dlg-text"},[named?"Нэрийг засах эсвэл энэ хүүхдийн бүртгэлийг устгаж болно.":"Нэрээ бичих эсвэл энэ хүүхдийн бүртгэлийг устгаж болно."]),
+  h("div",{class:"ctrls kid-dlg-btns"},[
+   btn("ctrl primary","Засах",function(){
+    askKidName({
+     title:named?"Нэр засах":"Нэр бичих",
+     help:named?"Шинэ нэрээ бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.":"Хүүхдийн нэрийг бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.",
+     initial:named?kidCustomName(id):"",
+     okLabel:"Хадгалах",
+     onSave:function(name){saveKidName(id,name);childPicker();}
+    });
+   }),
+   btn("ctrl kid-danger","Устгах",function(){askDeleteKid(id);}),
+   btn("ctrl","Болих",closeKidDialog)
+  ])
+ ]);
+}
+function askDeleteKid(id){
+ var label=kidLabel(id);
+ var a=6+Math.floor(Math.random()*4),b=4+Math.floor(Math.random()*6),sum=a+b;
+ var inp=h("input",{class:"kid-name-input",type:"text",inputmode:"numeric",pattern:"[0-9]*",maxlength:"3",autocomplete:"off",spellcheck:"false","aria-label":a+" нэмэх "+b,placeholder:"Хариу"});
+ var hint=h("p",{class:"kid-confirm-hint",role:"status"},["Зөв хариу бичсэний дараа «Тийм, устгах» идэвхжинэ."]);
+ function answered(){return String(inp.value||"").replace(/\s+/g,"")===String(sum);}
+ function sync(){
+  var ok=answered();
+  go.disabled=!ok;
+  hint.textContent=ok?"Хариу зөв. Устгах бол «Тийм, устгах» дарна уу.":"Зөв хариу бичсэний дараа «Тийм, устгах» идэвхжинэ.";
+ }
+ var go=btn("ctrl kid-danger","Тийм, устгах",function(){
+  if(!answered()){hint.textContent="Эхлээд бодлогын хариуг зөв бичнэ үү.";inp.focus();return;}
+  deleteKid(id);
+ });
+ go.disabled=true;
+ inp.addEventListener("input",sync);
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(!go.disabled)go.click();}});
+ openKidDialog([
+  h("h2",{class:"kid-dlg-title"},["«"+label+"» бүртгэлийг устгах уу?"]),
+  h("p",{class:"kid-dlg-text"},["Та энэ хүүхдийн од, цом, ахицыг бүгдийг устгах гэж байна. Буцаах боломжгүй."]),
+  h("p",{class:"kid-dlg-text"},["Хүүхэд санамсаргүй устгахаас сэргийлж эцэг эхээс асууя."]),
+  h("p",{class:"kid-math"},[a+" + "+b+" = ?"]),
+  inp,hint,
+  h("div",{class:"ctrls kid-dlg-btns"},[go,btn("ctrl primary","Үгүй, болих",function(){closeKidDialog();childPicker();})])
+ ]);
+ setTimeout(function(){inp.focus();},0);
+}
+function deleteKid(id){
+ closeKidDialog();
+ var kids=kidList().filter(function(x){return x!==id;});
+ var names=kidNameMap();
+ delete names[id];
+ saveRaw("bn_kid_names",names);
+ clearChildData(id);
+ if(!kids.length){
+  kids=["1"];
+  saveRaw("bn_kids",kids);
+  saveRaw("bn_child","1");
+  location.reload();
+  return;
+ }
+ saveRaw("bn_kids",kids);
+ if(activeChild()===id||kids.indexOf(activeChild())<0){
+  saveRaw("bn_child",kids[0]);
+  location.reload();
+  return;
+ }
+ childPicker();
+}
+function kidRow(id,cur){
+ var pick=h("button",{class:"menu-btn kid-pick "+(id===cur?"c-green":"c-blue"),onclick:function(){
+  saveRaw("bn_child",id);location.reload();
+ },"aria-label":(id===cur?"Сонгосон: ":"Сонгох: ")+kidLabel(id)},[
+  h("span",{class:"kid-pick-inner"},[
+   h("span",{class:"kid-pick-mark","aria-hidden":"true"},[id===cur?"✅":"👤"]),
+   h("span",{class:"kid-name"},[kidLabel(id)])
+  ])
+ ]);
+ var edit=h("button",{class:"kid-edit",type:"button","aria-label":kidLabel(id)+" нэрийг засах эсвэл устгах",onclick:function(e){
+  e.preventDefault();e.stopPropagation();openKidEdit(id);
+ }},["✏️"]);
+ return h("div",{class:"kid-row"},[pick,edit]);
+}
+function childPicker(){
+ closeKidDialog();
+ var kids=kidList(),cur=activeChild();
+ if(kids.indexOf(cur)<0){cur=kids[0];saveRaw("bn_child",cur);}
+ var rows=kids.map(function(id){return kidRow(id,cur);});
+ var nodes=[top(true),h("h2",{class:"screen-title"},["👤 Хүүхэд сонгох"]),
+  h("p",{class:"sub"},["Хүүхэд бүр өөрийн од, цомтой байна. Нэр зөвхөн энэ утсанд хадгалагдана."])];
+ if(hasDefaultKidName())nodes.push(h("p",{class:"kid-hint"},["Нэрээ бичихийн тулд ✏️ дарна уу."]));
+ nodes.push(h("div",{class:"kid-list"},rows));
+ if(kids.length<6)nodes.push(btn("ctrl kid-add","➕ Хүүхэд нэмэх",function(){
+  askKidName({
+   title:"Хүүхдийн нэр",
+   help:"Шинэ хүүхдийн нэрийг бичнэ үү. Нэр зөвхөн энэ утсанд хадгалагдана.",
+   okLabel:"Нэмэх",
+   onSave:function(name){
+    var list=kidList(),next=nextKidId(list);
+    if(!next){childPicker();return;}
+    list.push(next);
+    saveKidName(next,name);
+    saveRaw("bn_kids",list);
+    saveRaw("bn_child",next);
+    location.reload();
+   }
+  });
  }));
- mount([top(true),h("h2",{class:"screen-title"},["👤 Хүүхэд сонгох"]),
-  h("p",{class:"sub"},["Нэг утсан дээр хэд хэдэн хүүхэд тусдаа од, цомтой байна. Нэр асуухгүй."]),
-  h("div",{class:"big-menu"},buttons),
-  bk("◀ Нүүр",gradePicker)]);
+ nodes.push(bk("◀ Нүүр",gradePicker));
+ mount(nodes);
 }
 function parentReport(){
  var g,rows=[];
@@ -1039,7 +1210,7 @@ function gradePicker(){
   h("img",{class:"logo-main",src:"./assets/mascots/logo.png",alt:"Бяцхан найз"}),
   h("div",{class:"welcome-card"},[
    h("p",{class:"welcome-title"},["Сайн уу, Бяцхан найз!"]),
-   btn("welcome-btn","👤 Хүүхэд сонгох",childPicker),
+   btn("welcome-btn","👤 Хүүхэд сонгох · "+kidLabel(activeChild()),childPicker),
    btn("welcome-btn primary","📊 Эцэг эхийн тайлан",parentReport)
   ]),
   h("p",{class:"sub grade-pick-title"},["Ангиа сонгоорой"]),
