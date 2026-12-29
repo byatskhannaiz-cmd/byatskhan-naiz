@@ -88,8 +88,8 @@ grant execute on function public.qpay_server_config() to service_role;
 revoke all on function public.qpay_server_save_token(text, timestamptz, text, timestamptz) from public, anon, authenticated;
 grant execute on function public.qpay_server_save_token(text, timestamptz, text, timestamptz) to service_role;
 
--- Same code system as Admin, and the same device limit Admin gives by default (3).
--- The paywall promises 2 devices; 3 leaves room for one replacement device.
+-- Same code system as Admin, and the same device limit Admin gives by default (2).
+-- The paywall promises 2 devices. Admin may still issue a 1-device code.
 create or replace function public.qpay_credit_payment(
   p_sender_invoice_no text,
   p_qpay_payment_id text,
@@ -204,7 +204,7 @@ begin
           v_code,
           p.plan,
           p.duration_days,
-          3,
+          2,
           left('QPay ' || p.sender_invoice_no, 200),
           now(),
           now() + make_interval(days => p.duration_days)
