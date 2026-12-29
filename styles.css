@@ -524,6 +524,10 @@ a.fb-msg{display:flex;align-items:center;justify-content:center;text-align:cente
 .qpay-paid-text{font-size:22px;font-weight:700;color:#1F2A44;margin:6px 0}
 .qpay-code-lbl{font-size:20px;font-weight:700;color:#2c4a7a;margin-top:8px}
 .qpay-code{margin-top:6px}
+.play-code-note{font-size:22px;font-weight:700;color:#2c4a7a;text-align:center;margin:16px 0 0;line-height:1.45}
+.saved-code-box{background:#F4F8FF;border:4px solid #34A36A;border-radius:20px;padding:12px 14px;margin:12px 0;text-align:center}
+.saved-code-hint{font-size:20px;font-weight:700;color:#2c4a7a;margin:10px 0 0;line-height:1.45}
+html.bn-play .plans,html.bn-play .qpay-btn,html.bn-play .qpay-intro,html.bn-play .qpay-box,html.bn-play .pay-box,html.bn-play .bank-box,html.bn-play .fb-msg,html.bn-play .promo-banner,html.bn-play .plan,html.bn-play .bankapp-list{display:none!important}
 
 .subject-choice .menu-foot,.subject-menu .menu-foot,.subject-menu .subject-head{grid-column:1 / -1}
 .subject-menu .subject-head{width:100%;margin:4px 0 0;text-align:center}
