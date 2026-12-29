@@ -246,7 +246,7 @@ assert.strictEqual(q.steps[2].t,"3-р алхам: 7 × 5 = ?");
 assert.strictEqual(E.checkText(q),"✔ Шалгая: 35 ÷ 5 = 7 — Яг зөв!");
 
 var meta=E.meta("expr",3);
-assert.ok(meta.rules[0].text.indexOf("Хаалтан доторхийг эхэлж бодно")>=0);
+assert.ok(meta.rules[0].text.indexOf("Хаалтан доторхыг эхэлж бодно")>=0);
 assert.ok(meta.rules[1].text.indexOf("үржүүлэх ×, хуваах ÷")>=0);
 assert.ok(meta.rules[2].text.indexOf("нэмэх +, хасах −")>=0);
 assert.ok(meta.rules.every(function(r){return r.on;}));
