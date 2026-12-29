@@ -37,7 +37,7 @@ function shuffle(a,rnd){
 }
 
 var RULE_EXPR=[
- {id:"paren",cls:"er-paren",text:"1️⃣ Хаалтан доторхийг эхэлж бодно ( )"},
+ {id:"paren",cls:"er-paren",text:"1️⃣ Хаалтан доторхыг эхэлж бодно ( )"},
  {id:"mul",cls:"er-mul",text:"2️⃣ Дараа нь үржүүлэх ×, хуваах ÷"},
  {id:"add",cls:"er-add",text:"3️⃣ Сүүлд нь нэмэх +, хасах − (зүүнээс баруун тийш)"}
 ];
