@@ -1,17 +1,19 @@
 /* Бяцхан найз offline cache.
    - App shell is precached on install.
    - Pages and code: network first, fall back to cache when offline (updates show right away).
-   - Audio and icons: cache first, then network (saves data, works offline after first play). */
-var VERSION="bn-20261229-batch2";
+   - Audio and icons: cache first, then network (saves data, works offline after first play).
+   - Dictation audio lives in a stable cache so an app update does not delete files already downloaded. */
+var VERSION="bn-20261229-batch3";
 var SHELL=VERSION+"-shell";
 var RUNTIME=VERSION+"-runtime";
+var AUDIO="bn-audio";
 var PRECACHE=[
  "./","./index.html",
- "./styles.css?v=20261229-batch2",
- "./record.js?v=20261229-batch2",
- "./expr.js?v=20261229-batch2",
- "./app.js?v=20261229-batch2",
- "./pwa.js?v=20261229-batch2",
+ "./styles.css?v=20261229-batch3",
+ "./record.js?v=20261229-batch3",
+ "./expr.js?v=20261229-batch3",
+ "./app.js?v=20261229-batch3",
+ "./pwa.js?v=20261229-batch3",
  "./manifest.json",
  "./icons/icon-192.png",
  "./icons/icon-512.png",
@@ -29,9 +31,26 @@ self.addEventListener("install",function(e){
   return Promise.all(PRECACHE.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){});}));
  }).then(function(){return self.skipWaiting();}));
 });
+function keepAudioFrom(cacheName){
+ return caches.open(cacheName).then(function(c){
+  return c.keys().then(function(reqs){
+   return Promise.all(reqs.map(function(req){
+    var path=new URL(req.url).pathname;
+    if(!/\.(mp3|wav)$/i.test(path)) return null;
+    return c.match(req).then(function(res){
+     if(!res) return null;
+     return caches.open(AUDIO).then(function(a){return a.put(path,res);});
+    });
+   }));
+  });
+ });
+}
 self.addEventListener("activate",function(e){
  e.waitUntil(caches.keys().then(function(keys){
-  return Promise.all(keys.filter(function(k){return k.indexOf(VERSION)!==0;}).map(function(k){return caches.delete(k);}));
+  return Promise.all(keys.map(function(k){
+   if(k===AUDIO||k.indexOf(VERSION)===0) return null;
+   return keepAudioFrom(k).then(function(){return caches.delete(k);});
+  }));
  }).then(function(){return self.clients.claim();}));
 });
 /* Serve a byte range from a full cached response (audio playback on phones asks for ranges). */
@@ -62,13 +81,22 @@ self.addEventListener("fetch",function(e){
  var isMedia=/\.(mp3|wav|png|jpg|jpeg|webp|svg)$/i.test(url.pathname);
  if(isMedia){
   var key=url.pathname;
-  e.respondWith(caches.match(key).then(function(hit){
-   if(hit) return rangeResponse(hit,req);
-   return fetch(key).then(function(res){
-    if(res&&res.ok&&res.status===200){var copy=res.clone();caches.open(RUNTIME).then(function(c){c.put(key,copy);});}
-    if(res&&res.status===200) return rangeResponse(res,req);
-    return res;
-   }).catch(function(){return Response.error();});
+  var mediaCache=/\.(mp3|wav)$/i.test(url.pathname)?AUDIO:RUNTIME;
+  e.respondWith(caches.open(mediaCache).then(function(c){
+   return c.match(key).then(function(hit){
+    if(hit) return rangeResponse(hit,req);
+    return caches.match(key).then(function(old){
+     if(old){
+      c.put(key,old.clone());
+      return rangeResponse(old,req);
+     }
+     return fetch(key).then(function(res){
+      if(res&&res.ok&&res.status===200){var copy=res.clone();c.put(key,copy);}
+      if(res&&res.status===200) return rangeResponse(res,req);
+      return res;
+     }).catch(function(){return Response.error();});
+    });
+   });
   }));
   return;
  }
