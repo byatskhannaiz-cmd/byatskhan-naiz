@@ -3,17 +3,18 @@
    - Pages and code: network first, fall back to cache when offline (updates show right away).
    - Audio and icons: cache first, then network (saves data, works offline after first play).
    - Dictation audio lives in a stable cache so an app update does not delete files already downloaded. */
-var VERSION="bn-20261229-batch3b";
+var VERSION="bn-20261229-play2";
 var SHELL=VERSION+"-shell";
 var RUNTIME=VERSION+"-runtime";
 var AUDIO="bn-audio";
 var PRECACHE=[
- "./","./index.html",
- "./styles.css?v=20261229-batch3b",
- "./record.js?v=20261229-batch3b",
- "./expr.js?v=20261229-batch3b",
- "./app.js?v=20261229-batch3b",
- "./pwa.js?v=20261229-batch3b",
+ "./","./index.html","./index.html?source=play",
+ "./styles.css?v=20261229-play2",
+ "./record.js?v=20261229-play2",
+ "./expr.js?v=20261229-play2",
+ "./play-mode.js?v=20261229-play2",
+ "./app.js?v=20261229-play2",
+ "./pwa.js?v=20261229-play2",
  "./manifest.json",
  "./icons/icon-192.png",
  "./icons/icon-512.png",
@@ -73,6 +74,21 @@ function rangeResponse(res,req){
   }});
  });
 }
+function matchNavigate(req){
+ return caches.match(req).then(function(hit){
+  if(hit) return hit;
+  return caches.match(req,{ignoreSearch:true}).then(function(loose){
+   if(loose) return loose;
+   var path=new URL(req.url).pathname;
+   if(/\/index\.html$/.test(path)||/\/$/.test(path)){
+    return caches.match("./index.html?source=play").then(function(playHit){
+     return playHit||caches.match("./index.html");
+    });
+   }
+   return caches.match("./index.html");
+  });
+ });
+}
 self.addEventListener("fetch",function(e){
  var req=e.request;
  if(req.method!=="GET") return;
@@ -107,8 +123,10 @@ self.addEventListener("fetch",function(e){
  }).catch(function(){
   return caches.match(req).then(function(hit){
    if(hit) return hit;
-   if(req.mode==="navigate") return caches.match("./index.html");
-   return Response.error();
+   if(req.mode==="navigate") return matchNavigate(req);
+   return caches.match(req,{ignoreSearch:true}).then(function(loose){
+    return loose||Response.error();
+   });
   });
  }));
 });
