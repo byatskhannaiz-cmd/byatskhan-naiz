@@ -15,7 +15,7 @@ a { color: #2563eb; overflow-wrap: anywhere; }
 .en { border-top: 3px dashed #bfdbfe; margin-top: 40px; padding-top: 10px; }
 footer { text-align: center; margin-top: 30px; }
 </style>
-<script src="./play-mode.js?v=20261229-play2"></script>
+<script src="./play-mode.js?v=20261231-place1"></script>
 </head>
 <body>
 <main>
@@ -44,7 +44,7 @@ footer { text-align: center; margin-top: 30px; }
 <p>Энэ мэдээлэл нь эрхийг баталгаажуулах, хугацааг шалгах, нэг эрхээр ашиглах төхөөрөмжийн тоог хязгаарлах, үйлчилгээний аюулгүй байдлыг хангахад ашиглагдана. Апп нээгдэхэд төлбөрийн тохиргоог Supabase-ээс уншина. Эрх шалгах, код идэвхжүүлэх үед төхөөрөмжийн таних код, үйлдлийн системийн төрөл, эрхийн код илгээгдэнэ. QPay-ээр төлөхөд төлбөрийн бүртгэл Supabase дээр хадгалагдана. Дансаар төлөхөд эцэг эх банкны гүйлгээний утга дээр утасны дугаараа бичнэ. Энэ дугаарыг ажилтан гараар олгосон кодтой холбож тэмдэглэж болно. Апп өөрөө утасны дугаарыг асуух талбаргүй. Төлбөрийг апп дотор банкны картаар авахгүй. Эрхийн хугацаа дууссанаас хойш 90 хоног өнгөрсөн төхөөрөмжийн бүртгэлийг устгахаар тохируулсан.</p>
 
 <h2>5. Хэрэглээний статистик</h2>
-<p>Аппыг сайжруулахын тулд нэргүй хэрэглээний статистикийг Supabase үйлчилгээнд хадгална. Үүнд төхөөрөмжийн санамсаргүй таних код, апп нээсэн, хичээл нээсэн, дасгал дуусгасан тухай тэмдэглэл, сонгосон анги, хичээлийн нэр, төлбөртэй эрхтэй эсэх, хаанаас орж ирсэн тухай ерөнхий мэдээлэл орно. Хүүхдийн нэр, бичсэн хариулт, дуу бичлэг илгээгдэхгүй. Админ хуудас энэ статистикийг тооцохгүй.</p>
+<p>Аппыг сайжруулахын тулд нэргүй хэрэглээний статистикийг Supabase үйлчилгээнд хадгална. Үүнд төхөөрөмжийн санамсаргүй таних код, апп нээсэн, хичээл нээсэн, дасгал дуусгасан тухай тэмдэглэл, сонгосон анги, хичээлийн нэр, төлбөртэй эрхтэй эсэх, хаанаас орж ирсэн тухай ерөнхий мэдээлэл орно. Түвшин тогтоох сорил нээлттэй үед сорил эхэлсэн, дууссан тухай тэмдэглэл, анги, чадвар бүрийн түвшин (сайн, дундаж, дасгал хэрэгтэй) илгээгдэж болно. Сорилын дүн төхөөрөмж дээр хадгалагдана. Хүүхдийн нэр, бичсэн хариулт, дуу бичлэг илгээгдэхгүй. Админ хуудас энэ статистикийг тооцохгүй.</p>
 
 <h2>6. Хичээлийн алдааны мэдээлэл</h2>
 <p>Хүүхэд эсвэл эцэг эх «Алдаа мэдээлэх» товчийг дарвал анги, сэдэв, дасгал, алдааны төрөл илгээгдэнэ. Хүүхдийн нэр, бичсэн хариу, дуу бичлэг энэ мэдээлэлд орохгүй. Сүлжээгүй үед мэдээлэл төхөөрөмж дээр хадгалагдаад, холбогдоход илгээгдэнэ.</p>
@@ -86,7 +86,7 @@ footer { text-align: center; margin-top: 30px; }
 <p>This is used to confirm access, check its end date, limit how many devices can use one code, and keep the service secure. When the app opens, it reads payment settings from Supabase. Checking or activating access sends the device identifier, the operating-system type, and the access code. A QPay payment creates a payment record in Supabase. For a bank transfer, the parent writes their phone number in the bank transfer note. Staff may record that number against a manually issued code. The app itself does not show a phone-number field. The app does not take bank card payments inside the app. Device records are set to be deleted 90 days after the access ends.</p>
 
 <h2>5. Usage statistics</h2>
-<p>To improve the app we store anonymous usage statistics with the Supabase service. This includes a random device identifier, records that the app was opened, a lesson was opened, or an exercise was completed, the chosen grade, the lesson name, whether the device has paid access, and a general referrer. The child’s name, typed answers and voice recordings are not sent. The admin page is not counted in these statistics.</p>
+<p>To improve the app we store anonymous usage statistics with the Supabase service. This includes a random device identifier, records that the app was opened, a lesson was opened, or an exercise was completed, the chosen grade, the lesson name, whether the device has paid access, and a general referrer. When the placement test is turned on, a start or finish record may also be stored with the grade and each skill level. Test results stay on the device. The child’s name, typed answers and voice recordings are not sent. The admin page is not counted in these statistics.</p>
 
 <h2>6. Lesson error reports</h2>
 <p>If a child or parent taps “Report a problem”, the app sends the grade, topic, exercise, and error type. The child’s name, typed answer, and voice recording are not included. If the device is offline, the report stays on the device and is sent after the connection returns.</p>

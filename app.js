@@ -1215,6 +1215,7 @@ function parentReport(){
  }
  var nodes=[top(true),h("h2",{class:"screen-title"},["📊 Эцэг эхийн тайлан"]),
   h("div",{class:"card"},rows)];
+ if(window.BN_PLACE&&BN_PLACE.reportBlock){var placeCard=BN_PLACE.reportBlock();if(placeCard)nodes.push(placeCard);}
  if(!playMode()){
   var codeCard=accessCodeCard();
   if(codeCard)nodes.push(codeCard);
@@ -1231,7 +1232,8 @@ function gradePicker(){
   h("div",{class:"welcome-card"},[
    h("p",{class:"welcome-title"},["Сайн уу, Бяцхан найз!"]),
    btn("welcome-btn","👤 Хүүхэд сонгох · "+kidLabel(activeChild()),childPicker),
-   btn("welcome-btn primary","📊 Эцэг эхийн тайлан",parentReport)
+   btn("welcome-btn primary","📊 Эцэг эхийн тайлан",parentReport),
+   (window.BN_PLACE&&BN_PLACE.entryButton)?BN_PLACE.entryButton():null
   ]),
   h("p",{class:"sub grade-pick-title"},["Ангиа сонгоорой"]),
   h("div",{class:"mascot-grid"},[
@@ -4149,6 +4151,7 @@ function pad2(n){return (n<10?"0":"")+n;}
 function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";return d.getFullYear()+"."+pad2(d.getMonth()+1)+"."+pad2(d.getDate());}
 function getAccess(){return load("bn_access",null);}
 function paywallOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.paywall_enabled===true);}
+function placementFlagOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.placement_test_enabled===true);}
 function hasAccess(){if(!paywallOn())return true;var a=getAccess();return !!(a&&a.expires_at&&Date.parse(a.expires_at)>Date.now());}
 function playMode(){
  if(window.BN_PLAY===true)return true;
@@ -4252,8 +4255,10 @@ function copyText(t,done){
 }
 function loadPayConfig(){
  var before=paywallOn();
+ var beforePlace=placementFlagOn();
  rpc("get_payment_info").then(function(j){if(!j||typeof j!=="object")return;save("bn_pay",j);
   if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))refreshVisibleHome();
+  else if(placementFlagOn()!==beforePlace&&bnRootHome)refreshVisibleHome();
  }).catch(function(){});
 }
 function refreshAccess(){
@@ -4656,7 +4661,7 @@ function admDash(pre){
   rpc("get_payment_info").then(function(info){admRender(r.codes||[],mergePayRaw(info));}).catch(function(){admRender(r.codes||[],mergePayRaw({}));});
  }).catch(function(){admShell([h("p",{class:"sub"},["Холбогдож чадсангүй."]),btn("ctrl","🔄 Дахин оролдох",function(){admDash();})]);});
 }
-function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions,paywall_enabled:false};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;o.paywall_enabled=info.paywall_enabled===true;}return o;}
+function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions,paywall_enabled:false,placement_test_enabled:false};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;o.paywall_enabled=info.paywall_enabled===true;o.placement_test_enabled=info.placement_test_enabled===true;}return o;}
 function admTabs(){
  var stats=adm.tab==="stats";
  return h("div",{class:"adm-tabs"},[
@@ -4848,7 +4853,8 @@ function admRender(codes,pay){
  var del=btn("ctrl","🗑 QR устгах",function(){qrVal="";fi.value="";showPrev();qmsg.className="code-msg";qmsg.textContent="QR устгагдлаа. «Хадгалах» дарж баталгаажуулна уу.";});
  var pm=admMsg("");
  var sv=btn("ctrl primary","💾 Хадгалах",function(){
-  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim(),paywall_enabled:!!en.checked};
+  var placeBox=document.getElementById("pw-adm-place");
+  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim(),paywall_enabled:!!en.checked,placement_test_enabled:placeBox?!!placeBox.checked:pay.placement_test_enabled===true};
   rpc("admin_set_payment_info",{p_password:pw,p_info:info}).then(function(r){
    if(r&&r.ok){save("bn_pay",info);pm.className="code-msg ok";pm.textContent="✅ Хадгалагдлаа.";}else{pm.className="code-msg err";pm.textContent="Хадгалж чадсангүй.";}
   }).catch(function(){pm.className="code-msg err";pm.textContent=CODE_ERR.network;});
@@ -4857,8 +4863,32 @@ function admRender(codes,pay){
   admField("Мерчант / Брэнд нэр",mf),
   h("div",{class:"adm-f"},[h("span",{},["QPay QR зураг оруулах"]),fi,prev,h("div",{class:"adm-btns"},[del]),qmsg]),
   admField("Холбоо барих суваг (заавал биш)",cf),admField("Төлбөрийн заавар",inf),sv,pm]);
+ var pt=h("input",{type:"checkbox",id:"pw-adm-place",class:"pw-adm-cb"});pt.checked=pay.placement_test_enabled===true;
+ var ptSt=h("div",{class:"pw-adm-status"});
+ function ptTxt(){ptSt.textContent=pt.checked?"✅ Асаалттай — Нүүрэн дээр «Түвшинээ шалгаарай» харагдана":"🙈 Унтраалттай — Энгийн хэрэглэгч сорилыг харахгүй";ptSt.className="pw-adm-status "+(pt.checked?"on":"off");}
+ pt.addEventListener("change",ptTxt);ptTxt();
+ var ptMsg=admMsg("");
+ var ptSave=btn("ctrl primary","💾 Сорилын тохиргоо хадгалах",function(){
+  ptSave.disabled=true;
+  rpc("get_payment_info").then(function(cur){
+   var info=mergePayRaw(cur);
+   info.placement_test_enabled=!!pt.checked;
+   return rpc("admin_set_payment_info",{p_password:pw,p_info:info}).then(function(r){
+    ptSave.disabled=false;
+    if(r&&r.ok){save("bn_pay",info);ptMsg.className="code-msg ok";ptMsg.textContent="✅ Хадгалагдлаа.";}
+    else{ptMsg.className="code-msg err";ptMsg.textContent="Хадгалж чадсангүй.";}
+   });
+  }).catch(function(){ptSave.disabled=false;ptMsg.className="code-msg err";ptMsg.textContent=CODE_ERR.network;});
+ });
+ var secPlace=h("div",{class:"adm-sec"},[
+  h("h2",{},["🎯 Түвшин тогтоох сорил"]),
+  h("p",{class:"adm-note"},["Анхдагч нь унтраалттай. Асаахаас өмнө урьдчилан үзэж болно."]),
+  h("div",{class:"pw-adm-toggle"},[h("label",{class:"pw-adm-lbl","for":"pw-adm-place"},[pt,h("span",{},["🎯 Түвшин тогтоох сорил асаах"])]),ptSt]),
+  ptSave,ptMsg,
+  h("p",{class:"adm-note"},[h("a",{href:"./index.html?preview=test"},["🔎 Урьдчилан үзэх: ?preview=test"])])
+ ]);
  var foot=h("div",{class:"adm-btns"},[btn("ctrl","🏠 Апп руу",function(){location.href=location.pathname;}),btn("ctrl","🚪 Гарах",function(){admSet("");adm.last=null;adm.tab="codes";admMain();})]);
- admShell([admTabs(),secNew,secList,secPay,foot]);
+ admShell([admTabs(),secNew,secList,secPay,secPlace,foot]);
 }
 
 var lessonTopic="", sendingReports=false, reportPrefix="bn_report_", dictationPrefetching=false, dictationDownloading=false;
@@ -5004,6 +5034,50 @@ function reportButton(){
  panel.appendChild(status);
  return panel;
 }
+
+window.BN_HOST={
+ h:h,mount:mount,top:top,btn:btn,bk:bk,shuffle:shuffle,load:load,save:save,
+ starGrade:starGrade,kidLabel:kidLabel,activeChild:activeChild,toneStyle:toneStyle,KID_ORDER:KID_ORDER,
+ gradePicker:gradePicker,home:home,refreshVisibleHome:refreshVisibleHome,bnIsAdmin:bnIsAdmin,trackEvent:trackEvent,
+ g1Speak:g1Speak,picGroup:picGroup,answerOf:answerOf,optionsFor:optionsFor,
+ content:{PROBLEMS:PROBLEMS,G2_TEXTS:G2_TEXTS,WP_M:WP_M,G3_TEXTS:G3_TEXTS,G3_DIV:G3_DIV,G4_TEXTS:G4_TEXTS,G5_TEXTS:G5_TEXTS,G5_PCT:G5_PCT},
+ gen:{mkAdd2:mkAdd2,mkSub2:mkSub2,mkCard:mkCard,mkColAdd:mkColAdd,mkColSub:mkColSub,mkClock:mkClock,mkAdd4:mkAdd4,mkSub4:mkSub4,mkMul:mkMul,mkFracPic:mkFracPic,pieSvg:pieSvg,barSvg:barSvg},
+ practice:function(grade,name){
+  function locked(free,fn){return function(){if(!free&&!hasAccess()){openPaywall();return;}fn();};}
+  if(grade===1){
+   if(name==="Үсэг нүдлэх")return locked(true,g1Alphabet);
+   if(name==="Үелэж унших")return locked(true,reading);
+   if(name==="Тоо бодох")return locked(true,quiz);
+  }
+  if(grade===2){
+   if(name==="Хурдан унших")return locked(true,g2Read);
+   if(name==="Зөв бичих дүрэм")return locked(false,g2Rules);
+   if(name==="Тоо бодох")return locked(true,g2Math);
+   if(name==="Хүрд цээжлэх")return locked(false,function(){mtCtx=MT_G2;mtMenu();});
+  }
+  if(grade===3){
+   if(name==="Уншиж ойлгох")return locked(true,g3Read);
+   if(name==="Зөв бичих")return locked(false,g3Rules);
+   if(name==="Тоо бодох")return locked(true,g3Math);
+   if(name==="Хэмжих")return locked(false,g3Meas);
+  }
+  if(grade===4){
+   if(name==="Уншиж ойлгох")return locked(true,g4Read);
+   if(name==="Үг зүй")return locked(false,g4Gram);
+   if(name==="Зөв бичих")return locked(false,g4Rules);
+   if(name==="Тоо бодох")return locked(true,g4Math);
+   if(name==="Бутархай")return locked(false,g4Frac);
+  }
+  if(grade===5){
+   if(name==="Эх задлан ойлгох")return locked(true,g5Read);
+   if(name==="Өгүүлбэрийн гишүүн")return locked(false,g5Mem);
+   if(name==="Зөв бичих")return locked(false,g5Rules);
+   if(name==="Тоо бодох")return locked(true,g5Math);
+   if(name==="Бутархай ба аравтын бутархай")return locked(false,g5Frac);
+  }
+  return home;
+ }
+};
 
 if(/[?&]admin=1(&|$)/.test(location.search))admMain();else{
  openRootHome();
