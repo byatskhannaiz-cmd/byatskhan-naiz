@@ -285,6 +285,22 @@ button:disabled.menu-btn{opacity:.5;cursor:not-allowed}
 .welcome-btn{display:block;width:100%;margin:0 0 12px;min-height:68px;border-radius:999px;border:4px solid #8AA0C2;background:#fff;color:#1F2A44;font-size:clamp(22px,5vw,28px);white-space:normal;overflow-wrap:anywhere;padding:10px 16px}
 .welcome-btn.primary{background:#3B82F6;border-color:#12478F;color:#fff}
 .grade-pick-title{margin-top:8px}
+.place-entry{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
+.place-preview{text-align:center;font-size:clamp(20px,4.4vw,24px);font-weight:800;color:#6B4A00;background:#FFF1BF;border:4px solid #E0A800;border-radius:20px;padding:12px 14px;margin:0 0 14px}
+.place-grades{display:flex;flex-direction:column;gap:14px;margin:8px 0 12px}
+.place-grades .menu-btn{min-height:88px;font-size:clamp(28px,6vw,40px)}
+.place-pic{font-size:clamp(56px,16vw,88px);text-align:center;line-height:1.25;letter-spacing:4px}
+.place-listen{min-height:72px;font-size:clamp(22px,4.6vw,28px)}
+.place-answers .ans{min-height:96px}
+.place-answers .ans.txt{font-size:clamp(22px,5vw,30px)}
+.place-skills{display:flex;flex-direction:column;gap:12px;width:100%}
+.place-skill{width:100%;border:4px solid #8AA0C2;border-radius:20px;padding:12px 14px;background:#fff;text-align:center}
+.place-skill.place-good{border-color:#34A36A;background:#DCF5E3}
+.place-skill.place-mid{border-color:#E0A800;background:#FFF1BF}
+.place-skill.place-need{border-color:#F08A3C;background:#FFE6D1}
+.place-skill-name{margin:0 0 8px;font-size:clamp(20px,4.4vw,24px);font-weight:800;color:#1F2A44}
+.place-practice{width:100%;margin-top:6px}
+.place-report{margin-top:14px;width:100%}
 .mascot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:0 auto 12px}
 .mascot-card{width:100%;padding:0;border:0;border-radius:22px;background:transparent;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.12)}
 .mascot-card img{width:100%;display:block;border-radius:22px}
