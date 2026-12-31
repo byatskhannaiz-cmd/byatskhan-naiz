@@ -5040,7 +5040,8 @@ window.BN_HOST={
  starGrade:starGrade,kidLabel:kidLabel,activeChild:activeChild,toneStyle:toneStyle,KID_ORDER:KID_ORDER,
  gradePicker:gradePicker,home:home,refreshVisibleHome:refreshVisibleHome,bnIsAdmin:bnIsAdmin,trackEvent:trackEvent,
  g1Speak:g1Speak,picGroup:picGroup,answerOf:answerOf,optionsFor:optionsFor,
- content:{PROBLEMS:PROBLEMS,G2_TEXTS:G2_TEXTS,WP_M:WP_M,G3_TEXTS:G3_TEXTS,G3_DIV:G3_DIV,G4_TEXTS:G4_TEXTS,G5_TEXTS:G5_TEXTS,G5_PCT:G5_PCT},
+ enSpeak:enSpeak,
+ content:{PROBLEMS:PROBLEMS,G2_TEXTS:G2_TEXTS,WP_M:WP_M,G3_TEXTS:G3_TEXTS,G3_DIV:G3_DIV,G4_TEXTS:G4_TEXTS,G5_TEXTS:G5_TEXTS,G5_PCT:G5_PCT,EN_TOPICS:EN_TOPICS},
  gen:{mkAdd2:mkAdd2,mkSub2:mkSub2,mkCard:mkCard,mkColAdd:mkColAdd,mkColSub:mkColSub,mkClock:mkClock,mkAdd4:mkAdd4,mkSub4:mkSub4,mkMul:mkMul,mkFracPic:mkFracPic,pieSvg:pieSvg,barSvg:barSvg},
  practice:function(grade,name){
   function locked(free,fn){return function(){if(!free&&!hasAccess()){openPaywall();return;}fn();};}
@@ -5060,6 +5061,7 @@ window.BN_HOST={
    if(name==="Зөв бичих")return locked(false,g3Rules);
    if(name==="Тоо бодох")return locked(true,g3Math);
    if(name==="Хэмжих")return locked(false,g3Meas);
+   if(name==="Англи хэл")return locked(true,function(){enMenu(3);});
   }
   if(grade===4){
    if(name==="Уншиж ойлгох")return locked(true,g4Read);
@@ -5067,6 +5069,7 @@ window.BN_HOST={
    if(name==="Зөв бичих")return locked(false,g4Rules);
    if(name==="Тоо бодох")return locked(true,g4Math);
    if(name==="Бутархай")return locked(false,g4Frac);
+   if(name==="Англи хэл")return locked(true,function(){enMenu(4);});
   }
   if(grade===5){
    if(name==="Эх задлан ойлгох")return locked(true,g5Read);
@@ -5074,6 +5077,7 @@ window.BN_HOST={
    if(name==="Зөв бичих")return locked(false,g5Rules);
    if(name==="Тоо бодох")return locked(true,g5Math);
    if(name==="Бутархай ба аравтын бутархай")return locked(false,g5Frac);
+   if(name==="Англи хэл")return locked(true,function(){enMenu(5);});
   }
   return home;
  }

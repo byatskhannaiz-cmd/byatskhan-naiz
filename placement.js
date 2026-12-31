@@ -65,6 +65,14 @@ function textQ(skill,passage,row){
 function rulePick(skill,ok,bad,prompt){
  return Q(skill,prompt||"Аль нь зөв бичигдсэн бэ?",ok,[ok].concat(bad),{txt:true,speak:prompt||"Аль нь зөв бичигдсэн бэ?"});
 }
+function fromEn(grade,topic,index){
+ var item=H.content.EN_TOPICS[grade][topic].items[index];
+ var st=item.stages[0];
+ var q=Q("en",st.q,st.ans,st.opts,{txt:true,speak:st.q});
+ q.en=true;
+ q.say=item.say||st.ans;
+ return q;
+}
 
 var SKILLS={
  1:[
@@ -83,21 +91,24 @@ var SKILLS={
   {id:"read",name:"Уншиж ойлгох",practice:"Уншиж ойлгох"},
   {id:"spell",name:"Зөв бичих",practice:"Зөв бичих"},
   {id:"math",name:"Тоо бодох",practice:"Тоо бодох"},
-  {id:"meas",name:"Хэмжих",practice:"Хэмжих"}
+  {id:"meas",name:"Хэмжих",practice:"Хэмжих"},
+  {id:"en",name:"Англи хэл",practice:"Англи хэл"}
  ],
  4:[
   {id:"read",name:"Уншиж ойлгох",practice:"Уншиж ойлгох"},
   {id:"gram",name:"Үг зүй",practice:"Үг зүй"},
   {id:"spell",name:"Зөв бичих",practice:"Зөв бичих"},
   {id:"math",name:"Тоо бодох",practice:"Тоо бодох"},
-  {id:"frac",name:"Бутархай",practice:"Бутархай"}
+  {id:"frac",name:"Бутархай",practice:"Бутархай"},
+  {id:"en",name:"Англи хэл",practice:"Англи хэл"}
  ],
  5:[
   {id:"read",name:"Эх ойлгох",practice:"Эх задлан ойлгох"},
   {id:"mem",name:"Өгүүлбэрийн гишүүн",practice:"Өгүүлбэрийн гишүүн"},
   {id:"spell",name:"Зөв бичих",practice:"Зөв бичих"},
   {id:"math",name:"Тоо бодох",practice:"Тоо бодох"},
-  {id:"frac",name:"Бутархай ба хувь",practice:"Бутархай ба аравтын бутархай"}
+  {id:"frac",name:"Бутархай ба хувь",practice:"Бутархай ба аравтын бутархай"},
+  {id:"en",name:"Англи хэл",practice:"Англи хэл"}
  ]
 };
 
@@ -152,6 +163,9 @@ function bank(grade){
   list.push(fromQuiz("meas",H.gen.mkClock(3,0)));
   list.push(fromQuiz("meas",H.gen.mkClock(6,30)));
   list.push(Q("meas","2 м хэдэн см вэ?",200,[200,20,2],{eq:"2 м = ? см",speak:"Хоёр метр хэдэн сантиметр вэ?",txt:false}));
+  list.push(fromEn(3,"hello",0));
+  list.push(fromEn(3,"animal",0));
+  list.push(fromEn(3,"color",0));
  }
  if(grade===4){
   t=C.G4_TEXTS[0];
@@ -172,6 +186,9 @@ function bank(grade){
   list.push(fromQuiz("frac",H.gen.mkFracPic("Ээж нэг бинийг 2 хүүхдэд тэнцүү хуваав. Нэг хүүхдэд хэд ногдох вэ?",H.gen.pieSvg(2,1),"1/2",["1/3","1/4"],2,1,"Бин")));
   list.push(fromQuiz("frac",H.gen.mkFracPic("Нэг урт ааруулыг 4 дүүдээ тэнцүү хуваав. Нэг дүүд хэд ногдох вэ?",H.gen.barSvg(4,1),"1/4",["1/2","1/3"],4,1,"Ааруул")));
   list.push(Q("frac","6 хурганы ½ нь цагаан. Хэдэн цагаан хурга байна?",3,[3,2,6,4],{story:"6 хурганы ½ нь цагаан. Хэдэн цагаан хурга байна?",speak:"Зургаан хурганы хагас нь цагаан. Хэдэн цагаан хурга байна?",txt:false}));
+  list.push(fromEn(4,"family",0));
+  list.push(fromEn(4,"school",0));
+  list.push(fromEn(4,"sentence",0));
  }
  if(grade===5){
   t=C.G5_TEXTS[0];
@@ -193,6 +210,9 @@ function bank(grade){
   q=C.G5_PCT[0];
   list.push(fromQuiz("frac",q));
   list.push(Q("frac","Хагас нь аль аравтын бутархай вэ?","0,5",["0,5","5,0","0,05"],{txt:true}));
+  list.push(fromEn(5,"present",0));
+  list.push(fromEn(5,"question",0));
+  list.push(fromEn(5,"read",0));
  }
  return list;
 }
@@ -239,14 +259,16 @@ function openIntro(){
  var s=shot();
  if(s==="g1")startTest(1);
  else if(s==="g4")startTest(4);
+ else if(s==="en3")startTest(3,12);
+ else if(s==="en4")startTest(4,15);
  else if(s==="result")showSavedOrDemo();
 }
 
-function startTest(grade){
+function startTest(grade,skip){
  if(!visible()){H.gradePicker();return;}
  H.save("bn_grade",grade);
  var items=bank(grade);
- var S={grade:grade,i:0,items:items,answers:[]};
+ var S={grade:grade,i:skip||0,items:items,answers:[]};
  trackPlace("lesson_open",grade,"Түвшин тогтоох сорил");
  drawQ(S);
 }
@@ -263,7 +285,7 @@ function drawQ(S){
  if(it.eq)cardKids.push(H.h("div",{class:"hw-eq"},[it.eq]));
  if(it.vis)cardKids.push(H.h("div",{class:"hw-vis",html:it.vis}));
  cardKids.push(H.h("div",{class:"msg"},[it.prompt]));
- cardKids.push(H.btn("ctrl place-listen","🔊 Сонсох",function(){placeSpeak(it.speak);}));
+ cardKids.push(H.btn("ctrl place-listen","🔊 Сонсох",function(){if(it.en&&H.enSpeak)H.enSpeak(it.say||it.speak);else placeSpeak(it.speak);}));
  var answers=H.h("div",{class:"answers place-answers"});
  it.opts.forEach(function(o,i){
   var b=H.h("button",{class:"ans"+(it.txt?" txt":""),style:H.toneStyle(H.KID_ORDER[(i+1)%H.KID_ORDER.length]),"aria-label":"Хариу "+o.l,onclick:function(){pick(S,o.v);}},[o.l]);
@@ -275,6 +297,7 @@ function drawQ(S){
  nodes.push(H.bk("◀ Болих",openIntro));
  H.mount(nodes);
  if(g===1)setTimeout(function(){placeSpeak(it.speak);},250);
+ else if(it.en&&H.enSpeak)setTimeout(function(){H.enSpeak(it.say);},250);
 }
 
 function pick(S,v){
@@ -347,12 +370,13 @@ function showResult(rec){
 function showSavedOrDemo(){
  var rec=loadResult();
  if(rec&&rec.latest){showResult(rec);return;}
- var demo={latest:{grade:4,at:Date.now(),n:15,skills:[
+ var demo={latest:{grade:4,at:Date.now(),n:18,skills:[
   {id:"read",name:"Уншиж ойлгох",practice:"Уншиж ойлгох",correct:3,total:3,level:"good"},
   {id:"gram",name:"Үг зүй",practice:"Үг зүй",correct:2,total:3,level:"mid"},
   {id:"spell",name:"Зөв бичих",practice:"Зөв бичих",correct:1,total:3,level:"need"},
   {id:"math",name:"Тоо бодох",practice:"Тоо бодох",correct:2,total:3,level:"mid"},
-  {id:"frac",name:"Бутархай",practice:"Бутархай",correct:3,total:3,level:"good"}
+  {id:"frac",name:"Бутархай",practice:"Бутархай",correct:3,total:3,level:"good"},
+  {id:"en",name:"Англи хэл",practice:"Англи хэл",correct:2,total:3,level:"mid"}
  ]}};
  showResult(demo);
 }
