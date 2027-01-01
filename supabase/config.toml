@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.qpay-callback]
 verify_jwt = false
+
+[functions.ai-teacher]
+verify_jwt = false
