@@ -289,6 +289,12 @@ button:disabled.menu-btn{opacity:.5;cursor:not-allowed}
 .welcome-btn.primary{background:#3B82F6;border-color:#12478F;color:#fff}
 .grade-pick-title{margin-top:8px}
 .place-entry{background:#FFF1BF;border-color:#E0A800;color:#6B4A00}
+.clever-entry{background:#EAE2FF;border-color:#8B6BE0;color:#4E2F9E}
+.clever-vis{width:100%;text-align:center;font-size:clamp(28px,8vw,44px);font-weight:800;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.clever-head{margin:10px 0 4px;font-size:clamp(22px,5vw,28px);font-weight:800;color:#12478F}
+.clever-skill,.clever-advice{margin:4px 0;font-size:clamp(18px,4.4vw,22px);font-weight:700;color:#1F2A44;overflow-wrap:anywhere}
+.clever-result .ctrl{width:100%}
+.clever-report{margin-top:14px}
 .place-preview{text-align:center;font-size:clamp(20px,4.4vw,24px);font-weight:800;color:#6B4A00;background:#FFF1BF;border:4px solid #E0A800;border-radius:20px;padding:12px 14px;margin:0 0 14px}
 .place-grades{display:flex;flex-direction:column;gap:14px;margin:8px 0 12px}
 .place-grades .menu-btn{min-height:88px;font-size:clamp(28px,6vw,40px)}

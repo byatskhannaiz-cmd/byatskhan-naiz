@@ -1252,6 +1252,7 @@ function parentReport(){
  }
  var nodes=[top(true),h("h2",{class:"screen-title"},["📊 Эцэг эхийн тайлан"]),
   h("div",{class:"card"},rows)];
+ if(window.BN_CLEVER&&BN_CLEVER.reportBlock){var cleverCard=BN_CLEVER.reportBlock();if(cleverCard)nodes.push(cleverCard);}
  if(window.BN_PLACE&&BN_PLACE.reportBlock){var placeCard=BN_PLACE.reportBlock();if(placeCard)nodes.push(placeCard);}
  if(!playMode()){
   var codeCard=accessCodeCard();
@@ -1270,6 +1271,7 @@ function gradePicker(){
    h("p",{class:"welcome-title"},["Сайн уу, Бяцхан найз!"]),
    btn("welcome-btn","👤 Хүүхэд сонгох · "+kidLabel(activeChild()),childPicker),
    btn("welcome-btn primary","📊 Эцэг эхийн тайлан",parentReport),
+   (window.BN_CLEVER&&BN_CLEVER.entryButton)?BN_CLEVER.entryButton():null,
    (window.BN_PLACE&&BN_PLACE.entryButton)?BN_PLACE.entryButton():null
   ]),
   h("p",{class:"sub grade-pick-title"},["Ангиа сонгоорой"]),
@@ -5140,6 +5142,7 @@ function reportButton(){
 
 window.BN_HOST={
  h:h,mount:mount,top:top,btn:btn,bk:bk,shuffle:shuffle,load:load,save:save,
+ addStars:addStars,confetti:confetti,earnTrophy:earnTrophy,
  starGrade:starGrade,kidLabel:kidLabel,activeChild:activeChild,toneStyle:toneStyle,KID_ORDER:KID_ORDER,
  gradePicker:gradePicker,home:home,refreshVisibleHome:refreshVisibleHome,bnIsAdmin:bnIsAdmin,trackEvent:trackEvent,
  g1Speak:g1Speak,picGroup:picGroup,answerOf:answerOf,optionsFor:optionsFor,
@@ -5153,18 +5156,21 @@ window.BN_HOST={
    if(name==="Үсэг нүдлэх")return locked(true,g1Alphabet);
    if(name==="Үелэж унших")return locked(true,reading);
    if(name==="Тоо бодох")return locked(true,quiz);
+   if(name==="Даалгавар")return locked(false,hwMenu);
   }
   if(grade===2){
    if(name==="Хурдан унших")return locked(true,g2Read);
    if(name==="Зөв бичих дүрэм")return locked(false,g2Rules);
    if(name==="Тоо бодох")return locked(true,g2Math);
    if(name==="Хүрд цээжлэх")return locked(false,function(){mtCtx=MT_G2;mtMenu();});
+   if(name==="Даалгавар")return locked(false,g2Hw);
   }
   if(grade===3){
    if(name==="Уншиж ойлгох")return locked(true,g3Read);
    if(name==="Зөв бичих")return locked(false,g3Rules);
    if(name==="Тоо бодох")return locked(true,g3Math);
    if(name==="Хэмжих")return locked(false,g3Meas);
+   if(name==="Даалгавар")return locked(false,g3Hw);
    if(name==="Англи хэл")return locked(true,function(){enMenu(3);});
   }
   if(grade===4){
@@ -5173,6 +5179,8 @@ window.BN_HOST={
    if(name==="Зөв бичих")return locked(false,g4Rules);
    if(name==="Тоо бодох")return locked(true,g4Math);
    if(name==="Бутархай")return locked(false,g4Frac);
+   if(name==="Дүрс, хэмжээ")return locked(false,g4Geo);
+   if(name==="Даалгавар")return locked(false,g4Hw);
    if(name==="Англи хэл")return locked(true,function(){enMenu(4);});
   }
   if(grade===5){
@@ -5181,6 +5189,8 @@ window.BN_HOST={
    if(name==="Зөв бичих")return locked(false,g5Rules);
    if(name==="Тоо бодох")return locked(true,g5Math);
    if(name==="Бутархай ба аравтын бутархай")return locked(false,g5Frac);
+   if(name==="Талбай, эзлэхүүн")return locked(false,g5Vol);
+   if(name==="Даалгавар")return locked(false,g5Hw);
    if(name==="Англи хэл")return locked(true,function(){enMenu(5);});
   }
   return home;
