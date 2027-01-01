@@ -42,6 +42,7 @@ var MOCK={
 };
 
 var state={grade:3,topic:null,history:[],busy:false,listen:null,minutes:null,lastReply:"",statusTried:false};
+var ownerPw="",ownerOk=false;
 
 function qstr(){try{return String(location.search||"");}catch(e){return "";}}
 function previewOn(){return /[?&]preview=ai(?:&|$)/.test(qstr());}
@@ -77,11 +78,29 @@ function speechOk(){
  return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
 }
 
+function shotMock(){return previewOn()&&!!shot();}
+function savedOwnerPw(){
+ if(ownerPw)return ownerPw;
+ try{return sessionStorage.getItem("bn_admin_pw")||"";}catch(e){return "";}
+}
+function rememberOwnerPw(pw){
+ ownerPw=String(pw||"");
+ try{if(ownerPw)sessionStorage.setItem("bn_admin_pw",ownerPw);}catch(e){}
+}
+function forgetOwnerPw(){
+ ownerPw="";
+ ownerOk=false;
+ try{sessionStorage.removeItem("bn_admin_pw");}catch(e){}
+}
+function needsOwnerGate(){return previewOn()&&!flagOn()&&!shot();}
+
 function callFn(body){
- if(previewOn())return Promise.resolve(mockReply(body));
+ if(shotMock())return Promise.resolve(mockReply(body));
  var url=(H.sbUrl||"")+"/functions/v1/ai-teacher";
  var key=H.sbFnKey||"";
- return fetch(url,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body||{})})
+ var payload=body||{};
+ if(needsOwnerGate())payload=Object.assign({},payload,{admin_password:savedOwnerPw()});
+ return fetch(url,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(payload)})
   .then(function(r){
    return r.text().then(function(t){
     var j=null;try{j=t?JSON.parse(t):null;}catch(e){j=null;}
@@ -112,7 +131,7 @@ function friendlyError(code){
 }
 
 function previewNote(){
- if(previewOn()&&!flagOn())return H.h("p",{class:"ai-preview"},["Урьдчилан үзэж байна. Энгийн хэрэглэгчид AI багшийг хараахан харахгүй."]);
+ if(previewOn()&&!flagOn())return H.h("p",{class:"ai-preview"},[shotMock()?"Урьдчилан үзэж байна. Энгийн хэрэглэгчид AI багшийг хараахан харахгүй.":"Эзэмшигчийн туршилт. Хүүхдүүд AI багшийг хараахан харахгүй."]);
  return null;
 }
 
@@ -132,7 +151,7 @@ function refreshStatus(done){
 
 function entryButton(grade){
  if(!visible()||!gradeOk(grade))return null;
- var label=previewOn()&&!flagOn()?"🤖 AI багш · урьдчилан үзэх":"🤖 AI багштай ярих";
+ var label=previewOn()&&!flagOn()?"🤖 Англи · AI багш · урьдчилан үзэх":"🤖 Англи · AI багштай ярих";
  return H.btn("menu-btn c-purple ai-entry",label,function(){openTeacher(grade);});
 }
 
@@ -148,6 +167,19 @@ function openTeacher(grade){
  if(shot()==="consent"){showConsent();return;}
  if(shot()==="topics"){state.minutes=20;showTopics();return;}
  if(shot()==="talk"){state.topic=topicById("colors");state.minutes=18;showTalk(MOCK.colors,true);return;}
+ if(needsOwnerGate()&&!ownerOk){
+  if(!savedOwnerPw()){askOwner(function(){openTeacher(grade);});return;}
+  callFn({action:"status",device_id:H.deviceId(),access_code:H.accessCode(),child_slot:childSlot(),grade:state.grade})
+   .then(function(j){
+    ownerOk=true;
+    if(j&&typeof j.minutes_left==="number")state.minutes=j.minutes_left;
+    openTeacher(grade);
+   }).catch(function(){
+    forgetOwnerPw();
+    askOwner(function(){openTeacher(grade);});
+   });
+  return;
+ }
  if(!hasConsent()){
   if(typeof H.askParentGate==="function")H.askParentGate(showConsent);
   else showConsent();
@@ -157,6 +189,40 @@ function openTeacher(grade){
   if(state.minutes===0)showLimit();
   else showTopics();
  });
+}
+
+function askOwner(onOk){
+ var inp=H.h("input",{class:"kid-name-input ai-input",type:"password",autocomplete:"current-password",placeholder:"Нууц үг","aria-label":"Эзэмшигчийн нууц үг"});
+ var err=H.h("p",{class:"ai-status"},[""]);
+ function submit(){
+  var pw=String(inp.value||"");
+  if(!pw){err.textContent="Нууц үгээ бичнэ үү.";return;}
+  err.textContent="Шалгаж байна…";
+  rememberOwnerPw(pw);
+  callFn({action:"status",device_id:H.deviceId(),access_code:H.accessCode(),child_slot:childSlot(),grade:state.grade})
+   .then(function(j){
+    ownerOk=true;
+    if(j&&typeof j.minutes_left==="number")state.minutes=j.minutes_left;
+    onOk();
+   }).catch(function(e){
+    forgetOwnerPw();
+    err.textContent=e&&e.code==="disabled"?"Нууц үг буруу байна.":friendlyError(e&&e.code);
+   });
+ }
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit();}});
+ var nodes=[H.top(true),H.h("h2",{class:"screen-title"},["🤖 AI багш · туршилт"])];
+ var note=previewNote();if(note)nodes.push(note);
+ nodes.push(H.h("div",{class:"card ai-card"},[
+  H.h("p",{class:"ai-lead"},["Эзэмшигчийн нууц үг"]),
+  H.h("p",{class:"ai-text"},["Жинхэнэ AI багшийг туршихын тулд админ нууц үгээ оруулна уу."]),
+  inp,err,
+  H.h("div",{class:"ctrls"},[
+   H.btn("ctrl primary","Үргэлжлүүлэх",submit),
+   H.btn("ctrl","Болих",function(){if(typeof H.enMenu==="function")H.enMenu(state.grade);})
+  ])
+ ]));
+ H.mount(nodes);
+ setTimeout(function(){inp.focus();},0);
 }
 
 function showConsent(){
@@ -324,6 +390,7 @@ function sendTurn(text,opening){
  }).catch(function(e){
   state.busy=false;
   if(e&&e.code==="limit_reached"){state.minutes=0;showLimit();return;}
+  if(e&&e.code==="disabled"&&needsOwnerGate()){forgetOwnerPw();askOwner(function(){showTalk(state.lastReply,false);});return;}
   showOffline(friendlyError(e&&e.code));
  });
 }

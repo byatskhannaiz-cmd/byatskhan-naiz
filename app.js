@@ -152,8 +152,9 @@ function subjectMenu(grade,items,render){
  if(bnSubjectGrade!==grade){bnSubjectGrade=grade;bnSubjectType="";}
  var lessons=[],tail=[];
  items.forEach(function(b){
-  if(b&&b.classList&&b.classList.contains("menu-btn"))lessons.push(b);
-  else{if(b&&b.classList)b.classList.add("menu-foot");tail.push(b);}
+  if(!b)return;
+  if(b.classList&&b.classList.contains("menu-btn"))lessons.push(b);
+  else{if(b.classList)b.classList.add("menu-foot");tail.push(b);}
  });
  function selectSubject(type){bnSubjectType=type;render();}
  if(!bnSubjectType){
@@ -2183,6 +2184,7 @@ function home3(){
    gb("menu-btn c-yellow","✖️ Хүрд цээжлэх",function(){mtCtx=MT_G3;mtMenu();},false),
    gb("menu-btn c-blue","📐 Хэмжих",g3Meas,false),
    gb("menu-btn c-green","🎒 Даалгавар",g3Hw,false),
+   aiTeacherBtn(3),
    gb("menu-btn c-yellow","🔤 Англи · ABC",function(){enTopic(3,"abc");},true),
    gb("menu-btn c-orange","👋 Англи · Мэндчилгээ",function(){enTopic(3,"hello");},true),
    gb("menu-btn c-pink","🎨 Англи · Өнгө",function(){enTopic(3,"color");},true),
@@ -2917,6 +2919,7 @@ function home4(){
    gb("menu-btn c-green","📐 Дүрс, хэмжээ",g4Geo,false),
    gb("menu-btn c-pink","⏱ Хүрд хурдны сорил",g4Speed,false),
    gb("menu-btn c-purple","🎒 Даалгавар",g4Hw,false),
+   aiTeacherBtn(4),
    gb("menu-btn c-yellow","🔤 Англи · Гэр бүл",function(){enTopic(4,"family");},true),
    gb("menu-btn c-orange","🏫 Англи · Сургууль",function(){enTopic(4,"school");},true),
    gb("menu-btn c-pink","📅 Англи · Гараг",function(){enTopic(4,"day");},true),
@@ -3431,6 +3434,7 @@ function home5(){
    gb("menu-btn c-blue","💯 Хувь",g5Pct,false),
    gb("menu-btn c-green","📦 Талбай, эзлэхүүн",g5Vol,false),
    gb("menu-btn c-purple","🎒 Даалгавар",g5Hw,false),
+   aiTeacherBtn(5),
    gb("menu-btn c-yellow","🔤 Англи · Present simple",function(){enTopic(5,"present");},true),
    gb("menu-btn c-orange","❓ Англи · Асуулт",function(){enTopic(5,"question");},true),
    gb("menu-btn c-pink","📍 Англи · Газар",function(){enTopic(5,"place");},true),
@@ -4104,6 +4108,10 @@ var EN_TOPICS={
   ]}
  }
 };
+function aiTeacherBtn(grade){
+ if(window.BN_AI&&BN_AI.entryButton)return BN_AI.entryButton(grade);
+ return null;
+}
 function enHome(grade){if(grade===5)return home5;if(grade===4)return home4;return home3;}
 function enMenu(grade){
  var topics=EN_TOPICS[grade],keys=Object.keys(topics),buttons=keys.map(function(k){

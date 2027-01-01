@@ -49,7 +49,11 @@ Function эдгээрийг уншина:
 
 Урьдчилан үзэх: `?preview=ai`
 
-Preview горим түлхүүргүйгээр жишээ хариулт харуулна. Дэлгэцийн зураг:
+`ai_teacher_enabled` унтраалттай үед `?preview=ai` жинхэнэ AI дуудна. Эхлээд админ нууц үг асууна. Нууц үг буруу бол сервер `disabled` буцаана. Хүүхдүүд товчийг харахгүй.
+
+Энэ туршилтад нэмэлт migration хэрэгтэй: `supabase/migrations/20270101170000_ai_teacher_owner_preview.sql`. Дараа нь `ai-teacher` function-ийг дахин deploy хийнэ.
+
+`&shot=` горим зураг авахад хуучин жишээ хариултыг үлдээнэ. Дэлгэцийн зураг:
 
 - `?preview=ai&shot=consent`
 - `?preview=ai&shot=topics`
