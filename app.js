@@ -474,7 +474,7 @@ function home1(){
  save("bn_grade",1);
  mount([top(false),
   h("h1",{class:"title"},["Бяцхан найз 🐑"]),
-  h("p",{class:"sub"},["1-р анги · Хамт тоглоё, хамт сурья!"]),gateNote(),
+  h("p",{class:"sub"},["1-р анги · Хамт тоглоё, хамт суръя!"]),gateNote(),
   subjectMenu(1,[
    gb("menu-btn c-purple","🔤 1. Үсэг нүдлэх",g1Alphabet,true),
    gb("menu-btn c-green","✏️ 2. Үсэг, үе цээжээр бичих",g1MemoryMenu,false),
@@ -905,7 +905,7 @@ function hwTopic(id){
  var t=hwTopicInfo(id);hw.topic=id;
  mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),
   h("div",{class:"big-menu"},[
-   h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){hw.ex=-1;hwLearn();}},["💡 Жишээгээр сурья"]),
+   h("button",{class:"menu-btn hw-btn c-"+t.color,onclick:function(){hw.ex=-1;hwLearn();}},["💡 Жишээгээр суръя"]),
    h("button",{class:"menu-btn hw-btn c-orange",onclick:function(){hw.idx=0;hw.items=hwItems(id);hwPractice();}},["✍️ Одоо чи бод"])]),
   h("div",{class:"ctrls",style:"margin-top:18px"},[hwBack("menu")])]);
 }
@@ -935,7 +935,7 @@ function hwLearn(){
  }
  if(k>=0)kids.push(h("div",{class:"counter"},["Алхам "+(k+1)+" / "+n]));
  kids.push(h("div",{class:"ctrls"},btns));
- mount([top(true),h("h2",{class:"screen-title"},["💡 Жишээгээр сурья · "+t.title]),h("div",{class:"card"},kids),h("div",{class:"ctrls",style:"margin-top:14px"},[hwBack("topic")])]);
+ mount([top(true),h("h2",{class:"screen-title"},["💡 Жишээгээр суръя · "+t.title]),h("div",{class:"card"},kids),h("div",{class:"ctrls",style:"margin-top:14px"},[hwBack("topic")])]);
 }
 /* practice */
 function hwPractice(){
@@ -1252,7 +1252,7 @@ function openRootHome(){gradePicker();}
 function home2(){
  save("bn_grade",2);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
-  h("p",{class:"sub"},["2-р анги · Хамт сурья!"]),gateNote(),
+  h("p",{class:"sub"},["2-р анги · Хамт суръя!"]),gateNote(),
   subjectMenu(2,[
    gb("menu-btn c-blue","📖 Хурдан унших",g2Read,true),
    gb("menu-btn c-green","🏞️ Гол, нуур",function(){gnMenu(2);},false),
@@ -1872,7 +1872,7 @@ function g2TopicScreen(list,t,title,icon,backFn){
  var again=function(){g2TopicScreen(list,t,title,icon,backFn);};
  mount([top(true),h("h2",{class:"screen-title"},[t.icon+" "+t.title]),
   h("div",{class:"big-menu"},[
-   btn("menu-btn hw-btn c-"+t.color,"💡 Жишээгээр сурья",function(){
+   btn("menu-btn hw-btn c-"+t.color,"💡 Жишээгээр суръя",function(){
     var ex=t.example();
     g2Stepper({title:"💡 Жишээ · "+t.title,intro:t.intro,story:ex.story,eq:ex.eq,vis:ex.vis||(ex.visFn&&ex.visFn(false)),steps:ex.steps,back:again,backLabel:"◀ Буцах",
      endBtns:[{label:"✍️ Одоо чи бод",primary:true,fn:function(){g2Pr(list,t,title,icon,backFn);}}]});
@@ -1913,7 +1913,7 @@ function exprLevel(kind,level){
  mount([top(true),h("h2",{class:"screen-title"},[meta.icon+" "+meta.title]),
   h("div",{class:"card"},[exprRuleBox(meta.rules,meta.note)]),
   h("div",{class:"big-menu"},[
-   btn("menu-btn hw-btn c-"+meta.color,"💡 Жишээгээр сурья",function(){exprLesson(kind,level);}),
+   btn("menu-btn hw-btn c-"+meta.color,"💡 Жишээгээр суръя",function(){exprLesson(kind,level);}),
    btn("menu-btn hw-btn c-orange","✍️ Одоо чи бод",function(){exprSession(kind,level);})
   ]),
   h("p",{class:"sub"},["⭐ "+b+" / 6"]),
@@ -2171,7 +2171,7 @@ function mtMixed(){
 function home3(){
  save("bn_grade",3);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
-  h("p",{class:"sub"},["3-р анги · Хамт сурья!"]),gateNote(),
+  h("p",{class:"sub"},["3-р анги · Хамт суръя!"]),gateNote(),
   subjectMenu(3,[
    gb("menu-btn c-blue","📖 Уншиж ойлгох",g3Read,true),
    gb("menu-btn c-green","✏️ Цээж бичиг",g3Dict,false),
@@ -2903,7 +2903,7 @@ function g4DictSet(si){
 function home4(){
  save("bn_grade",4);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
-  h("p",{class:"sub"},["4-р анги · Хамт сурья!"]),gateNote(),
+  h("p",{class:"sub"},["4-р анги · Хамт суръя!"]),gateNote(),
   subjectMenu(4,[
    gb("menu-btn c-blue","📖 Уншиж ойлгох",g4Read,true),
    gb("menu-btn c-green","✏️ Цээж бичиг",g4Dict,false),
@@ -3418,7 +3418,7 @@ function g4Hw(){g2TopicMenu(G4_HW,"Даалгавар","🎒",home4);}
 function home5(){
  save("bn_grade",5);
  mount([top(false),h("h1",{class:"title"},["Бяцхан найз 🐑"]),
-  h("p",{class:"sub"},["5-р анги · Хамт сурья!"]),gateNote(),
+  h("p",{class:"sub"},["5-р анги · Хамт суръя!"]),gateNote(),
   subjectMenu(5,[
    gb("menu-btn c-blue","📖 Эх задлан ойлгох",g5Read,true),
    gb("menu-btn c-green","🦌 Ан амьтан",function(){anMenu(5);},false),

@@ -19,10 +19,10 @@ assert.ok(/Түвшинээ шалгаарай/.test(place),"home entry label is
 assert.ok(/bn_place/.test(place),"latest result is stored on the device");
 assert.ok(/subject:"placement"/.test(place),"analytics marks placement events");
 assert.ok(!/kidLabel|нэр/.test(place.match(/trackPlace[\s\S]{0,400}/)[0]),"placement analytics does not send a child name");
-assert.ok(/placement\.js\?v=20270101-ai1/.test(index),"index loads placement.js");
+assert.ok(/placement\.js\?v=20270101-spell/.test(index),"index loads placement.js");
 assert.ok(index.indexOf("app.js")<index.indexOf("placement.js"),"placement loads after the app host");
 assert.ok(/placement\.js/.test(sw),"service worker precaches the placement test");
-assert.ok(/bn-20270101-ai1/.test(sw),"service worker cache was bumped");
+assert.ok(/bn-20270101-spell/.test(sw),"service worker cache was bumped");
 assert.ok(/\.place-pic\{font-size:clamp\(56px/.test(css),"grade 1 pictures stay large");
 assert.ok(/\.place-skill-name\{[^}]*font-size:clamp\(20px/.test(css),"result text stays at least 20px");
 assert.ok(/googleeab8d7745e99f584\.html/.test("googleeab8d7745e99f584.html")&&fs.existsSync(path.join(root,"googleeab8d7745e99f584.html")),"site verification file stays at the repo root");
