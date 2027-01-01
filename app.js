@@ -4110,6 +4110,7 @@ function enMenu(grade){
   var t=topics[k];
   return gb("menu-btn c-yellow",t.icon+" "+t.title,function(){enTopic(grade,k);},true);
  });
+ if(window.BN_AI&&BN_AI.entryButton){var aiBtn=BN_AI.entryButton(grade);if(aiBtn)buttons.unshift(aiBtn);}
  mount([top(true),h("h2",{class:"screen-title"},["🔤 Англи хэл · "+grade+"-р анги"]),
   h("p",{class:"sub"},["Сэдвээ сонгоод, үг, өгүүлбэрээ бататгаарай."]),
   h("div",{class:"big-menu"},buttons),
@@ -4152,6 +4153,7 @@ function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";return d.getFull
 function getAccess(){return load("bn_access",null);}
 function paywallOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.paywall_enabled===true);}
 function placementFlagOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.placement_test_enabled===true);}
+function aiTeacherFlagOn(){var p=load("bn_pay",null);return !!(p&&typeof p==="object"&&p.ai_teacher_enabled===true);}
 function hasAccess(){if(!paywallOn())return true;var a=getAccess();return !!(a&&a.expires_at&&Date.parse(a.expires_at)>Date.now());}
 function playMode(){
  if(window.BN_PLAY===true)return true;
@@ -4256,9 +4258,11 @@ function copyText(t,done){
 function loadPayConfig(){
  var before=paywallOn();
  var beforePlace=placementFlagOn();
+ var beforeAi=aiTeacherFlagOn();
  rpc("get_payment_info").then(function(j){if(!j||typeof j!=="object")return;save("bn_pay",j);
   if(paywallOn()!==before&&document.querySelector(".acc-pill,.gate-note")!==null&&!document.getElementById("pwOverlay"))refreshVisibleHome();
   else if(placementFlagOn()!==beforePlace&&bnRootHome)refreshVisibleHome();
+  else if(aiTeacherFlagOn()!==beforeAi&&bnRootHome)refreshVisibleHome();
  }).catch(function(){});
 }
 function refreshAccess(){
@@ -4661,7 +4665,7 @@ function admDash(pre){
   rpc("get_payment_info").then(function(info){admRender(r.codes||[],mergePayRaw(info));}).catch(function(){admRender(r.codes||[],mergePayRaw({}));});
  }).catch(function(){admShell([h("p",{class:"sub"},["Холбогдож чадсангүй."]),btn("ctrl","🔄 Дахин оролдох",function(){admDash();})]);});
 }
-function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions,paywall_enabled:false,placement_test_enabled:false};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;o.paywall_enabled=info.paywall_enabled===true;o.placement_test_enabled=info.placement_test_enabled===true;}return o;}
+function mergePayRaw(info){var o={merchant_name:"Бяцхан найз",qr_image:"",contact_channel:"",instructions:PAY_DEFAULT.instructions,paywall_enabled:false,placement_test_enabled:false,ai_teacher_enabled:false,ai_teacher_daily_minutes:20};if(info&&typeof info==="object"){if(typeof info.qr_image==="string")o.qr_image=info.qr_image;if(typeof info.merchant_name==="string"&&info.merchant_name.trim())o.merchant_name=info.merchant_name.trim();if(typeof info.contact_channel==="string")o.contact_channel=info.contact_channel;if(typeof info.instructions==="string")o.instructions=info.instructions;o.paywall_enabled=info.paywall_enabled===true;o.placement_test_enabled=info.placement_test_enabled===true;o.ai_teacher_enabled=info.ai_teacher_enabled===true;var mins=Number(info.ai_teacher_daily_minutes);o.ai_teacher_daily_minutes=isFinite(mins)&&mins>=1?Math.min(120,Math.round(mins)):20;}return o;}
 function admTabs(){
  var stats=adm.tab==="stats";
  return h("div",{class:"adm-tabs"},[
@@ -4854,7 +4858,10 @@ function admRender(codes,pay){
  var pm=admMsg("");
  var sv=btn("ctrl primary","💾 Хадгалах",function(){
   var placeBox=document.getElementById("pw-adm-place");
-  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim(),paywall_enabled:!!en.checked,placement_test_enabled:placeBox?!!placeBox.checked:pay.placement_test_enabled===true};
+  var aiBox=document.getElementById("pw-adm-ai");
+  var aiMinBox=document.getElementById("pw-adm-ai-min");
+  var aiMins=aiMinBox?Number(aiMinBox.value):Number(pay.ai_teacher_daily_minutes);
+  var info={merchant_name:mf.value.trim()||"Бяцхан найз",qr_image:qrVal,contact_channel:cf.value.trim(),instructions:inf.value.trim(),paywall_enabled:!!en.checked,placement_test_enabled:placeBox?!!placeBox.checked:pay.placement_test_enabled===true,ai_teacher_enabled:aiBox?!!aiBox.checked:pay.ai_teacher_enabled===true,ai_teacher_daily_minutes:isFinite(aiMins)&&aiMins>=1?Math.min(120,Math.round(aiMins)):20};
   rpc("admin_set_payment_info",{p_password:pw,p_info:info}).then(function(r){
    if(r&&r.ok){save("bn_pay",info);pm.className="code-msg ok";pm.textContent="✅ Хадгалагдлаа.";}else{pm.className="code-msg err";pm.textContent="Хадгалж чадсангүй.";}
   }).catch(function(){pm.className="code-msg err";pm.textContent=CODE_ERR.network;});
@@ -4887,8 +4894,64 @@ function admRender(codes,pay){
   ptSave,ptMsg,
   h("p",{class:"adm-note"},[h("a",{href:"./index.html?preview=test"},["🔎 Урьдчилан үзэх: ?preview=test"])])
  ]);
+ var ai=h("input",{type:"checkbox",id:"pw-adm-ai",class:"pw-adm-cb"});ai.checked=pay.ai_teacher_enabled===true;
+ var aiMin=h("input",{type:"number",id:"pw-adm-ai-min",min:"1",max:"120",step:"1",value:String(pay.ai_teacher_daily_minutes||20)});
+ var aiSt=h("div",{class:"pw-adm-status"});
+ function aiTxt(){aiSt.textContent=ai.checked?"✅ Асаалттай — 3–5-р ангийн англи цэсэнд «AI багш» харагдана":"🙈 Унтраалттай — Энгийн хэрэглэгч AI багшийг харахгүй";aiSt.className="pw-adm-status "+(ai.checked?"on":"off");}
+ ai.addEventListener("change",aiTxt);aiTxt();
+ var aiMsg=admMsg("");
+ var aiSave=btn("ctrl primary","💾 AI багшийн тохиргоо хадгалах",function(){
+  aiSave.disabled=true;
+  rpc("get_payment_info").then(function(cur){
+   var info=mergePayRaw(cur);
+   info.ai_teacher_enabled=!!ai.checked;
+   var mins=Number(aiMin.value);
+   info.ai_teacher_daily_minutes=isFinite(mins)&&mins>=1?Math.min(120,Math.round(mins)):20;
+   return rpc("admin_set_payment_info",{p_password:pw,p_info:info}).then(function(r){
+    aiSave.disabled=false;
+    if(r&&r.ok){save("bn_pay",info);aiMsg.className="code-msg ok";aiMsg.textContent="✅ Хадгалагдлаа.";}
+    else{aiMsg.className="code-msg err";aiMsg.textContent="Хадгалж чадсангүй.";}
+   });
+  }).catch(function(){aiSave.disabled=false;aiMsg.className="code-msg err";aiMsg.textContent=CODE_ERR.network;});
+ });
+ var aiReports=h("div",{class:"ai-admin-reports"},[h("p",{class:"adm-note"},["Мэдээлсэн хариултыг уншиж байна…"])]);
+ rpc("admin_list_ai_reports",{p_password:pw}).then(function(pack){
+  aiReports.innerHTML="";
+  if(!pack||!pack.ok){aiReports.appendChild(h("p",{class:"adm-note"},["Мэдээлэл хараахан бэлэн биш. Migration ажиллуулсны дараа энд харагдана."]));return;}
+  var rows=pack.reports||[];
+  if(!rows.length)aiReports.appendChild(h("p",{class:"adm-note"},["Одоогоор мэдээлсэн хариулт алга."]));
+  rows.forEach(function(row){
+   var box=h("div",{class:"ai-report"});
+   box.appendChild(h("p",{},[(row.reviewed?"✅ ":"⚑ ")+(row.grade||"")+"-р анги · "+(row.topic||"")+" · "+(row.reason||"")]));
+   box.appendChild(h("p",{},[row.reply_text||""]));
+   if(!row.reviewed)box.appendChild(btn("ctrl","Шалгасан",function(){
+    rpc("admin_mark_ai_report",{p_password:pw,p_id:row.id}).then(function(){admDash();}).catch(function(){});
+   }));
+   aiReports.appendChild(box);
+  });
+  var usage=pack.usage||[];
+  if(usage.length){
+   aiReports.appendChild(h("p",{class:"adm-note"},["Сүүлийн 7 хоногийн тоо: хүсэлт, минут, token. Ярианы текст байхгүй."]));
+   usage.slice(0,8).forEach(function(u){
+    aiReports.appendChild(h("p",{class:"adm-note"},[String(u.day||"")+" · "+(u.request_count||0)+" хүсэлт · "+Math.round((u.seconds_used||0)/60)+" мин · "+(u.tokens_in||0)+"/"+(u.tokens_out||0)+" token"]));
+   });
+  }
+ }).catch(function(){
+  aiReports.innerHTML="";
+  aiReports.appendChild(h("p",{class:"adm-note"},["Мэдээлэл хараахан бэлэн биш. Migration ажиллуулсны дараа энд харагдана."]));
+ });
+ var secAi=h("div",{class:"adm-sec"},[
+  h("h2",{},["🤖 AI багш"]),
+  h("p",{class:"adm-note"},["Анхдагч нь унтраалттай. Асаахаас өмнө migration, edge function, OPENAI_API_KEY хэрэгтэй."]),
+  h("div",{class:"pw-adm-toggle"},[h("label",{class:"pw-adm-lbl","for":"pw-adm-ai"},[ai,h("span",{},["🤖 AI багш асаах"])]),aiSt]),
+  admField("Өдрийн хязгаар (минут)",aiMin),
+  aiSave,aiMsg,
+  h("p",{class:"adm-note"},[h("a",{href:"./index.html?preview=ai"},["🔎 Урьдчилан үзэх: ?preview=ai"])]),
+  h("h3",{class:"adm-h3"},["⚑ Мэдээлсэн хариулт"]),
+  aiReports
+ ]);
  var foot=h("div",{class:"adm-btns"},[btn("ctrl","🏠 Апп руу",function(){location.href=location.pathname;}),btn("ctrl","🚪 Гарах",function(){admSet("");adm.last=null;adm.tab="codes";admMain();})]);
- admShell([admTabs(),secNew,secList,secPay,secPlace,foot]);
+ admShell([admTabs(),secNew,secList,secPay,secPlace,secAi,foot]);
 }
 
 var lessonTopic="", sendingReports=false, reportPrefix="bn_report_", dictationPrefetching=false, dictationDownloading=false;
@@ -5040,7 +5103,8 @@ window.BN_HOST={
  starGrade:starGrade,kidLabel:kidLabel,activeChild:activeChild,toneStyle:toneStyle,KID_ORDER:KID_ORDER,
  gradePicker:gradePicker,home:home,refreshVisibleHome:refreshVisibleHome,bnIsAdmin:bnIsAdmin,trackEvent:trackEvent,
  g1Speak:g1Speak,picGroup:picGroup,answerOf:answerOf,optionsFor:optionsFor,
- enSpeak:enSpeak,
+ enSpeak:enSpeak,enMenu:enMenu,askParentGate:askParentGate,deviceId:deviceId,accessCode:savedAccessCode,
+ sbUrl:SB_URL,sbFnKey:SB_FN_KEY,
  content:{PROBLEMS:PROBLEMS,G2_TEXTS:G2_TEXTS,WP_M:WP_M,G3_TEXTS:G3_TEXTS,G3_DIV:G3_DIV,G4_TEXTS:G4_TEXTS,G5_TEXTS:G5_TEXTS,G5_PCT:G5_PCT,EN_TOPICS:EN_TOPICS},
  gen:{mkAdd2:mkAdd2,mkSub2:mkSub2,mkCard:mkCard,mkColAdd:mkColAdd,mkColSub:mkColSub,mkClock:mkClock,mkAdd4:mkAdd4,mkSub4:mkSub4,mkMul:mkMul,mkFracPic:mkFracPic,pieSvg:pieSvg,barSvg:barSvg},
  practice:function(grade,name){
