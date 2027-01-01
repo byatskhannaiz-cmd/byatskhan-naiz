@@ -3,21 +3,21 @@
    - Pages and code: network first, fall back to cache when offline (updates show right away).
    - Audio and icons: cache first, then network (saves data, works offline after first play).
    - Dictation audio lives in a stable cache so an app update does not delete files already downloaded. */
-var VERSION="bn-20270101-clever";
+var VERSION="bn-20270101-owner2";
 var SHELL=VERSION+"-shell";
 var RUNTIME=VERSION+"-runtime";
 var AUDIO="bn-audio";
 var PRECACHE=[
  "./","./index.html","./index.html?source=play",
- "./styles.css?v=20270101-clever",
- "./record.js?v=20270101-clever",
- "./expr.js?v=20270101-clever",
- "./play-mode.js?v=20270101-clever",
- "./app.js?v=20270101-clever",
- "./placement.js?v=20270101-clever",
- "./clever.js?v=20270101-clever",
- "./ai-teacher.js?v=20270101-clever",
- "./pwa.js?v=20270101-clever",
+ "./styles.css?v=20270101-owner2",
+ "./record.js?v=20270101-owner2",
+ "./expr.js?v=20270101-owner2",
+ "./play-mode.js?v=20270101-owner2",
+ "./app.js?v=20270101-owner2",
+ "./placement.js?v=20270101-owner2",
+ "./clever.js?v=20270101-owner2",
+ "./ai-teacher.js?v=20270101-owner2",
+ "./pwa.js?v=20270101-owner2",
  "./manifest.json",
  "./icons/icon-192.png",
  "./icons/icon-512.png",

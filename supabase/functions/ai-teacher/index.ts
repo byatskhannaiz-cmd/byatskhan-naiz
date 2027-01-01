@@ -144,6 +144,18 @@ function outputText(data: any) {
   return chunks.join(" ").trim();
 }
 
+async function ownerOrFlag(supabase: ReturnType<typeof createClient>, body: any) {
+  const flag = await supabase.rpc("ai_teacher_flag_on");
+  if (flag.error) return { ok: false, status: 503, error: "not_ready" };
+  if (flag.data === true) return { ok: true, status: 200, error: "" };
+  const password = String(body && body.admin_password || "").slice(0, 200);
+  if (!password) return { ok: false, status: 403, error: "disabled" };
+  const check = await supabase.rpc("_admin_check", { p_password: password });
+  if (check.error) return { ok: false, status: 503, error: "not_ready" };
+  if (check.data === true) return { ok: true, status: 200, error: "" };
+  return { ok: false, status: 403, error: "disabled" };
+}
+
 function usageTokens(data: any) {
   const usage = (data && data.usage) || {};
   const input = Number(usage.input_tokens || usage.prompt_tokens || 0) || 0;
@@ -177,6 +189,9 @@ Deno.serve(async (req) => {
   const topic = String(body.topic || "").trim();
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
+  const allowed = await ownerOrFlag(supabase, body);
+  if (!allowed.ok) return json(req, allowed.status, { ok: false, error: allowed.error });
+
   if (action === "status") {
     const { data, error } = await supabase.rpc("ai_teacher_status", {
       p_device_id: deviceId,
@@ -203,10 +218,6 @@ Deno.serve(async (req) => {
   if (action !== "chat") return json(req, 400, { ok: false, error: "bad_action" });
   if (grade < 3 || grade > 5) return json(req, 400, { ok: false, error: "bad_grade" });
   if (!topicLabel(topic)) return json(req, 400, { ok: false, error: "bad_topic" });
-
-  const flag = await supabase.rpc("ai_teacher_flag_on");
-  if (flag.error) return json(req, 503, { ok: false, error: "not_ready" });
-  if (flag.data !== true) return json(req, 403, { ok: false, error: "disabled" });
 
   if (!openaiKey()) return json(req, 503, { ok: false, error: "not_ready" });
 
