@@ -57,6 +57,10 @@ function nextTerm(seq,kind){
   for(i=1;i<seq.length;i++)if(seq[i]!==seq[i-1]*2)return null;
   return seq[seq.length-1]*2;
  }
+ if(kind==="triple"){
+  for(i=1;i<seq.length;i++)if(seq[i]!==seq[i-1]*3)return null;
+  return seq[seq.length-1]*3;
+ }
  if(kind==="square"){
   for(i=0;i<seq.length;i++)if(seq[i]!==(i+1)*(i+1))return null;
   return (seq.length+1)*(seq.length+1);
@@ -97,9 +101,19 @@ function solve(rule){
  }
  if(rule.type==="shapePick")return rule.ans||null;
  if(rule.type==="gridSquares"){
-  if(rule.n===2)return "5";
-  if(rule.n===1)return "1";
-  return null;
+  var n=Number(rule.n),total=0,k;
+  if(!n||n<1)return null;
+  for(k=1;k<=n;k++)total+=(n-k+1)*(n-k+1);
+  return num(total);
+ }
+ if(rule.type==="perimeterSquare")return rule.side>0?num(rule.side*4):null;
+ if(rule.type==="shortest"){
+  if(!rule.order||rule.order.length<2)return null;
+  return rule.order[rule.order.length-1];
+ }
+ if(rule.type==="tallest"){
+  if(!rule.order||!rule.order.length)return null;
+  return rule.order[0];
  }
  if(rule.type==="remain")return num(rule.groups*rule.each-rule.sold);
  if(rule.type==="pick")return rule.ans||null;
@@ -137,7 +151,7 @@ var BANK={
   Q(2,"problem","8 тугалаас 3 нь бэлчээрт гарав. Хашаанд хэдэн тугал үлдэв?",["4","5","6","3"],{type:"sub",a:8,b:3})
  ],
  3:[
-  Q(3,"logic","Бүх ботго тэмээний төл. Энэ амьтан ботго. Тэгвэл энэ юуны төл вэ?",["үхрийн төл","адууны төл","тэмээний төл","хонины төл"],{type:"fact",young:"ботго"}),
+  Q(3,"logic","Хурга ишигнээс өндөр, ишиг тугалаас өндөр. Хамгийн намхан нь аль вэ?",["хурга","ишиг","тугал","гурвуулаа адилхан"],{type:"shortest",order:["хурга","ишиг","тугал"]}),
   Q(3,"logic","Хурга бол юуны төл вэ?",["ямааны төл","хонины төл","үхрийн төл","адууны төл"],{type:"fact",young:"хурга"}),
   Q(3,"pattern","3, 6, 9, 12, ?",["13","15","16","18"],{type:"seq",seq:[3,6,9,12],kind:"arith"}),
   Q(3,"pattern","1, 2, 4, 8, ?",["10","12","16","14"],{type:"seq",seq:[1,2,4,8],kind:"double"}),
@@ -153,20 +167,20 @@ var BANK={
   Q(4,"logic","Аль нь мал биш вэ?",["хонь","ямаа","ботго","ном"],{type:"notlive",items:["хонь","ямаа","ботго","ном"]}),
   Q(4,"pattern","3, 6, 12, 24, ?",["36","48","42","30"],{type:"seq",seq:[3,6,12,24],kind:"double"}),
   Q(4,"pattern","2, 5, 8, 11, ?",["12","13","14","15"],{type:"seq",seq:[2,5,8,11],kind:"arith"}),
-  Q(4,"shape","Шоо хэдэн талстай вэ?",["4","6","8","5"],{type:"faces",shape:"шоо"}),
-  Q(4,"shape","Дөрвөлжин хэдэн талтай вэ?",["3","4","5","8"],{type:"sides",shape:"дөрвөлжин"}),
+  Q(4,"shape","Шоо хэдэн талтай вэ?",["4","6","8","5"],{type:"faces",shape:"шоо"}),
+  Q(4,"shape","Дөрвөлжин хашааны нэг тал 7 м. Хашааг тойроход хэдэн метр явах вэ?",["14","21","28","35"],{type:"perimeterSquare",side:7}),
   Q(4,"attention","Хэд дэх тоо бусдаасаа өөр вэ?",["1-р","2-р","3-р","4-р"],{type:"oddIndex",items:["7","7","8","7","7"]},"7  7  8  7  7"),
   Q(4,"attention","Эгнээнд хэдэн ботго байна вэ?",["3","4","5","2"],{type:"count",vis:"🐫🐑🐫🐐🐫🐫",glyph:"🐫"},"🐫🐑🐫🐐🐫🐫"),
   Q(4,"problem","24 хонийг 3 тэнцүү бүлэгт хуваав. Бүлэг бүрт хэдэн хонь ноогдох вэ?",["6","8","9","7"],{type:"div",a:24,b:3}),
   Q(4,"problem","7 унага, 5 ботго, 8 тугал байна. Нийт хэдэн төл вэ?",["18","20","21","19"],{type:"add",a:12,b:8})
  ],
  5:[
-  Q(5,"logic","Тугал бол юуны төл вэ?",["адууны төл","үхрийн төл","хонины төл","тэмээний төл"],{type:"fact",young:"тугал"}),
+  Q(5,"logic","Унага тугалаас өндөр, тугал ишигнээс өндөр, ишиг хурганаас өндөр. Хамгийн өндөр нь аль вэ?",["унага","тугал","ишиг","хурга"],{type:"tallest",order:["унага","тугал","ишиг","хурга"]}),
   Q(5,"logic","Аль нь мал биш вэ?",["унага","ишиг","хурга","харандаа"],{type:"notlive",items:["унага","ишиг","хурга","харандаа"]}),
-  Q(5,"pattern","3, 6, 12, 24, ?",["36","48","42","32"],{type:"seq",seq:[3,6,12,24],kind:"double"}),
+  Q(5,"pattern","2, 6, 18, 54, ?",["108","162","72","148"],{type:"seq",seq:[2,6,18,54],kind:"triple"}),
   Q(5,"pattern","1, 4, 9, 16, ?",["20","24","25","36"],{type:"seq",seq:[1,4,9,16],kind:"square"}),
   Q(5,"shape","2×2 нүдтэй дөрвөлжин торонд нийт хэдэн дөрвөлжин байна вэ?",["4","5","6","8"],{type:"gridSquares",n:2},"▣▣\n▣▣"),
-  Q(5,"shape","Шоо хэдэн талстай вэ?",["5","6","7","8"],{type:"faces",shape:"шоо"}),
+  Q(5,"shape","3×3 нүдтэй торонд нийт хэдэн дөрвөлжин байна вэ?",["9","12","14","16"],{type:"gridSquares",n:3},"▣▣▣\n▣▣▣\n▣▣▣"),
   Q(5,"attention","Хэд дэх тоо бусдаасаа өөр вэ?",["2-р","3-р","4-р","5-р"],{type:"oddIndex",items:["4","4","4","9","4","4"]},"4 4 4 9 4 4"),
   Q(5,"attention","Сүрэгт хэдэн ямаа байна вэ?",["4","5","6","3"],{type:"count",vis:"🐐🐑🐐🐐🐴🐐🐐",glyph:"🐐"},"🐐🐑🐐🐐🐴🐐🐐"),
   Q(5,"problem","36 хонины гуравны нэг нь хар. Хар хонь хэд вэ?",["9","12","18","6"],{type:"third",n:36}),

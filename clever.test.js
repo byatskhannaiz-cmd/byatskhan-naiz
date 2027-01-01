@@ -24,6 +24,9 @@ assert.ok(/bn-20270101-clever/.test(sw),"service worker cache was bumped");
 assert.ok(/\.clever-vis\{/.test(css),"question pictures wrap on small screens");
 assert.ok(/Хамт суръя!/.test(app),"grade menus keep the Хамт суръя spelling");
 assert.ok(!/Хамт сурйа/.test(app+clever),"old misspelling is absent");
+assert.ok(!/талстай/.test(clever),"cube question uses талтай, not талстай");
+assert.ok(/Шоо хэдэн талтай вэ\?/.test(clever),"cube question asks how many sides");
+assert.ok(!/Хамт сурья/.test(app+clever),"суръя spelling stays intact");
 
 var names=/Болд|Дорж|Саран|Туяа|Бат |Дорлиг|Нэрээ|утасны дугаар/;
 var total=0;
@@ -54,5 +57,25 @@ for(var g=1;g<=5;g++){
 assert.strictEqual(total,50,"five grades times ten tasks");
 assert.strictEqual(C.solve({type:"seq",seq:[3,6,12,24],kind:"double"}),"48");
 assert.strictEqual(C.solve({type:"seq",seq:[1,2,3,4],kind:"arith"}),"5");
+assert.strictEqual(C.solve({type:"seq",seq:[2,6,18,54],kind:"triple"}),"162");
+assert.strictEqual(C.solve({type:"shortest",order:["хурга","ишиг","тугал"]}),"тугал");
+assert.strictEqual(C.solve({type:"tallest",order:["унага","тугал","ишиг","хурга"]}),"унага");
+assert.strictEqual(C.solve({type:"perimeterSquare",side:7}),"28");
+assert.strictEqual(C.solve({type:"gridSquares",n:3}),"14");
+assert.strictEqual(C.solve({type:"faces",shape:"шоо"}),"6");
+
+for(var g2=1;g2<=5;g2++){
+ var prompts={};
+ C.questionsFor(g2).forEach(function(q){
+  assert.ok(!prompts[q.prompt],"grade "+g2+" question prompt is unique: "+q.prompt);
+  prompts[q.prompt]=1;
+ });
+}
+assert.strictEqual(C.questionsFor(3)[0].ans,"тугал");
+assert.strictEqual(C.questionsFor(4)[4].prompt,"Шоо хэдэн талтай вэ?");
+assert.strictEqual(C.questionsFor(4)[5].ans,"28");
+assert.strictEqual(C.questionsFor(5)[0].ans,"унага");
+assert.strictEqual(C.questionsFor(5)[2].ans,"162");
+assert.strictEqual(C.questionsFor(5)[5].ans,"14");
 
 console.log("clever tests ok, questions verified:", total);
